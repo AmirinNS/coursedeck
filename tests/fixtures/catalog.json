@@ -1,0 +1,41 @@
+{
+  "courses": [
+    {
+      "slug": "term1",
+      "title": "Term 1",
+      "term": 1,
+      "order": 1,
+      "published": true
+    }
+  ],
+  "lessons": [
+    {
+      "slug": "first",
+      "title": "First lesson",
+      "course": "term1",
+      "weeks": [1],
+      "order": 1,
+      "notebook": "notebooks/first.ipynb",
+      "reelhost_video_id": "video-first",
+      "published": true
+    },
+    {
+      "slug": "second",
+      "title": "Second lesson",
+      "course": "term1",
+      "weeks": [2],
+      "order": 2,
+      "notebook": "notebooks/second.ipynb",
+      "published": true
+    },
+    {
+      "slug": "later",
+      "title": "Later lesson",
+      "course": "term1",
+      "weeks": [3],
+      "order": 3,
+      "notebook": "notebooks/later.ipynb",
+      "published": false
+    }
+  ]
+}
