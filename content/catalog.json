@@ -1,0 +1,1188 @@
+{
+  "program": {
+    "title": "Data Science Curriculum",
+    "summary": "A six-term, university-style program in data analytics, data mining, machine learning, and AI for Python developers."
+  },
+  "terms": [
+    {
+      "slug": "term1",
+      "number": 1,
+      "title": "Foundations",
+      "focus": "Math, the Python data stack, and SQL fundamentals, ending with an exploratory data analysis project.",
+      "published": true
+    },
+    {
+      "slug": "term2",
+      "number": 2,
+      "title": "Data Analytics",
+      "focus": "Drawing trustworthy conclusions from data and communicating them, ending with an interactive dashboard backed by a statistical test.",
+      "published": false
+    },
+    {
+      "slug": "term3",
+      "number": 3,
+      "title": "Data Mining",
+      "focus": "Finding hidden patterns, groups, and outliers in unlabeled data, ending with a customer segmentation and market basket project.",
+      "published": false
+    },
+    {
+      "slug": "term4",
+      "number": 4,
+      "title": "Machine Learning",
+      "focus": "Building predictive models, evaluating them honestly, and starting deep learning, ending with an end-to-end Kaggle competition entry.",
+      "published": false
+    },
+    {
+      "slug": "term5",
+      "number": 5,
+      "title": "Deployment and Capstone",
+      "focus": "Turning models into working products with MLOps and Spark, ending with an end-to-end data product capstone.",
+      "published": false
+    },
+    {
+      "slug": "term6",
+      "number": 6,
+      "title": "Artificial Intelligence",
+      "focus": "Transformers, large language models, retrieval-augmented generation, and agents, ending with a deployed AI assistant.",
+      "published": false
+    }
+  ],
+  "courses": [
+    {
+      "slug": "term1-math",
+      "term": "term1",
+      "title": "Math for Data Science",
+      "order": 1
+    },
+    {
+      "slug": "term1-python",
+      "term": "term1",
+      "title": "Python for Data",
+      "order": 2
+    },
+    {
+      "slug": "term1-sql",
+      "term": "term1",
+      "title": "SQL and Data Management",
+      "order": 3
+    },
+    {
+      "slug": "term1-project",
+      "term": "term1",
+      "title": "Term 1 Project",
+      "order": 4
+    },
+    {
+      "slug": "term2-stats",
+      "term": "term2",
+      "title": "Statistics and Inference",
+      "order": 1
+    },
+    {
+      "slug": "term2-wrangling",
+      "term": "term2",
+      "title": "Data Wrangling",
+      "order": 2
+    },
+    {
+      "slug": "term2-viz",
+      "term": "term2",
+      "title": "Visualization and Storytelling",
+      "order": 3
+    },
+    {
+      "slug": "term2-project",
+      "term": "term2",
+      "title": "Term 2 Project",
+      "order": 4
+    },
+    {
+      "slug": "term3-preprocessing",
+      "term": "term3",
+      "title": "Preprocessing and Feature Engineering",
+      "order": 1
+    },
+    {
+      "slug": "term3-clustering",
+      "term": "term3",
+      "title": "Pattern Mining and Clustering",
+      "order": 2
+    },
+    {
+      "slug": "term3-anomalies-text",
+      "term": "term3",
+      "title": "Anomaly Detection and Text Mining",
+      "order": 3
+    },
+    {
+      "slug": "term3-project",
+      "term": "term3",
+      "title": "Term 3 Project",
+      "order": 4
+    },
+    {
+      "slug": "term4-supervised",
+      "term": "term4",
+      "title": "Supervised Learning",
+      "order": 1
+    },
+    {
+      "slug": "term4-evaluation",
+      "term": "term4",
+      "title": "Evaluation and Tuning",
+      "order": 2
+    },
+    {
+      "slug": "term4-unsupervised-dl",
+      "term": "term4",
+      "title": "Unsupervised and Deep Learning",
+      "order": 3
+    },
+    {
+      "slug": "term4-project",
+      "term": "term4",
+      "title": "Term 4 Project",
+      "order": 4
+    },
+    {
+      "slug": "term5-deployment",
+      "term": "term5",
+      "title": "Model Deployment",
+      "order": 1
+    },
+    {
+      "slug": "term5-mlops",
+      "term": "term5",
+      "title": "MLOps",
+      "order": 2
+    },
+    {
+      "slug": "term5-spark",
+      "term": "term5",
+      "title": "Big Data with Spark",
+      "order": 3
+    },
+    {
+      "slug": "term5-project",
+      "term": "term5",
+      "title": "Term 5 Project",
+      "order": 4
+    },
+    {
+      "slug": "term6-transformers",
+      "term": "term6",
+      "title": "Transformers and NLP",
+      "order": 1
+    },
+    {
+      "slug": "term6-llms",
+      "term": "term6",
+      "title": "Building with LLMs",
+      "order": 2
+    },
+    {
+      "slug": "term6-eval-safety",
+      "term": "term6",
+      "title": "Evaluation, Safety and Operations",
+      "order": 3
+    },
+    {
+      "slug": "term6-project",
+      "term": "term6",
+      "title": "Term 6 Project",
+      "order": 4
+    }
+  ],
+  "lessons": [
+    {
+      "slug": "m1-vectors-and-matrices",
+      "course": "term1-math",
+      "title": "Vectors and matrices",
+      "code": "M1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": "notebooks/term1/M1_Vectors_and_matrices.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "m2-matrix-operations",
+      "course": "term1-math",
+      "title": "Matrix operations",
+      "code": "M2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": "notebooks/term1/M2_Matrix_operations.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "m3-derivatives-and-gradients",
+      "course": "term1-math",
+      "title": "Derivatives and gradients",
+      "code": "M3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": "notebooks/term1/M3_Derivatives_and_gradients.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "m4-probability-and-bayes-theorem",
+      "course": "term1-math",
+      "title": "Probability and Bayes' theorem",
+      "code": "M4",
+      "weeks": "7–8",
+      "order": 4,
+      "notebook": "notebooks/term1/M4_Probability_and_Bayes_theorem.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "m5-random-variables-and-distributions",
+      "course": "term1-math",
+      "title": "Random variables and distributions",
+      "code": "M5",
+      "weeks": "9–10",
+      "order": 5,
+      "notebook": "notebooks/term1/M5_Random_variables_and_distributions.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "p1-numpy-arrays",
+      "course": "term1-python",
+      "title": "NumPy arrays",
+      "code": "P1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": "notebooks/term1/P1_NumPy_arrays.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "p2-pandas-basics",
+      "course": "term1-python",
+      "title": "pandas basics",
+      "code": "P2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": "notebooks/term1/P2_pandas_basics.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "p3-loading-and-cleaning-data",
+      "course": "term1-python",
+      "title": "Loading and cleaning data",
+      "code": "P3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": "notebooks/term1/P3_Loading_and_cleaning_data.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "p4-groupby-merge-and-reshape",
+      "course": "term1-python",
+      "title": "groupby, merge and reshape",
+      "code": "P4",
+      "weeks": "7–8",
+      "order": 4,
+      "notebook": "notebooks/term1/P4_groupby_merge_and_reshape.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "p5-visualization",
+      "course": "term1-python",
+      "title": "Visualization",
+      "code": "P5",
+      "weeks": "9–10",
+      "order": 5,
+      "notebook": "notebooks/term1/P5_Visualization.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "s1-relational-model-and-select",
+      "course": "term1-sql",
+      "title": "Relational model and SELECT",
+      "code": "S1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": "notebooks/term1/S1_Relational_model_and_SELECT.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "s2-filtering-and-aggregation",
+      "course": "term1-sql",
+      "title": "Filtering and aggregation",
+      "code": "S2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": "notebooks/term1/S2_Filtering_and_aggregation.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "s3-joins",
+      "course": "term1-sql",
+      "title": "JOINs",
+      "code": "S3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": "notebooks/term1/S3_JOINs.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "s4-ctes-and-window-functions",
+      "course": "term1-sql",
+      "title": "CTEs and window functions",
+      "code": "S4",
+      "weeks": "7–8",
+      "order": 4,
+      "notebook": "notebooks/term1/S4_CTEs_and_window_functions.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "s5-mongodb-aggregation-and-python",
+      "course": "term1-sql",
+      "title": "MongoDB aggregation and Python",
+      "code": "S5",
+      "weeks": "9–10",
+      "order": 5,
+      "notebook": "notebooks/term1/S5_MongoDB_aggregation_and_Python.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "term1-project-eda",
+      "course": "term1-project",
+      "title": "Exploratory data analysis",
+      "code": "Project",
+      "weeks": "11–12",
+      "order": 1,
+      "notebook": "notebooks/term1/Term1_Project.ipynb",
+      "reelhost_video_id": null,
+      "published": true
+    },
+    {
+      "slug": "t1-descriptive-statistics-and-sampling",
+      "course": "term2-stats",
+      "title": "Descriptive statistics and sampling",
+      "code": "T1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "t2-confidence-intervals",
+      "course": "term2-stats",
+      "title": "Confidence intervals",
+      "code": "T2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "t3-hypothesis-testing",
+      "course": "term2-stats",
+      "title": "Hypothesis testing",
+      "code": "T3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "t4-a-b-testing-chi-square-and-anova",
+      "course": "term2-stats",
+      "title": "A/B testing, chi-square and ANOVA",
+      "code": "T4",
+      "weeks": "7–8",
+      "order": 4,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "t5-correlation-and-linear-regression",
+      "course": "term2-stats",
+      "title": "Correlation and linear regression",
+      "code": "T5",
+      "weeks": "9–10",
+      "order": 5,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "w1-tidy-data",
+      "course": "term2-wrangling",
+      "title": "Tidy data",
+      "code": "W1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "w2-time-series-data",
+      "course": "term2-wrangling",
+      "title": "Time series data",
+      "code": "W2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "w3-text-and-categorical-data",
+      "course": "term2-wrangling",
+      "title": "Text and categorical data",
+      "code": "W3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "w4-apis-and-json",
+      "course": "term2-wrangling",
+      "title": "APIs and JSON",
+      "code": "W4",
+      "weeks": "7–8",
+      "order": 4,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "w5-data-quality-and-reproducible-pipelines",
+      "course": "term2-wrangling",
+      "title": "Data quality and reproducible pipelines",
+      "code": "W5",
+      "weeks": "9–10",
+      "order": 5,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "v1-chart-choice-and-perception",
+      "course": "term2-viz",
+      "title": "Chart choice and perception",
+      "code": "V1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "v2-interactive-charts-with-plotly",
+      "course": "term2-viz",
+      "title": "Interactive charts with Plotly",
+      "code": "V2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "v3-power-bi-or-tableau-basics",
+      "course": "term2-viz",
+      "title": "Power BI or Tableau basics",
+      "code": "V3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "v4-dashboard-design",
+      "course": "term2-viz",
+      "title": "Dashboard design",
+      "code": "V4",
+      "weeks": "7–8",
+      "order": 4,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "v5-data-storytelling",
+      "course": "term2-viz",
+      "title": "Data storytelling",
+      "code": "V5",
+      "weeks": "9–10",
+      "order": 5,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "term2-project-dashboard-ab-test",
+      "course": "term2-project",
+      "title": "Analytics dashboard with an A/B test",
+      "code": "Project",
+      "weeks": "11–12",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "f1-the-data-mining-process-and-similarity",
+      "course": "term3-preprocessing",
+      "title": "The data mining process and similarity",
+      "code": "F1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "f2-scaling-and-encoding",
+      "course": "term3-preprocessing",
+      "title": "Scaling and encoding",
+      "code": "F2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "f3-missing-values-and-imputation",
+      "course": "term3-preprocessing",
+      "title": "Missing values and imputation",
+      "code": "F3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "f4-feature-engineering",
+      "course": "term3-preprocessing",
+      "title": "Feature engineering",
+      "code": "F4",
+      "weeks": "7–8",
+      "order": 4,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "f5-feature-selection",
+      "course": "term3-preprocessing",
+      "title": "Feature selection",
+      "code": "F5",
+      "weeks": "9–10",
+      "order": 5,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "c1-association-rules",
+      "course": "term3-clustering",
+      "title": "Association rules",
+      "code": "C1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "c2-apriori-and-fp-growth",
+      "course": "term3-clustering",
+      "title": "Apriori and FP-Growth",
+      "code": "C2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "c3-k-means",
+      "course": "term3-clustering",
+      "title": "K-means",
+      "code": "C3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "c4-hierarchical-clustering-and-dbscan",
+      "course": "term3-clustering",
+      "title": "Hierarchical clustering and DBSCAN",
+      "code": "C4",
+      "weeks": "7–8",
+      "order": 4,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "c5-evaluating-and-profiling-clusters",
+      "course": "term3-clustering",
+      "title": "Evaluating and profiling clusters",
+      "code": "C5",
+      "weeks": "9–10",
+      "order": 5,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "a1-statistical-outliers",
+      "course": "term3-anomalies-text",
+      "title": "Statistical outliers",
+      "code": "A1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "a2-isolation-forest-and-lof",
+      "course": "term3-anomalies-text",
+      "title": "Isolation Forest and LOF",
+      "code": "A2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "a3-text-preprocessing",
+      "course": "term3-anomalies-text",
+      "title": "Text preprocessing",
+      "code": "A3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "a4-tf-idf-and-topic-modeling",
+      "course": "term3-anomalies-text",
+      "title": "TF-IDF and topic modeling",
+      "code": "A4",
+      "weeks": "7–8",
+      "order": 4,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "a5-sentiment-analysis",
+      "course": "term3-anomalies-text",
+      "title": "Sentiment analysis",
+      "code": "A5",
+      "weeks": "9–10",
+      "order": 5,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "term3-project-segmentation",
+      "course": "term3-project",
+      "title": "Customer segmentation and market basket analysis",
+      "code": "Project",
+      "weeks": "11–12",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "l1-the-ml-workflow-and-linear-models",
+      "course": "term4-supervised",
+      "title": "The ML workflow and linear models",
+      "code": "L1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "l2-logistic-regression",
+      "course": "term4-supervised",
+      "title": "Logistic regression",
+      "code": "L2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "l3-k-nn-and-decision-trees",
+      "course": "term4-supervised",
+      "title": "k-NN and decision trees",
+      "code": "L3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "l4-random-forests-and-gradient-boosting",
+      "course": "term4-supervised",
+      "title": "Random forests and gradient boosting",
+      "code": "L4",
+      "weeks": "7–8",
+      "order": 4,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "l5-svm-and-naive-bayes",
+      "course": "term4-supervised",
+      "title": "SVM and Naive Bayes",
+      "code": "L5",
+      "weeks": "9–10",
+      "order": 5,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "e1-train-test-splits-and-cross-validation",
+      "course": "term4-evaluation",
+      "title": "Train/test splits and cross-validation",
+      "code": "E1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "e2-metrics",
+      "course": "term4-evaluation",
+      "title": "Metrics",
+      "code": "E2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "e3-bias-variance-and-regularization",
+      "course": "term4-evaluation",
+      "title": "Bias, variance and regularization",
+      "code": "E3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "e4-pipelines-and-hyperparameter-tuning",
+      "course": "term4-evaluation",
+      "title": "Pipelines and hyperparameter tuning",
+      "code": "E4",
+      "weeks": "7–8",
+      "order": 4,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "e5-imbalance-leakage-and-interpretability",
+      "course": "term4-evaluation",
+      "title": "Imbalance, leakage and interpretability",
+      "code": "E5",
+      "weeks": "9–10",
+      "order": 5,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "d1-pca",
+      "course": "term4-unsupervised-dl",
+      "title": "PCA",
+      "code": "D1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "d2-t-sne-and-umap",
+      "course": "term4-unsupervised-dl",
+      "title": "t-SNE and UMAP",
+      "code": "D2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "d3-neural-networks-from-scratch",
+      "course": "term4-unsupervised-dl",
+      "title": "Neural networks from scratch",
+      "code": "D3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "d4-pytorch-basics",
+      "course": "term4-unsupervised-dl",
+      "title": "PyTorch basics",
+      "code": "D4",
+      "weeks": "7–8",
+      "order": 4,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "d5-cnns-and-transfer-learning",
+      "course": "term4-unsupervised-dl",
+      "title": "CNNs and transfer learning",
+      "code": "D5",
+      "weeks": "9–10",
+      "order": 5,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "term4-project-kaggle",
+      "course": "term4-project",
+      "title": "Kaggle competition, end to end",
+      "code": "Project",
+      "weeks": "11–12",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "y1-saving-models-and-serving-with-fastapi",
+      "course": "term5-deployment",
+      "title": "Saving models and serving with FastAPI",
+      "code": "Y1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "y2-docker",
+      "course": "term5-deployment",
+      "title": "Docker",
+      "code": "Y2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "y3-cloud-deployment-and-a-demo-ui",
+      "course": "term5-deployment",
+      "title": "Cloud deployment and a demo UI",
+      "code": "Y3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "o1-experiment-tracking-with-mlflow",
+      "course": "term5-mlops",
+      "title": "Experiment tracking with MLflow",
+      "code": "O1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "o2-testing-and-ci-with-github-actions",
+      "course": "term5-mlops",
+      "title": "Testing and CI with GitHub Actions",
+      "code": "O2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "o3-monitoring-and-data-drift",
+      "course": "term5-mlops",
+      "title": "Monitoring and data drift",
+      "code": "O3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "b1-spark-concepts-and-dataframes",
+      "course": "term5-spark",
+      "title": "Spark concepts and DataFrames",
+      "code": "B1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "b2-spark-sql-and-large-aggregations",
+      "course": "term5-spark",
+      "title": "Spark SQL and large aggregations",
+      "code": "B2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "b3-machine-learning-with-spark-mllib",
+      "course": "term5-spark",
+      "title": "Machine learning with Spark MLlib",
+      "code": "B3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "term5-project-capstone",
+      "course": "term5-project",
+      "title": "Capstone: an end-to-end data product",
+      "code": "Project",
+      "weeks": "7–12",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "n1-embeddings",
+      "course": "term6-transformers",
+      "title": "Embeddings",
+      "code": "N1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "n2-attention",
+      "course": "term6-transformers",
+      "title": "Attention",
+      "code": "N2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "n3-build-a-small-gpt",
+      "course": "term6-transformers",
+      "title": "Build a small GPT",
+      "code": "N3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "n4-hugging-face-transformers",
+      "course": "term6-transformers",
+      "title": "Hugging Face transformers",
+      "code": "N4",
+      "weeks": "7–8",
+      "order": 4,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "n5-fine-tuning-and-lora",
+      "course": "term6-transformers",
+      "title": "Fine-tuning and LoRA",
+      "code": "N5",
+      "weeks": "9–10",
+      "order": 5,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "g1-llm-apis-and-prompting",
+      "course": "term6-llms",
+      "title": "LLM APIs and prompting",
+      "code": "G1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "g2-structured-output-and-tool-use",
+      "course": "term6-llms",
+      "title": "Structured output and tool use",
+      "code": "G2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "g3-vector-search-with-mongodb",
+      "course": "term6-llms",
+      "title": "Vector search with MongoDB",
+      "code": "G3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "g4-retrieval-augmented-generation",
+      "course": "term6-llms",
+      "title": "Retrieval-augmented generation",
+      "code": "G4",
+      "weeks": "7–8",
+      "order": 4,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "g5-agents-and-mcp",
+      "course": "term6-llms",
+      "title": "Agents and MCP",
+      "code": "G5",
+      "weeks": "9–10",
+      "order": 5,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "r1-evaluating-llm-applications",
+      "course": "term6-eval-safety",
+      "title": "Evaluating LLM applications",
+      "code": "R1",
+      "weeks": "1–2",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "r2-hallucination-and-prompt-injection",
+      "course": "term6-eval-safety",
+      "title": "Hallucination and prompt injection",
+      "code": "R2",
+      "weeks": "3–4",
+      "order": 2,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "r3-cost-latency-and-local-models",
+      "course": "term6-eval-safety",
+      "title": "Cost, latency and local models",
+      "code": "R3",
+      "weeks": "5–6",
+      "order": 3,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "r4-image-generation-and-multimodal-models",
+      "course": "term6-eval-safety",
+      "title": "Image generation and multimodal models",
+      "code": "R4",
+      "weeks": "7–8",
+      "order": 4,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "r5-responsible-ai",
+      "course": "term6-eval-safety",
+      "title": "Responsible AI",
+      "code": "R5",
+      "weeks": "9–10",
+      "order": 5,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    },
+    {
+      "slug": "term6-project-rag-assistant",
+      "course": "term6-project",
+      "title": "AI assistant over your own documents",
+      "code": "Project",
+      "weeks": "11–12",
+      "order": 1,
+      "notebook": null,
+      "reelhost_video_id": null,
+      "published": false
+    }
+  ]
+}

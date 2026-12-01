@@ -1,0 +1,49 @@
+{
+  "lesson": "m5-random-variables-and-distributions",
+  "questions": [
+    {
+      "question": "Why can stats.uniform(0, 0.5).pdf(0.2) equal 2.0?",
+      "choices": [
+        "Uniform distributions double every value",
+        "A density is not a probability; only the area under it must equal 1",
+        "Because 0.2 is outside the range",
+        "It is a bug in SciPy"
+      ],
+      "answer": 1,
+      "explanation": "On a width of 0.5 the density must be 2 so that 2 x 0.5 = 1. Probabilities come from areas, not heights."
+    },
+    {
+      "question": "You quadruple the sample size from 25 to 100. What happens to the standard error of the mean?",
+      "choices": [
+        "It halves",
+        "It doubles",
+        "It quarters",
+        "It stays the same"
+      ],
+      "answer": 0,
+      "explanation": "The standard error is sigma / sqrt(n), and sqrt(100) / sqrt(25) = 2, so it halves."
+    },
+    {
+      "question": "When does a Poisson distribution fit a count better than a binomial?",
+      "choices": [
+        "When outcomes are continuous",
+        "When the count can be negative",
+        "When there is a fixed number of trials",
+        "When counting events in an interval with no fixed upper limit"
+      ],
+      "answer": 3,
+      "explanation": "Binomial counts successes in n fixed trials. Poisson counts events over time or space with no fixed n."
+    },
+    {
+      "question": "For a normal distribution, roughly what share of values fall within one standard deviation of the mean?",
+      "choices": [
+        "99.7%",
+        "95%",
+        "68%",
+        "50%"
+      ],
+      "answer": 2,
+      "explanation": "The 68-95-99.7 rule: about 68% within one standard deviation."
+    }
+  ]
+}

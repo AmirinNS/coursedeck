@@ -1,0 +1,49 @@
+{
+  "lesson": "s3-joins",
+  "questions": [
+    {
+      "question": "Why does WHERE o.status = 'paid' after a LEFT JOIN drop customers with no orders?",
+      "choices": [
+        "LEFT JOIN removes unmatched rows",
+        "Unmatched customers have NULL in o.status, and the WHERE filter rejects NULL; move the condition into the ON clause",
+        "WHERE runs before the join",
+        "status is case sensitive"
+      ],
+      "answer": 1,
+      "explanation": "The filter turns the LEFT JOIN into an inner join. Put the condition in ON to keep customers without orders."
+    },
+    {
+      "question": "After a LEFT JOIN, why can COUNT(*) and COUNT(o.order_id) differ for one customer?",
+      "choices": [
+        "COUNT(*) counts the joined row even when it has no order; COUNT(o.order_id) ignores the NULL",
+        "They never differ",
+        "COUNT(o.order_id) counts duplicates twice",
+        "COUNT(*) skips NULLs"
+      ],
+      "answer": 0,
+      "explanation": "A customer with no orders still produces one row, so COUNT(*) is 1 while COUNT(o.order_id) is 0."
+    },
+    {
+      "question": "How does a one-to-many join cause double counting of a parent column, and how do you avoid it?",
+      "choices": [
+        "Add DISTINCT to every column",
+        "Use RIGHT JOIN instead",
+        "It does not",
+        "Each parent row repeats once per child row, so aggregate the child table first, then join"
+      ],
+      "answer": 3,
+      "explanation": "Summing an order total after joining to its lines counts it once per line. Pre-aggregate, then join."
+    },
+    {
+      "question": "Which join returns only rows that have a match in both tables?",
+      "choices": [
+        "INNER JOIN",
+        "LEFT JOIN",
+        "CROSS JOIN",
+        "FULL OUTER JOIN"
+      ],
+      "answer": 0,
+      "explanation": "An inner join keeps matching pairs only."
+    }
+  ]
+}

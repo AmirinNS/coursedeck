@@ -1,0 +1,49 @@
+{
+  "lesson": "s5-mongodb-aggregation-and-python",
+  "questions": [
+    {
+      "question": "Why should $match usually come before $unwind and $lookup?",
+      "choices": [
+        "Filtering early shrinks the documents every later stage must process",
+        "It changes the result",
+        "$match only works first",
+        "$unwind removes indexes"
+      ],
+      "answer": 0,
+      "explanation": "Early $match can use indexes and passes fewer documents to the expensive stages."
+    },
+    {
+      "question": "A customer has zero orders. What does $unwind on the $lookup array do without preserveNullAndEmptyArrays?",
+      "choices": [
+        "Raises an error",
+        "Duplicates the customer",
+        "Drops that customer from the results",
+        "Keeps the customer with a null order"
+      ],
+      "answer": 2,
+      "explanation": "An empty array produces no output documents, so the customer disappears, like an inner join."
+    },
+    {
+      "question": "Which workload suits PostgreSQL better than MongoDB?",
+      "choices": [
+        "Multi-table financial records that need strict constraints and joins",
+        "Logging flexible event payloads",
+        "Caching session data",
+        "Storing varied product attributes as documents"
+      ],
+      "answer": 0,
+      "explanation": "Relational constraints and joins fit accounting-style data. Flexible, nested documents fit MongoDB."
+    },
+    {
+      "question": "Which stage is the MongoDB equivalent of SQL GROUP BY?",
+      "choices": [
+        "$unwind",
+        "$project",
+        "$group",
+        "$sort"
+      ],
+      "answer": 2,
+      "explanation": "$group collects documents by _id and computes accumulators such as $sum and $avg."
+    }
+  ]
+}

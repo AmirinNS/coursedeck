@@ -1,0 +1,49 @@
+{
+  "lesson": "m2-matrix-operations",
+  "questions": [
+    {
+      "question": "A has shape (100, 4) and B has shape (4, 2). What are the shapes of AB and (AB)^T?",
+      "choices": [
+        "(100, 4) and (4, 100)",
+        "AB is not defined",
+        "(100, 2) and (2, 100)",
+        "(4, 4) and (4, 4)"
+      ],
+      "answer": 2,
+      "explanation": "The inner dimensions (4) match, so AB is (100, 2), and transposing swaps it to (2, 100)."
+    },
+    {
+      "question": "Why does an exact duplicate feature column stop (X^T X)^-1 from existing?",
+      "choices": [
+        "It makes X too wide",
+        "The columns become linearly dependent, so X^T X is singular",
+        "NumPy cannot invert integer matrices",
+        "It doubles the intercept"
+      ],
+      "answer": 1,
+      "explanation": "A duplicated column is a linear combination of another, so X^T X loses full rank and has no inverse."
+    },
+    {
+      "question": "Why do we prepend a column of ones to X before using the normal equation?",
+      "choices": [
+        "Because matrices need an odd number of columns",
+        "So the model can learn an intercept term",
+        "To normalise the features",
+        "To avoid dividing by zero"
+      ],
+      "answer": 1,
+      "explanation": "The ones column multiplies the first weight, which becomes the intercept b in y = Xw + b."
+    },
+    {
+      "question": "Which statement about matrix multiplication is true?",
+      "choices": [
+        "(AB)^T = A^T B^T",
+        "AB is defined for any two matrices",
+        "AB always equals BA",
+        "(AB)^T = B^T A^T"
+      ],
+      "answer": 3,
+      "explanation": "Transposing a product reverses the order: (AB)^T = B^T A^T. In general AB does not equal BA."
+    }
+  ]
+}

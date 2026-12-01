@@ -1,0 +1,49 @@
+{
+  "lesson": "m1-vectors-and-matrices",
+  "questions": [
+    {
+      "question": "X has shape (250, 6) and w has shape (6,). What does X @ w return?",
+      "choices": [
+        "A (6,) vector: one weight per feature",
+        "A (250,) vector: one score per row",
+        "A single number",
+        "A (250, 6) matrix"
+      ],
+      "answer": 1,
+      "explanation": "Each of the 250 rows is dotted with w, so you get one weighted sum per row: shape (250,)."
+    },
+    {
+      "question": "Two vectors have cosine similarity 1.0 but Euclidean distance 10.0. How?",
+      "choices": [
+        "They point in the same direction but have different lengths",
+        "One of them is the zero vector",
+        "That is impossible",
+        "They are perpendicular"
+      ],
+      "answer": 0,
+      "explanation": "Cosine similarity only measures direction. Vectors such as (1, 1) and (8, 8) point the same way but sit far apart."
+    },
+    {
+      "question": "When is the L1 norm of a vector equal to its L2 norm?",
+      "choices": [
+        "When at most one entry is non-zero",
+        "Always",
+        "Never",
+        "When all entries are positive"
+      ],
+      "answer": 0,
+      "explanation": "With a single non-zero entry, both norms equal its absolute value. Any second non-zero entry makes L1 larger than L2."
+    },
+    {
+      "question": "What is the dot product of (1, 2, 3) and (4, 0, -1)?",
+      "choices": [
+        "4",
+        "7",
+        "-3",
+        "1"
+      ],
+      "answer": 3,
+      "explanation": "1*4 + 2*0 + 3*(-1) = 4 + 0 - 3 = 1."
+    }
+  ]
+}

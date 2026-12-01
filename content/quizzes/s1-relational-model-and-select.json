@@ -1,0 +1,49 @@
+{
+  "lesson": "s1-relational-model-and-select",
+  "questions": [
+    {
+      "question": "Why does a normalised shop schema keep order_items in its own table instead of product columns inside orders?",
+      "choices": [
+        "SQLite cannot store many columns",
+        "An order can hold many products, so one row per order line avoids repeating or capping columns",
+        "It removes the need for primary keys",
+        "It makes queries faster to write"
+      ],
+      "answer": 1,
+      "explanation": "One order has many lines. A separate table stores each line once and joins back with order_id."
+    },
+    {
+      "question": "Why does WHERE shipping_fee != NULL return no rows, and what should you write?",
+      "choices": [
+        "Only numeric columns can be NULL",
+        "NULL is a string; use 'NULL'",
+        "!= is not valid SQL; use <>",
+        "Any comparison with NULL is unknown, so use shipping_fee IS NOT NULL"
+      ],
+      "answer": 3,
+      "explanation": "Comparisons with NULL never evaluate to true. IS NULL and IS NOT NULL are the tests."
+    },
+    {
+      "question": "Why can you not use a SELECT alias inside WHERE?",
+      "choices": [
+        "Aliases must be quoted",
+        "WHERE only accepts column numbers",
+        "WHERE is evaluated before SELECT, so the alias does not exist yet",
+        "Aliases only work with ORDER BY in SQLite"
+      ],
+      "answer": 2,
+      "explanation": "Logical order is FROM, WHERE, SELECT, ORDER BY, LIMIT. ORDER BY can see aliases; WHERE cannot."
+    },
+    {
+      "question": "What does a primary key guarantee?",
+      "choices": [
+        "Each row has a unique, non-null identifier",
+        "The column is indexed by name",
+        "The value is a positive integer",
+        "Rows are stored in order"
+      ],
+      "answer": 0,
+      "explanation": "A primary key uniquely identifies each row and cannot be NULL."
+    }
+  ]
+}

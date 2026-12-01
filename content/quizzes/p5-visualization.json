@@ -1,0 +1,49 @@
+{
+  "lesson": "p5-visualization",
+  "questions": [
+    {
+      "question": "Why must a bar chart's y-axis start at 0 while a line chart may zoom in?",
+      "choices": [
+        "Bar charts cannot show decimals",
+        "Line charts always start at 0 too",
+        "Bar length encodes the value, so a cut axis exaggerates differences; lines encode change over x",
+        "matplotlib requires it"
+      ],
+      "answer": 2,
+      "explanation": "Readers compare bar lengths. Starting above zero distorts those comparisons."
+    },
+    {
+      "question": "Two variables have Pearson correlation r = 0.02. Does that prove they are unrelated?",
+      "choices": [
+        "Yes",
+        "Only if the sample is small",
+        "No; Pearson only measures linear relationships, and a curve such as a U shape can give r near 0",
+        "Yes, if both are numeric"
+      ],
+      "answer": 2,
+      "explanation": "Always plot the data: strong non-linear patterns can have almost zero linear correlation."
+    },
+    {
+      "question": "You want to compare delivery-time distributions across three carriers. Which chart fits best?",
+      "choices": [
+        "A scatter plot of carrier names",
+        "A single line chart",
+        "Box plots or histograms side by side, one per carrier",
+        "A pie chart"
+      ],
+      "answer": 2,
+      "explanation": "Box plots show the median, spread and outliers for each group on one shared axis."
+    },
+    {
+      "question": "Which chart is the usual choice for showing how a value changes over time?",
+      "choices": [
+        "Histogram",
+        "Line chart",
+        "Bar chart of categories",
+        "Pie chart"
+      ],
+      "answer": 1,
+      "explanation": "A line chart connects ordered time points and makes trends easy to see."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "lesson": "s4-ctes-and-window-functions",
+  "questions": [
+    {
+      "question": "Why must you wrap ROW_NUMBER() in a CTE or subquery before filtering WHERE rn = 1?",
+      "choices": [
+        "ROW_NUMBER is slow",
+        "CTEs are required for every window function",
+        "SQLite has no ROW_NUMBER",
+        "Window functions run after WHERE, so rn does not exist when WHERE is evaluated"
+      ],
+      "answer": 3,
+      "explanation": "Compute the window in an inner query, then filter its result in the outer query."
+    },
+    {
+      "question": "Two customers tie for first place. What rank do ROW_NUMBER, RANK and DENSE_RANK give the next customer?",
+      "choices": [
+        "3, 3, 3",
+        "3, 3, 2",
+        "3, 2, 3",
+        "2, 2, 2"
+      ],
+      "answer": 1,
+      "explanation": "ROW_NUMBER is always 1, 2, 3; RANK skips after a tie (1, 1, 3); DENSE_RANK does not skip (1, 1, 2)."
+    },
+    {
+      "question": "How does SUM(revenue) OVER (ORDER BY month) differ from SUM(revenue) OVER ()?",
+      "choices": [
+        "The second groups by month",
+        "The first sorts the output",
+        "The first is a running total up to each month; the second is the grand total on every row",
+        "They are the same"
+      ],
+      "answer": 2,
+      "explanation": "ORDER BY inside OVER makes a cumulative window. An empty OVER () covers the whole result."
+    },
+    {
+      "question": "What is a CTE?",
+      "choices": [
+        "A named temporary result defined with WITH and used by the main query",
+        "A type of index",
+        "A permanent table",
+        "A stored procedure"
+      ],
+      "answer": 0,
+      "explanation": "WITH name AS (...) gives a subquery a name so the main query reads top to bottom."
+    }
+  ]
+}

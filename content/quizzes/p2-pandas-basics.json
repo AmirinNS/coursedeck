@@ -1,0 +1,49 @@
+{
+  "lesson": "p2-pandas-basics",
+  "questions": [
+    {
+      "question": "After sub = df.loc[df['Pclass'] == 1], why can sub.loc[0] fail while sub.iloc[0] works?",
+      "choices": [
+        "iloc ignores filters",
+        "loc is slower",
+        "loc uses index labels and label 0 may have been filtered out; iloc uses position",
+        "sub is empty"
+      ],
+      "answer": 2,
+      "explanation": "Filtering keeps the original labels. If row 0 was not first class, label 0 no longer exists."
+    },
+    {
+      "question": "Why does df[df['Age'] == np.nan] always return zero rows?",
+      "choices": [
+        "Age is a string column",
+        "NaN is never equal to anything, including NaN; use df['Age'].isna()",
+        "pandas drops NaN on read",
+        "NaN only works with loc"
+      ],
+      "answer": 1,
+      "explanation": "NaN compares unequal to everything, so the mask is all False. isna() is the correct test."
+    },
+    {
+      "question": "A numeric column's mean is about twice its median. What does that suggest?",
+      "choices": [
+        "The column is categorical",
+        "The distribution is right skewed by a few large values",
+        "There are no outliers",
+        "The column is normally distributed"
+      ],
+      "answer": 1,
+      "explanation": "A long right tail pulls the mean up while the median stays near the middle."
+    },
+    {
+      "question": "What does df.info() show that df.describe() does not?",
+      "choices": [
+        "Means and percentiles",
+        "Column types and non-null counts",
+        "Correlations",
+        "The first five rows"
+      ],
+      "answer": 1,
+      "explanation": "info() lists each column's dtype and how many values are not missing; describe() gives summary statistics."
+    }
+  ]
+}
