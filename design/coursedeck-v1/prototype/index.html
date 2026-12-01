@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>coursedeck prototype</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cd-sans: 'IBM Plex Sans', system-ui, sans-serif; --cd-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --cd-canvas: #f6f8fa; --cd-surface: #ffffff; --cd-nav: #0f172a; --cd-nav-text: #cbd5e1;
+    --cd-text: #0f172a; --cd-text2: #334155; --cd-muted: #5b6678; --cd-line: #e2e8f0; --cd-control: #7b8698;
+    --cd-accent: #0f7b5f; --cd-accent-strong: #0b5f49; --cd-accent-soft: #e6f4ee; --cd-on-accent: #ffffff; --cd-mint: #5eead4;
+    --cd-code-bg: #0f172a; --cd-code-fg: #e2e8f0; --cd-code-kw: #7dd3fc; --cd-code-str: #fcd34d; --cd-code-num: #fda4af; --cd-code-cm: #94a3b8;
+    --cd-ok: #0f7b5f; --cd-bad: #b42318; --cd-bad-soft: #fde4e1; --cd-warn: #8a5300; --cd-warn-soft: #fdefd9;
+    --cd-r-sm: 4px; --cd-r: 6px; --cd-r-lg: 10px;
+  }
+  body { font-family: var(--cd-sans); background: var(--cd-canvas); color: var(--cd-text); font-size: 15px; }
+  .screen { display: none; } .screen.active { display: block; }
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid var(--cd-accent); outline-offset: 2px; box-shadow: none; }
+  .btn { font-weight: 600; font-size: 14px; border-radius: var(--cd-r); min-height: 40px; padding: 8px 14px; }
+  .btn-cd { background: var(--cd-accent); color: var(--cd-on-accent); border: 1px solid var(--cd-accent); }
+  .btn-cd:hover { background: var(--cd-accent-strong); color: #fff; }
+  .btn-line { background: var(--cd-surface); color: var(--cd-text); border: 1px solid var(--cd-control); }
+  .btn-line:hover { border-color: var(--cd-text); }
+  .btn-done { background: var(--cd-accent-soft); color: var(--cd-accent-strong); border: 1px solid var(--cd-accent); }
+  .mono { font-family: var(--cd-mono); }
+  .muted { color: var(--cd-muted); }
+
+  /* Navbar */
+  .cd-nav { background: var(--cd-nav); }
+  .cd-nav .inner { display: flex; align-items: center; gap: 24px; min-height: 56px; }
+  .cd-brand { color: #fff; font-weight: 700; font-size: 18px; text-decoration: none; letter-spacing: -.01em; }
+  .cd-brand i { font-style: normal; color: var(--cd-mint); }
+  .cd-nav a.l { color: var(--cd-nav-text); text-decoration: none; font-size: 14px; font-weight: 500; padding: 16px 0; border-bottom: 2px solid transparent; }
+  .cd-nav a.l.on { color: #fff; border-bottom-color: var(--cd-mint); }
+  .cd-nav .links { display: flex; gap: 24px; }
+  .cd-nav .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  .cd-nav .right .btn-line { background: transparent; color: #fff; border-color: #475569; min-height: 34px; padding: 4px 12px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: #1e293b; color: #cbd5e1; display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+  @media (max-width: 575px) { .cd-nav .inner { flex-wrap: wrap; row-gap: 0; gap: 16px; } .cd-nav .links { order: 3; width: 100%; display: flex; gap: 20px; border-top: 1px solid #1e293b; } .cd-nav a.l { padding: 10px 0; } }
+
+  .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--cd-muted); font-weight: 600; }
+  h1.page { font-size: 28px; font-weight: 600; letter-spacing: -.01em; margin: 4px 0 8px; }
+
+  /* Catalog */
+  .term { background: var(--cd-surface); border: 1px solid var(--cd-line); border-radius: var(--cd-r-lg); padding: 20px; height: 100%; }
+  .term.open { border-color: var(--cd-accent); box-shadow: 0 0 0 1px var(--cd-accent); }
+  .term h3 { font-size: 18px; font-weight: 600; margin: 6px 0 4px; }
+  .badge-cd { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .badge-open { background: var(--cd-accent-soft); color: var(--cd-accent-strong); }
+  .badge-later { background: #eef2f6; color: var(--cd-muted); }
+  .term ul { padding-left: 18px; margin: 8px 0 0; color: var(--cd-text2); font-size: 14px; }
+  .prog { height: 6px; background: var(--cd-line); border-radius: 3px; overflow: hidden; } .prog i { display: block; height: 100%; background: var(--cd-accent); }
+
+  /* Course page */
+  .course-head { background: var(--cd-surface); border-bottom: 1px solid var(--cd-line); padding: 28px 0 20px; }
+  .lesson-row { display: grid; grid-template-columns: 28px 52px 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; background: var(--cd-surface); border: 1px solid var(--cd-line); border-radius: var(--cd-r); margin-bottom: 8px; text-decoration: none; color: var(--cd-text); }
+  .lesson-row:hover { border-color: var(--cd-accent); }
+  .lesson-row .code { font-family: var(--cd-mono); font-size: 13px; color: var(--cd-muted); }
+  .lesson-row b { font-weight: 600; display: block; } .lesson-row small { color: var(--cd-muted); }
+  .tick { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--cd-control); display: inline-grid; place-items: center; }
+  .tick.done { background: var(--cd-ok); border-color: var(--cd-ok); }
+  .tick.done::after { content: ""; width: 8px; height: 5px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px,-1px); }
+  .continue { background: var(--cd-accent-soft); border: 1px solid var(--cd-accent); border-radius: var(--cd-r-lg); padding: 14px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+  /* Lesson page */
+  .lesson-wrap { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: calc(100vh - 56px); }
+  .outline { background: var(--cd-surface); border-right: 1px solid var(--cd-line); padding: 20px 16px; position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; }
+  .outline h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+  .outline ol { list-style: none; padding: 0; margin: 12px 0 0; }
+  .outline a { display: grid; grid-template-columns: 20px 28px 1fr; gap: 8px; align-items: center; padding: 8px; border-radius: var(--cd-r); color: var(--cd-text); text-decoration: none; font-size: 14px; }
+  .outline a:hover { background: var(--cd-canvas); }
+  .outline a[aria-current="page"] { background: var(--cd-accent-soft); font-weight: 600; }
+  .outline .tick { width: 16px; height: 16px; } .outline .tick.done::after { width: 6px; height: 4px; }
+  .outline .code { font-family: var(--cd-mono); font-size: 12px; color: var(--cd-muted); }
+  .lesson-main { padding: 28px 40px 64px; max-width: 860px; }
+  .lesson-meta { display: flex; gap: 16px; flex-wrap: wrap; color: var(--cd-muted); font-size: 14px; }
+  .lesson-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 20px; }
+  .video { position: relative; aspect-ratio: 16/9; border-radius: var(--cd-r-lg); background: linear-gradient(135deg,#2b3a4a,#0e1620); overflow: hidden; }
+  .video .play { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(255,255,255,.92); border: 0; display: grid; place-items: center; }
+  .video .play::after { content: ""; border-left: 20px solid var(--cd-nav); border-top: 12px solid transparent; border-bottom: 12px solid transparent; margin-left: 5px; }
+  .video .cap { position: absolute; left: 14px; bottom: 12px; color: #fff; font-size: 13px; font-weight: 500; text-shadow: 0 1px 2px #000; }
+  .video-off { border: 1px dashed var(--cd-control); border-radius: var(--cd-r-lg); padding: 20px; background: var(--cd-surface); color: var(--cd-text2); font-size: 14px; }
+  .nb { margin-top: 24px; }
+  .nb h2 { font-size: 21px; font-weight: 600; margin: 28px 0 8px; }
+  .nb p, .nb li { line-height: 1.7; color: var(--cd-text2); max-width: 70ch; }
+  .math { font-family: 'Times New Roman', serif; font-style: italic; font-size: 19px; text-align: center; padding: 10px; color: var(--cd-text); }
+  .cell { border-radius: var(--cd-r); overflow: hidden; margin: 14px 0; border: 1px solid #1e293b; }
+  .cell .lbl { background: var(--cd-code-bg); color: var(--cd-code-cm); font-family: var(--cd-mono); font-size: 12px; padding: 6px 14px 0; display: flex; justify-content: space-between; }
+  .cell .lbl button { background: none; border: 0; color: var(--cd-code-cm); font-family: var(--cd-mono); font-size: 12px; min-height: 24px; }
+  .cell pre { margin: 0; background: var(--cd-code-bg); color: var(--cd-code-fg); font-family: var(--cd-mono); font-size: 14px; line-height: 1.6; padding: 8px 14px 14px; overflow-x: auto; }
+  .cell .k { color: var(--cd-code-kw); } .cell .s { color: var(--cd-code-str); } .cell .n { color: var(--cd-code-num); } .cell .c { color: var(--cd-code-cm); }
+  .cell .out { background: var(--cd-surface); border-top: 1px solid var(--cd-line); padding: 10px 14px; font-family: var(--cd-mono); font-size: 13px; white-space: pre; color: var(--cd-text2); overflow-x: auto; }
+  .chart { background: var(--cd-surface); border-top: 1px solid var(--cd-line); padding: 12px 14px; }
+  .callout { border-left: 4px solid var(--cd-warn); background: var(--cd-warn-soft); border-radius: 0 var(--cd-r) var(--cd-r) 0; padding: 12px 16px; margin: 16px 0; }
+  .callout b { color: var(--cd-warn); }
+  details.solution { border: 1px solid var(--cd-line); border-radius: var(--cd-r); background: var(--cd-surface); padding: 10px 14px; margin: 12px 0; }
+  details.solution summary { font-weight: 600; cursor: pointer; color: var(--cd-accent-strong); }
+
+  /* Quiz */
+  .quiz { background: var(--cd-surface); border: 1px solid var(--cd-line); border-radius: var(--cd-r-lg); padding: 20px; margin-top: 32px; }
+  .quiz h2 { font-size: 19px; font-weight: 600; margin: 0 0 4px; }
+  .quiz fieldset { margin-top: 18px; }
+  .quiz legend { font-size: 15px; font-weight: 600; margin-bottom: 8px; float: none; }
+  .choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--cd-control); border-radius: var(--cd-r); margin-bottom: 6px; cursor: pointer; }
+  .choice input { margin-top: 4px; accent-color: var(--cd-accent); }
+  .choice.right { border-color: var(--cd-ok); background: var(--cd-accent-soft); }
+  .choice.wrong { border-color: var(--cd-bad); background: var(--cd-bad-soft); }
+  .why { font-size: 14px; color: var(--cd-text2); margin: 4px 0 0 2px; }
+  .score { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--cd-r); background: var(--cd-accent-soft); margin-top: 16px; font-weight: 600; }
+  .pn { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px; border-top: 1px solid var(--cd-line); padding-top: 20px; }
+  .pn a { text-decoration: none; color: var(--cd-text); max-width: 48%; }
+  .pn small { display: block; color: var(--cd-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .pn b { color: var(--cd-accent-strong); font-weight: 600; }
+  .outline-toggle { display: none; }
+  @media (max-width: 991px) {
+    .lesson-wrap { grid-template-columns: 1fr; }
+    .outline { display: none; position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--cd-line); }
+    .outline.open { display: block; }
+    .outline-toggle { display: flex; width: 100%; justify-content: space-between; align-items: center; background: var(--cd-surface); border: 0; border-bottom: 1px solid var(--cd-line); padding: 12px 16px; font-weight: 600; min-height: 48px; }
+    .lesson-main { padding: 20px 16px 48px; }
+  }
+
+  /* Prototype-only chrome */
+  .proto-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2000; background: #111; color: #fff; border-radius: 999px; padding: 6px; display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; font: 600 12px system-ui; max-width: calc(100vw - 32px); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .proto-bar button { background: transparent; color: #ccc; border: 0; border-radius: 999px; padding: 6px 11px; }
+  .proto-bar button.on { background: #fff; color: #111; }
+  .proto-bar .sep { width: 1px; background: #444; margin: 4px 2px; }
+  .dec { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px,100vw); background: #fff; z-index: 2100; transform: translateX(100%); transition: transform .2s; overflow-y: auto; padding: 24px; font: 14px/1.5 system-ui; box-shadow: -8px 0 24px rgba(0,0,0,.2); }
+  .dec.open { transform: none; } .dec li { margin-bottom: 12px; } .dec li span { display: block; color: #555; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<!-- Shared navbar is repeated per screen for simplicity -->
+<template id="nav">
+  <nav class="cd-nav" aria-label="Main"><div class="container-xl inner">
+    <a class="cd-brand" href="#catalog">course<i>deck</i></a>
+    <div class="links"><a class="l" data-nav="catalog" href="#catalog">Courses</a><a class="l" data-nav="course" href="#course">My progress</a></div>
+    <div class="right"><span class="who-in avatar" aria-label="Signed in as Aina">AN</span><a class="who-out btn btn-line" href="#catalog">Sign in</a></div>
+  </div></nav>
+</template>
+
+<!-- ============ CATALOG ============ -->
+<section class="screen active" id="s-catalog">
+  <div data-nav-slot></div>
+  <main class="container-xl py-5">
+    <div class="eyebrow">Data Science Curriculum</div>
+    <h1 class="page">Six terms, from foundations to AI</h1>
+    <p class="muted" style="max-width:60ch">A university-style programme for people who already write Python. Term 1 is open now; later terms show their syllabus.</p>
+    <div class="continue my-4 who-in-block"><span class="tick"></span><div><b>Continue: Derivatives and gradients</b><div class="muted" style="font-size:14px">Term 1 · Math for Data Science · 6 of 16 lessons done</div></div><a class="btn btn-cd ms-auto" href="#lesson">Continue lesson</a></div>
+    <div class="row g-3 mt-1">
+      <div class="col-md-6 col-xl-4"><div class="term open">
+        <span class="badge-cd badge-open">Open</span><h3>Term 1 · Foundations</h3>
+        <div class="muted" style="font-size:14px">Math for Data Science · Python for Data · SQL and Data Management</div>
+        <div class="prog mt-3 who-in-block"><i style="width:38%"></i></div><div class="muted mt-1 who-in-block" style="font-size:13px">6 of 16 lessons done</div>
+        <a class="btn btn-cd mt-3" href="#course">View course</a>
+      </div></div>
+      <div class="col-md-6 col-xl-4"><div class="term"><span class="badge-cd badge-later">Coming later</span><h3>Term 2 · Data Analytics</h3><ul><li>Statistics and Inference</li><li>Data Wrangling</li><li>Visualization and Storytelling</li></ul></div></div>
+      <div class="col-md-6 col-xl-4"><div class="term"><span class="badge-cd badge-later">Coming later</span><h3>Term 3 · Data Mining</h3><ul><li>Preprocessing and Features</li><li>Pattern Mining and Clustering</li><li>Anomalies and Text Mining</li></ul></div></div>
+      <div class="col-md-6 col-xl-4"><div class="term"><span class="badge-cd badge-later">Coming later</span><h3>Term 4 · Machine Learning</h3><ul><li>Supervised Learning</li><li>Evaluation and Tuning</li><li>Unsupervised and Deep Learning</li></ul></div></div>
+      <div class="col-md-6 col-xl-4"><div class="term"><span class="badge-cd badge-later">Coming later</span><h3>Term 5 · Deployment and Capstone</h3><ul><li>Model Deployment</li><li>MLOps</li><li>Big Data with Spark</li></ul></div></div>
+      <div class="col-md-6 col-xl-4"><div class="term"><span class="badge-cd badge-later">Coming later</span><h3>Term 6 · Artificial Intelligence</h3><ul><li>Transformers and NLP</li><li>Building with LLMs</li><li>Evaluation, Safety and Operations</li></ul></div></div>
+    </div>
+  </main>
+</section>
+
+<!-- ============ COURSE ============ -->
+<section class="screen" id="s-course">
+  <div data-nav-slot></div>
+  <header class="course-head"><div class="container-xl">
+    <div class="eyebrow">Term 1 · Foundations</div>
+    <h1 class="page">Math for Data Science</h1>
+    <p class="muted mb-3" style="max-width:62ch">Vectors, matrices, derivatives and probability: the maths behind every model in later terms, taught with NumPy.</p>
+    <div class="d-flex gap-3 align-items-center flex-wrap who-in-block"><div class="prog" style="width:220px"><i style="width:40%"></i></div><span class="muted" style="font-size:14px">2 of 5 lessons done · best quiz average 88%</span></div>
+  </div></header>
+  <main class="container-xl py-4" style="max-width:900px">
+    <div class="continue mb-4 who-in-block"><span class="tick"></span><div><b>Continue: M3 Derivatives and gradients</b></div><a class="btn btn-cd ms-auto" href="#lesson">Continue</a></div>
+    <a class="lesson-row" href="#lesson"><span class="tick done" aria-label="Done"></span><span class="code">M1</span><span><b>Vectors and matrices</b><small>Weeks 1–2 · quiz 4/4</small></span><span class="muted" style="font-size:13px">35 min</span></a>
+    <a class="lesson-row" href="#lesson"><span class="tick done" aria-label="Done"></span><span class="code">M2</span><span><b>Matrix operations</b><small>Weeks 3–4 · quiz 3/4</small></span><span class="muted" style="font-size:13px">40 min</span></a>
+    <a class="lesson-row" href="#lesson"><span class="tick" aria-label="Not done"></span><span class="code">M3</span><span><b>Derivatives and gradients</b><small>Weeks 5–6</small></span><span class="muted" style="font-size:13px">40 min</span></a>
+    <a class="lesson-row" href="#lesson"><span class="tick" aria-label="Not done"></span><span class="code">M4</span><span><b>Probability and Bayes' theorem</b><small>Weeks 7–8</small></span><span class="muted" style="font-size:13px">45 min</span></a>
+    <a class="lesson-row" href="#lesson"><span class="tick" aria-label="Not done"></span><span class="code">M5</span><span><b>Random variables and distributions</b><small>Weeks 9–10</small></span><span class="muted" style="font-size:13px">45 min</span></a>
+  </main>
+</section>
+
+<!-- ============ LESSON ============ -->
+<section class="screen" id="s-lesson">
+  <div data-nav-slot></div>
+  <div class="lesson-wrap">
+    <button class="outline-toggle" id="outline-toggle" aria-expanded="false" aria-controls="outline">Math for Data Science · 2 of 5 done <span aria-hidden="true">▾</span></button>
+    <aside class="outline" id="outline" aria-label="Course outline">
+      <h2>Math for Data Science</h2>
+      <div class="prog who-in-block"><i style="width:40%"></i></div><div class="muted mt-1 who-in-block" style="font-size:13px">2 of 5 lessons done</div>
+      <ol>
+        <li><a href="#lesson"><span class="tick done"></span><span class="code">M1</span>Vectors and matrices</a></li>
+        <li><a href="#lesson"><span class="tick done"></span><span class="code">M2</span>Matrix operations</a></li>
+        <li><a href="#lesson" aria-current="page"><span class="tick" id="side-tick"></span><span class="code">M3</span>Derivatives and gradients</a></li>
+        <li><a href="#lesson"><span class="tick"></span><span class="code">M4</span>Probability and Bayes</a></li>
+        <li><a href="#lesson"><span class="tick"></span><span class="code">M5</span>Distributions</a></li>
+      </ol>
+    </aside>
+    <main class="lesson-main">
+      <nav aria-label="Breadcrumb" class="eyebrow"><a href="#catalog" class="muted text-decoration-none">Term 1</a> · <a href="#course" class="muted text-decoration-none">Math for Data Science</a> · Weeks 5–6</nav>
+      <h1 class="page">Derivatives and gradients</h1>
+      <div class="lesson-meta"><span class="mono">M3</span><span>About 40 min</span><span>Quiz: 4 questions</span></div>
+      <div class="lesson-actions">
+        <button class="btn btn-cd who-in-inline" id="done-btn" aria-pressed="false">Mark as done</button>
+        <a class="btn btn-line" href="#lesson">Download notebook</a>
+        <a class="btn btn-line" href="#lesson">Open in Colab ↗</a>
+        <a class="btn btn-line who-out-inline" href="#catalog">Sign in to track progress</a>
+      </div>
+      <div id="video-slot"></div>
+      <div class="nb">
+        <h2>Why this matters</h2>
+        <p>Every model you train in later terms learns by following a gradient downhill. If you can read one derivative, you can read the update rule inside linear regression and every neural network.</p>
+        <h2>The derivative as a slope</h2>
+        <p>The derivative of a function at a point is the slope of the line that just touches it there. You get it by shrinking the gap between two points until it disappears:</p>
+        <div class="math">f′(x) = lim<sub>h→0</sub> [ f(x + h) − f(x) ] / h</div>
+        <p>For <span class="math" style="font-size:16px;padding:0">f(x) = x²</span> this gives <span class="math" style="font-size:16px;padding:0">f′(x) = 2x</span>: at x = 3 the curve rises 6 units for every unit you move right.</p>
+        <div class="cell"><div class="lbl"><span>In [3]</span><button aria-label="Copy code">Copy</button></div><pre><span class="k">import</span> numpy <span class="k">as</span> np
+
+<span class="k">def</span> f(x):
+    <span class="k">return</span> x ** <span class="n">2</span>
+
+h = <span class="n">1e-5</span>
+x = <span class="n">3.0</span>
+print(round((f(x + h) - f(x)) / h, <span class="n">4</span>))   <span class="c"># numerical slope at x = 3</span></pre><div class="out">6.0</div></div>
+        <h2>Gradient descent in five steps</h2>
+        <p>Start somewhere, compute the slope, and step the other way. The step size, called the learning rate, decides how far each move goes.</p>
+        <div class="cell"><div class="lbl"><span>In [5]</span><button aria-label="Copy code">Copy</button></div><pre>x, rate = <span class="n">4.0</span>, <span class="n">0.3</span>
+<span class="k">for</span> step <span class="k">in</span> range(<span class="n">5</span>):
+    x -= rate * <span class="n">2</span> * x
+    print(step, round(x, <span class="n">3</span>))</pre><div class="out">0 1.6
+1 0.64
+2 0.256
+3 0.102
+4 0.041</div>
+        <div class="chart"><svg viewBox="0 0 400 140" width="100%" role="img" aria-label="Line chart: x falls from 4 towards 0 over five steps"><polyline fill="none" stroke="#0f7b5f" stroke-width="2.5" points="20,20 100,92 180,121 260,132 340,136"/><g fill="#0f7b5f"><circle cx="20" cy="20" r="4"/><circle cx="100" cy="92" r="4"/><circle cx="180" cy="121" r="4"/><circle cx="260" cy="132" r="4"/><circle cx="340" cy="136" r="4"/></g><line x1="20" y1="138" x2="380" y2="138" stroke="#cbd5e1"/></svg></div></div>
+        <div class="callout"><b>Common mistake.</b> A learning rate above 1.0 here makes x jump past zero and grow. If your loss goes up, lower the rate first.</div>
+        <h2>Exercise</h2>
+        <p>Run gradient descent on f(x) = (x − 2)² from x = −3 with a rate of 0.1. How many steps until x is within 0.01 of 2?</p>
+        <details class="solution"><summary>Show solution</summary><div class="cell mt-2"><pre>x, steps = <span class="n">-3.0</span>, <span class="n">0</span>
+<span class="k">while</span> abs(x - <span class="n">2</span>) > <span class="n">0.01</span>:
+    x -= <span class="n">0.1</span> * <span class="n">2</span> * (x - <span class="n">2</span>)
+    steps += <span class="n">1</span>
+print(steps)</pre><div class="out">28</div></div><p class="mb-0">Each step keeps 80% of the remaining distance, so it takes about 28 steps to shrink 5 down to 0.01.</p></details>
+      </div>
+
+      <form class="quiz" id="quiz" aria-labelledby="quiz-title">
+        <h2 id="quiz-title">Check your understanding</h2>
+        <p class="muted mb-0" id="quiz-sub">4 questions · your best score is kept</p>
+        <fieldset><legend>1. Which way does gradient descent step?</legend>
+          <label class="choice" data-q="1" data-right="0"><input type="radio" name="q1" value="0">Against the gradient, downhill</label>
+          <label class="choice" data-q="1"><input type="radio" name="q1" value="1">Along the gradient, uphill</label>
+          <p class="why" hidden>The gradient points uphill, so subtracting it moves towards the minimum.</p></fieldset>
+        <fieldset><legend>2. What is f′(x) for f(x) = x²?</legend>
+          <label class="choice" data-q="2"><input type="radio" name="q2" value="0">x</label>
+          <label class="choice" data-q="2" data-right="1"><input type="radio" name="q2" value="1">2x</label>
+          <label class="choice" data-q="2"><input type="radio" name="q2" value="2">x³ / 3</label>
+          <p class="why" hidden>The power rule brings the 2 down and lowers the power by one.</p></fieldset>
+        <div class="d-flex gap-2 mt-3 flex-wrap"><button class="btn btn-cd" type="submit" id="quiz-submit">Check answers</button><button class="btn btn-line" type="button" id="quiz-retry" hidden>Try again</button></div>
+        <div class="score" id="quiz-score" role="status" hidden></div>
+      </form>
+
+      <nav class="pn" aria-label="Lesson navigation"><a href="#lesson"><small>Previous</small><b>← M2 Matrix operations</b></a><a href="#lesson" class="text-end"><small>Next</small><b>M4 Probability and Bayes →</b></a></nav>
+    </main>
+  </div>
+</section>
+
+<div class="proto-bar" role="toolbar" aria-label="Prototype controls">
+  <button data-go="catalog" class="on">Catalog</button><button data-go="course">Course</button><button data-go="lesson">Lesson</button>
+  <span class="sep"></span>
+  <button data-auth="in" class="on">Signed in</button><button data-auth="out">Visitor</button>
+  <span class="sep"></span>
+  <button data-video="on" class="on">Video</button><button data-video="off">reelhost down</button>
+  <span class="sep"></span>
+  <button id="dec-toggle">Decisions</button>
+</div>
+
+<aside class="dec" id="dec" aria-label="Design decisions">
+  <div class="d-flex justify-content-between align-items-center mb-3"><b style="font-size:18px">Design decisions</b><button class="btn btn-sm btn-outline-secondary" id="dec-close">Close</button></div>
+  <ol>
+    <li><b>Lab bench look</b>Navy bar, IBM Plex Sans and Mono, teal-green accent.<span>Why: your pick. It reads as a data tool and stays distinct from reelhost (coral) and tradebook (ledger).</span></li>
+    <li><b>Sticky course outline on the left</b>Ticks, lesson codes and a progress bar; it becomes a toggle on phones.<span>Why: learners always see where they are and what is next. Alternative: top tabs, which hide the rest of the course.</span></li>
+    <li><b>Actions under the title</b>Mark as done (primary), Download notebook, Open in Colab.<span>Why: the three things a learner does with a lesson, visible before scrolling. Mark as done repeats at the end of the quiz flow via the outline tick.</span></li>
+    <li><b>Video first, then the notebook</b><span>Why: the 60 to 90 second intro frames the lesson, then the reading takes over. If reelhost is down the slot becomes a plain notice and the lesson still works.</span></li>
+    <li><b>Dark code cells with light outputs</b><span>Why: code and output stay visually separate, like Jupyter, and dark cells set code apart from prose.</span></li>
+    <li><b>Reading measure about 70 characters</b><span>Why: 40 minute lessons stay comfortable to read.</span></li>
+    <li><b>Solutions hidden behind "Show solution"</b><span>Why: learners try first; the answer is one click away.</span></li>
+    <li><b>Quiz graded after submit, with explanations</b><span>Why: matches server-side grading in the plan; the explanation teaches more than the score.</span></li>
+    <li><b>Continue card on the catalog and course pages</b><span>Why: resume where you left off is the most common action for a returning learner.</span></li>
+    <li><b>Later terms as syllabus cards labelled "Coming later"</b><span>Why: shows the whole programme without pretending it is ready.</span></li>
+    <li><b>Visitors see everything except progress</b><span>Why: recruiters can read any lesson and take a quiz without an account; signing in only adds tracking.</span></li>
+  </ol>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const navTpl = document.getElementById('nav');
+  document.querySelectorAll('[data-nav-slot]').forEach(s => s.replaceWith(navTpl.content.cloneNode(true)));
+  let auth = 'in', video = 'on';
+  function go(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + name));
+    document.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === name));
+    document.querySelectorAll('.cd-nav a.l').forEach(a => a.classList.toggle('on', a.dataset.nav === name || (name === 'lesson' && a.dataset.nav === 'catalog')));
+    window.scrollTo(0, 0);
+  }
+  function render() {
+    document.querySelectorAll('.who-in, .who-in-block').forEach(e => e.style.display = auth === 'in' ? '' : 'none');
+    document.querySelectorAll('.who-in-inline').forEach(e => e.style.display = auth === 'in' ? '' : 'none');
+    document.querySelectorAll('.who-out, .who-out-inline').forEach(e => e.style.display = auth === 'out' ? '' : 'none');
+    document.getElementById('video-slot').innerHTML = video === 'on'
+      ? '<div class="video"><button class="play" aria-label="Play lesson intro"></button><span class="cap">Lesson intro · 1:12 · streamed from reelhost</span></div>'
+      : '<div class="video-off" role="status"><b>The lesson video is unavailable right now.</b> The written lesson below is complete; the video will return when the video server is back.</div>';
+  }
+  window.addEventListener('hashchange', () => go(location.hash.slice(1) || 'catalog'));
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => location.hash = b.dataset.go);
+  document.querySelectorAll('[data-auth]').forEach(b => b.onclick = () => { auth = b.dataset.auth; document.querySelectorAll('[data-auth]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  document.querySelectorAll('[data-video]').forEach(b => b.onclick = () => { video = b.dataset.video; document.querySelectorAll('[data-video]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  const done = document.getElementById('done-btn');
+  done.onclick = () => {
+    const on = done.getAttribute('aria-pressed') !== 'true';
+    done.setAttribute('aria-pressed', on); done.textContent = on ? '✓ Done' : 'Mark as done';
+    done.className = 'btn who-in-inline ' + (on ? 'btn-done' : 'btn-cd');
+    document.getElementById('side-tick').classList.toggle('done', on);
+  };
+  const ot = document.getElementById('outline-toggle'), outline = document.getElementById('outline');
+  ot.onclick = () => { const o = outline.classList.toggle('open'); ot.setAttribute('aria-expanded', o); };
+  const quiz = document.getElementById('quiz');
+  quiz.onsubmit = e => {
+    e.preventDefault(); let right = 0;
+    quiz.querySelectorAll('fieldset').forEach(fs => {
+      const picked = fs.querySelector('input:checked');
+      fs.querySelectorAll('.choice').forEach(c => { const isRight = c.dataset.right !== undefined; if (isRight) c.classList.add('right'); if (picked && c.contains(picked) && !isRight) c.classList.add('wrong'); c.querySelector('input').disabled = true; });
+      if (picked && picked.closest('.choice').dataset.right !== undefined) right++;
+      fs.querySelector('.why').hidden = false;
+    });
+    const s = document.getElementById('quiz-score'); s.hidden = false;
+    s.textContent = `You got ${right} of 2 right.` + (auth === 'in' ? ' Best score saved.' : ' Sign in to keep your best score.');
+    document.getElementById('quiz-submit').hidden = true; document.getElementById('quiz-retry').hidden = false;
+  };
+  document.getElementById('quiz-retry').onclick = () => {
+    quiz.reset(); quiz.querySelectorAll('.choice').forEach(c => { c.classList.remove('right', 'wrong'); c.querySelector('input').disabled = false; });
+    quiz.querySelectorAll('.why').forEach(w => w.hidden = true);
+    document.getElementById('quiz-score').hidden = true; document.getElementById('quiz-submit').hidden = false; document.getElementById('quiz-retry').hidden = true;
+  };
+  const dec = document.getElementById('dec');
+  document.getElementById('dec-toggle').onclick = () => dec.classList.toggle('open');
+  document.getElementById('dec-close').onclick = () => dec.classList.remove('open');
+  render(); go(location.hash.slice(1) || 'catalog');
+</script>
+</body>
+</html>

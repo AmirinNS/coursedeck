@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>coursedeck directions</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #e8eaed; font: 14px/1.5 system-ui, sans-serif; color: #1f2328; }
+  header.sheet { max-width: 1440px; margin: 0 auto; padding: 24px 24px 4px; }
+  header.sheet h1 { font-size: 20px; margin: 0 0 4px; } header.sheet p { margin: 0; color: #57606a; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(660px, 1fr)); gap: 24px; padding: 16px 24px 48px; max-width: 1440px; margin: 0 auto; }
+  .card { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card > .label { padding: 12px 16px; border-bottom: 1px solid #e3e6ea; }
+  .card > .label b { font-size: 15px; } .card > .label span { display: block; color: #57606a; font-size: 13px; }
+  .card > .label .tag { display: inline-block; font-size: 11px; background: #fff1d6; color: #7a4b00; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
+
+  /* Shared lesson-page mock; each direction sets variables */
+  .mock { background: var(--bg); color: var(--text); font-family: var(--body); font-size: 13px; }
+  .mock nav { display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: var(--nav); border-bottom: 1px solid var(--line); }
+  .mock .brand { font-family: var(--display); font-weight: 700; font-size: 15px; color: var(--text); }
+  .mock .brand i { font-style: normal; color: var(--accent); }
+  .mock nav a { color: var(--muted); font-size: 12px; text-decoration: none; }
+  .mock nav .me { margin-left: auto; width: 24px; height: 24px; border-radius: 50%; background: var(--soft); }
+  .mock .wrap { display: grid; grid-template-columns: 190px 1fr; min-height: 560px; }
+  .mock aside { background: var(--side); border-right: 1px solid var(--line); padding: 14px 12px; }
+  .mock aside h4 { font-family: var(--display); font-size: 13px; margin: 0 0 4px; color: var(--text); }
+  .mock .prog { height: 6px; background: var(--soft); border-radius: 3px; overflow: hidden; margin: 6px 0 4px; } .mock .prog i { display: block; height: 100%; width: 40%; background: var(--accent); }
+  .mock .progtxt { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+  .mock aside ol { list-style: none; padding: 0; margin: 0; }
+  .mock aside li { display: flex; gap: 8px; align-items: center; padding: 6px 6px; border-radius: var(--r); font-size: 12px; color: var(--text); }
+  .mock aside li.on { background: var(--soft); font-weight: 600; }
+  .mock aside .tick { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--muted); flex: none; }
+  .mock aside .tick.done { background: var(--ok); border-color: var(--ok); }
+  .mock aside .code { font-family: var(--mono); font-size: 10px; color: var(--muted); width: 18px; }
+  .mock main { padding: 16px 22px 20px; max-width: 620px; }
+  .mock .crumb { font-size: 11px; color: var(--muted); text-transform: var(--crumbcase); letter-spacing: var(--crumbtrack); }
+  .mock h1 { font-family: var(--display); font-size: 24px; line-height: 1.2; margin: 4px 0 6px; font-weight: var(--h1w); }
+  .mock .meta { font-size: 12px; color: var(--muted); display: flex; gap: 12px; margin-bottom: 10px; }
+  .mock .actions { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .mock .btn { font-size: 12px; padding: 5px 10px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--surface); color: var(--text); font-weight: 600; }
+  .mock .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--onaccent); }
+  .mock .video { aspect-ratio: 16/9; border-radius: var(--r); background: linear-gradient(135deg,#2b3a4a,#0e1620); position: relative; margin-bottom: 14px; }
+  .mock .video::after { content: ""; position: absolute; left: 50%; top: 50%; margin: -16px 0 0 -10px; border-left: 26px solid #fff; border-top: 16px solid transparent; border-bottom: 16px solid transparent; opacity: .9; }
+  .mock .video span { position: absolute; left: 10px; bottom: 8px; color: #fff; font-size: 11px; opacity: .85; }
+  .mock h2 { font-family: var(--display); font-size: 16px; margin: 14px 0 4px; }
+  .mock p { margin: 0 0 8px; line-height: 1.6; color: var(--text2); }
+  .mock .math { font-family: "Source Serif 4", serif; font-style: italic; text-align: center; padding: 6px; font-size: 15px; color: var(--text); }
+  .mock .cell { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; margin: 8px 0; }
+  .mock .cell .in { background: var(--codebg); padding: 8px 10px; font-family: var(--mono); font-size: 11.5px; line-height: 1.55; color: var(--codefg); white-space: pre; }
+  .mock .cell .in .k { color: var(--kw); } .mock .cell .in .c { color: var(--cm); }
+  .mock .cell .out { padding: 6px 10px; font-family: var(--mono); font-size: 11.5px; border-top: 1px dashed var(--line); background: var(--surface); color: var(--text2); white-space: pre; }
+  .mock .cell .lbl { font-family: var(--mono); font-size: 10px; color: var(--muted); padding: 3px 10px 0; background: var(--codebg); }
+  .mock .quiz { border: 1px solid var(--line2); border-radius: var(--r); padding: 12px; margin-top: 14px; background: var(--surface); }
+  .mock .quiz b { font-family: var(--display); display: block; margin-bottom: 6px; }
+  .mock .opt { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--r); margin-bottom: 5px; font-size: 12px; }
+  .mock .opt .dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--muted); }
+  .mock .pn { display: flex; justify-content: space-between; margin-top: 14px; font-size: 12px; }
+  .mock .pn a { color: var(--accent2); text-decoration: none; font-weight: 600; }
+
+  /* A. Lecture notes: editorial, paper, ink blue */
+  .a { --display: "Source Serif 4", Georgia, serif; --body: "Source Sans 3", sans-serif; --mono: "IBM Plex Mono", monospace;
+       --bg: #fbfaf7; --nav: #fbfaf7; --side: #f4f1ea; --surface: #ffffff; --soft: #e9e4d8; --text: #1d2433; --text2: #343c4d; --muted: #6a6f7a; --line: #e4dfd3; --line2: #cfc8b8;
+       --accent: #23468c; --accent2: #23468c; --onaccent: #fff; --ok: #2f7a4f; --r: 4px; --codebg: #f3f1ec; --codefg: #1d2433; --kw: #8a3b12; --cm: #7a7466;
+       --h1w: 700; --crumbcase: none; --crumbtrack: 0; }
+  /* B. Lab bench: data-tool, slate, Jupyter-ish green */
+  .b { --display: "IBM Plex Sans", sans-serif; --body: "IBM Plex Sans", sans-serif; --mono: "IBM Plex Mono", monospace;
+       --bg: #f6f8fa; --nav: #0f172a; --side: #ffffff; --surface: #ffffff; --soft: #e6f4ee; --text: #0f172a; --text2: #334155; --muted: #64748b; --line: #e2e8f0; --line2: #cbd5e1;
+       --accent: #0f7b5f; --accent2: #0f7b5f; --onaccent: #fff; --ok: #0f7b5f; --r: 6px; --codebg: #0f172a; --codefg: #e2e8f0; --kw: #7dd3fc; --cm: #94a3b8;
+       --h1w: 600; --crumbcase: uppercase; --crumbtrack: .08em; }
+  .b nav .brand, .b nav .brand i { color: #fff; } .b nav .brand i { color: #5eead4; } .b nav a { color: #94a3b8; }
+  .b .cell .lbl { background: #0f172a; color: #64748b; }
+  /* C. Graph paper (wildcard): study-notebook feel, pencil yellow */
+  .c { --display: "Fraunces", Georgia, serif; --body: "Nunito Sans", sans-serif; --mono: "IBM Plex Mono", monospace;
+       --bg: #fdfcf6; --nav: #fdfcf6; --side: #fdfcf6; --surface: #ffffff; --soft: #fff3b8; --text: #262421; --text2: #3c3934; --muted: #77716a; --line: #e8e3d4; --line2: #d6cfbd;
+       --accent: #e8b200; --accent2: #8a5a00; --onaccent: #262421; --ok: #3d8b5c; --r: 10px; --codebg: #fffdf2; --codefg: #262421; --kw: #b2470c; --cm: #8a8478;
+       --h1w: 800; --crumbcase: none; --crumbtrack: 0; }
+  .c main, .c aside { background-image: linear-gradient(#efeadb 1px, transparent 1px), linear-gradient(90deg, #efeadb 1px, transparent 1px); background-size: 22px 22px; }
+  .c h1 { box-shadow: inset 0 -.35em 0 #fff3b8; display: inline; }
+  /* D. Native Bootstrap */
+  .d { --display: system-ui, sans-serif; --body: system-ui, sans-serif; --mono: ui-monospace, Menlo, monospace;
+       --bg: #fff; --nav: #f8f9fa; --side: #f8f9fa; --surface: #fff; --soft: #e9ecef; --text: #212529; --text2: #343a40; --muted: #6c757d; --line: #dee2e6; --line2: #ced4da;
+       --accent: #0d6efd; --accent2: #0d6efd; --onaccent: #fff; --ok: #198754; --r: 6px; --codebg: #f8f9fa; --codefg: #212529; --kw: #d63384; --cm: #6c757d;
+       --h1w: 600; --crumbcase: none; --crumbtrack: 0; }
+</style>
+</head>
+<body>
+<header class="sheet">
+  <h1>coursedeck: four directions for the lesson page</h1>
+  <p>Same content and layout in each (outline sidebar, video, notebook, quiz), so only the style changes. Pick one, or mix.</p>
+</header>
+<div class="grid" id="grid"></div>
+
+<template id="mock">
+  <div class="mock">
+    <nav><span class="brand">course<i>deck</i></span><a>Courses</a><a>My progress</a><span class="me"></span></nav>
+    <div class="wrap">
+      <aside>
+        <h4>Math for Data Science</h4>
+        <div class="prog"><i></i></div><div class="progtxt">2 of 5 lessons done</div>
+        <ol>
+          <li><span class="tick done"></span><span class="code">M1</span>Vectors and matrices</li>
+          <li><span class="tick done"></span><span class="code">M2</span>Matrix operations</li>
+          <li class="on"><span class="tick"></span><span class="code">M3</span>Derivatives and gradients</li>
+          <li><span class="tick"></span><span class="code">M4</span>Probability and Bayes</li>
+          <li><span class="tick"></span><span class="code">M5</span>Distributions</li>
+        </ol>
+      </aside>
+      <main>
+        <div class="crumb">Term 1 · Math for Data Science · Weeks 5–6</div>
+        <h1>Derivatives and gradients</h1>
+        <div class="meta"><span>Lesson M3</span><span>About 40 min</span><span>Quiz: 4 questions</span></div>
+        <div class="actions"><span class="btn primary">Mark as done</span><span class="btn">Download notebook</span><span class="btn">Open in Colab</span></div>
+        <div class="video"><span>Lesson intro · 1:12</span></div>
+        <h2>Why this matters</h2>
+        <p>Every model you train later learns by following a gradient downhill. If you can read one derivative, you can read the update rule inside linear regression.</p>
+        <div class="math">f′(x) = lim<sub>h→0</sub> ( f(x + h) − f(x) ) / h</div>
+        <div class="cell"><div class="lbl">In [3]</div><div class="in"><span class="k">import</span> numpy <span class="k">as</span> np
+x = <span class="k">4.0</span>
+<span class="k">for</span> step <span class="k">in</span> range(<span class="k">5</span>):
+    x -= <span class="k">0.3</span> * <span class="k">2</span> * x   <span class="c"># gradient of x**2</span>
+    print(round(x, <span class="k">3</span>))</div><div class="out">1.6
+0.64
+0.256 …</div></div>
+        <div class="quiz"><b>Check your understanding · 1 of 4</b>
+          <div class="opt"><span class="dot"></span>The gradient points uphill</div>
+          <div class="opt"><span class="dot"></span>The gradient points downhill</div>
+        </div>
+        <div class="pn"><a>← M2 Matrix operations</a><a>M4 Probability and Bayes →</a></div>
+      </main>
+    </div>
+  </div>
+</template>
+
+<script>
+  const dirs = [
+    ["a", "A. Lecture notes", "Editorial serif headings on warm paper, ink-blue accent, wide reading measure. Feels like good university notes.", "Long-form reading is the core job; serif headings and calm color keep 40-minute lessons comfortable."],
+    ["b", "B. Lab bench", "Data-tool look: navy bar, Plex type, dark code cells, teal-green accent. Domain-standard for data science courses.", "Code is half of every lesson; dark cells and monospace detail make it feel like real analysis work."],
+    ["c", "C. Graph paper", "Study notebook: faint grid, highlighter-yellow marks under headings, rounded cards, a warm display serif.", "Friendly and memorable for a portfolio; louder than the others.", true],
+    ["d", "D. Native Bootstrap", "Plain Bootstrap 5 defaults with system fonts. The safe baseline.", "Familiar and fastest to build, but generic."],
+  ];
+  const grid = document.getElementById("grid"), tpl = document.getElementById("mock");
+  for (const [cls, name, desc, why, wild] of dirs) {
+    const card = document.createElement("div"); card.className = "card";
+    card.innerHTML = `<div class="label"><b>${name}</b>${wild ? '<span class="tag">wildcard</span>' : ""}<span>${desc}</span><span>For the audience: ${why}</span></div>`;
+    const m = tpl.content.cloneNode(true); m.querySelector(".mock").classList.add(cls); card.appendChild(m); grid.appendChild(card);
+  }
+</script>
+</body>
+</html>
