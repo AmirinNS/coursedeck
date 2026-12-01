@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Courses · coursedeck{% endblock %}
 {% block meta_description %}Browse the six-term data science curriculum. Term 1 is open; later terms show their course and lesson syllabus.{% endblock %}
+{% from "_progress.html" import continue_card, progress_bar %}
 {% block content %}
 <div class="cd-container">
     <header class="page-heading">
@@ -8,6 +9,11 @@
         <h1 class="page">Six terms, from foundations to AI</h1>
         <p class="lede">A university-style programme for people who already write Python. Term 1 is open now; later terms show their syllabus.</p>
     </header>
+    {% if current_user.is_authenticated and course_progress.values() | select | list %}
+    <section class="mb-4" aria-label="Resume learning">
+        {{ continue_card((course_progress.values() | select | list)[0].resume) }}
+    </section>
+    {% endif %}
     {% if terms %}
     <div class="row g-3">
         {% for term in terms %}
@@ -23,6 +29,9 @@
                     <p class="muted">{{ item.get('summary') or item.get('description') }}</p>
                     {% endif %}
                     {% if term.published %}
+                    {% if current_user.is_authenticated and course_progress[item.slug] %}
+                    {{ progress_bar(course_progress[item.slug].counts) }}
+                    {% endif %}
                     <a href="{{ url_for('course', course_slug=item.slug) }}">View course</a>
                     {% elif item.lessons %}
                     <details class="syllabus">

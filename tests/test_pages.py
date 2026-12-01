@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from coursedeck import app
 from modules.catalog import import_catalog, load_catalog
 from modules.pages import done_slugs
 
@@ -111,3 +112,76 @@ def test_signed_in_course_shows_done_ticks(content_db, logged_in_client):
     tick_lines = [line.strip() for line in page.splitlines() if "tick" in line or "lessons done" in line]
     assert 'aria-label="Done"' in page, tick_lines
     assert "1 of 2 lessons done" in page
+
+
+def test_progress_routes_require_login(client, content_db):
+    assert content_db.progress.count_documents({}) == 0
+    assert client.post("/lessons/first/done").status_code == 302
+    assert client.post("/lessons/first/undone").status_code == 302
+
+
+def test_done_visit_progress_and_resume(logged_in_client, content_db, monkeypatch):
+    monkeypatch.setattr("modules.reelhost.embed_url", lambda *args: None)
+    monkeypatch.setattr("coursedeck.config.QUIZ_DIR", str(FIXTURES / "quizzes"))
+    user_id = content_db.users.find_one()["_id"]
+    assert logged_in_client.get("/lessons/second").status_code == 200
+    assert done_slugs(content_db, user_id) == set()
+    response = logged_in_client.post("/lessons/second/done")
+    assert response.status_code == 200
+    assert response.get_json()["done"] is True
+    page = logged_in_client.get("/courses/term1").get_data(as_text=True)
+    assert "1 of 2 lessons done" in page
+    assert "Continue: Second lesson" in page
+    assert "aria-valuenow=\"50\"" in page
+    revisit = logged_in_client.get("/lessons/second").get_data(as_text=True)
+    assert 'action="/lessons/second/undone"' in revisit
+    assert 'aria-pressed="true"' in revisit
+    logged_in_client.post("/lessons/second/undone")
+    assert done_slugs(content_db, user_id) == set()
+    assert content_db.progress.find_one({"lesson_slug": "second"})["last_visit_at"]
+    assert "Continue: Second lesson" in logged_in_client.get("/").get_data(as_text=True)
+
+
+def test_progress_post_rejects_unknown_lesson(logged_in_client, content_db):
+    assert logged_in_client.post("/lessons/missing/done").status_code == 404
+
+
+def test_quiz_answers_hidden_then_graded_and_best_kept(client, logged_in_client, content_db, monkeypatch):
+    monkeypatch.setattr("modules.reelhost.embed_url", lambda *args: None)
+    monkeypatch.setattr("coursedeck.config.QUIZ_DIR", str(FIXTURES / "quizzes"))
+    before = client.get("/lessons/first").get_data(as_text=True)
+    assert "Check your understanding" in before
+    assert "Squaring multiplies x by itself" not in before
+    assert '"answer"' not in before
+    answers = {"answer_0": "1", "answer_1": "0", "answer_2": "2"}
+    result = logged_in_client.post("/lessons/first/quiz", data=answers).get_data(as_text=True)
+    assert "3 / 3" in result
+    assert "Squaring multiplies x by itself" in result
+    result = logged_in_client.post("/lessons/first/quiz", data={"answer_0": "99"}).get_data(as_text=True)
+    assert "0 / 3" in result
+    saved = content_db.quiz_results.find_one({"lesson_slug": "first"})
+    assert saved["best"] == 3
+    assert saved["attempts"] == 2
+    assert "Check your understanding" not in client.get("/lessons/second").get_data(as_text=True)
+
+
+def test_visitor_can_submit_quiz_without_saving(client, content_db, monkeypatch):
+    monkeypatch.setattr("coursedeck.config.QUIZ_DIR", str(FIXTURES / "quizzes"))
+    page = client.post(
+        "/lessons/first/quiz",
+        data={"answer_0": "1", "answer_1": "0", "answer_2": "2"},
+    ).get_data(as_text=True)
+    assert "3 / 3" in page
+    assert "Sign in to keep your best score" in page
+    assert content_db.quiz_results.count_documents({}) == 0
+
+
+def test_progress_post_requires_csrf(db, content_db):
+    app.config["WTF_CSRF_ENABLED"] = True
+    try:
+        with app.test_client() as csrf_client:
+            page = csrf_client.get("/login").get_data(as_text=True)
+            assert 'name="csrf_token"' in page
+            assert csrf_client.post("/lessons/first/done").status_code == 400
+    finally:
+        app.config["WTF_CSRF_ENABLED"] = False

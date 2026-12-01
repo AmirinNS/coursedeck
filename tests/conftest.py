@@ -36,6 +36,12 @@ def db():
         if not name.startswith("system."):
             config_db[name].delete_many({})
     config_db.users.create_index("email", unique=True)
+    config_db.progress.create_index(
+        [("user_id", 1), ("lesson_slug", 1)], unique=True,
+    )
+    config_db.quiz_results.create_index(
+        [("user_id", 1), ("lesson_slug", 1)], unique=True,
+    )
     return config_db
 
 

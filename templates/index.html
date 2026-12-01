@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Learn data science by building · coursedeck{% endblock %}
 {% block meta_description %}A practical data science curriculum in notebook lessons, with short videos, runnable Python and clear next steps.{% endblock %}
+{% from "_progress.html" import continue_card, progress_bar %}
 {% block content %}
 <div class="cd-container landing">
     <section class="landing-intro" aria-labelledby="landing-title">
@@ -12,6 +13,13 @@
             <a class="btn btn-line" href="https://github.com/AmirinNS/coursedeck" rel="noopener">View on GitHub</a>
         </div>
     </section>
+
+    {% if current_user.is_authenticated %}
+    <section class="mt-4" aria-label="Resume learning">
+        {{ continue_card(resume) }}
+        {% if not resume %}<p class="muted">Import the catalog to start learning.</p>{% endif %}
+    </section>
+    {% endif %}
 
     <section class="mt-5" aria-labelledby="open-title">
         <div class="section-heading">
@@ -28,7 +36,10 @@
                 <article class="term open h-100">
                     <h3>{{ item.title }}</h3>
                     <p class="muted mb-3">{{ item.get('summary') or item.get('description') or 'Notebook lessons with runnable examples and a short video introduction.' }}</p>
-                    <a class="btn btn-cd" href="{{ url_for('course', course_slug=item.slug) }}">Start learning</a>
+                    {% if current_user.is_authenticated and course_progress[item.slug] %}
+                    {{ progress_bar(course_progress[item.slug].counts) }}
+                    {% endif %}
+                    <a class="btn btn-cd mt-3" href="{{ url_for('course', course_slug=item.slug) }}">Start learning</a>
                 </article>
             </div>
             {% endfor %}

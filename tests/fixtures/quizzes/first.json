@@ -1,0 +1,23 @@
+{
+  "lesson": "first",
+  "questions": [
+    {
+      "question": "What is x squared?",
+      "choices": ["x", "x^2", "2x"],
+      "answer": 1,
+      "explanation": "Squaring multiplies x by itself."
+    },
+    {
+      "question": "Which is a vector?",
+      "choices": ["[1, 2]", "1 + 1"],
+      "answer": 0,
+      "explanation": "A vector is an ordered list of numbers."
+    },
+    {
+      "question": "Which value is positive?",
+      "choices": ["-1", "0", "1"],
+      "answer": 2,
+      "explanation": "One is greater than zero."
+    }
+  ]
+}

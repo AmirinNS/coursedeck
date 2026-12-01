@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import lesson_code, weeks_label %}
+{% from "_progress.html" import progress_bar %}
 {% block title %}{{ lesson.title }} · coursedeck{% endblock %}
 {% block meta_description %}{{ lesson.title }}{% endblock %}
 {% block stylesheets %}
@@ -27,9 +28,16 @@
         <div class="lesson-meta">
             <span class="mono">{{ lesson_code(lesson) }}</span>
             {% if lesson.minutes %}<span>About {{ lesson.minutes }} min</span>{% endif %}
+            {% if quiz %}<span>Quiz: {{ quiz.questions | length }} questions</span>{% endif %}
         </div>
         <div class="lesson-actions">
-            {% if not current_user.is_authenticated %}
+            {% if current_user.is_authenticated %}
+            <form method="post" action="{{ url_for('unmark_done' if lesson.slug in done else 'mark_done', slug=lesson.slug) }}" data-done-form>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn {{ 'btn-done' if lesson.slug in done else 'btn-cd' }}" type="submit" id="done-btn" aria-pressed="{{ 'true' if lesson.slug in done else 'false' }}">{{ '✓ Done' if lesson.slug in done else 'Mark as done' }}</button>
+            </form>
+            <span class="visually-hidden" role="status" id="done-status"></span>
+            {% else %}
             <a class="btn btn-line" href="{{ url_for('login', next=request.full_path) }}">Sign in to track progress</a>
             {% endif %}
             <a class="btn btn-line" href="{{ url_for('download_notebook', slug=lesson.slug) }}">Download notebook</a>
@@ -50,6 +58,8 @@
         <article class="notebook" aria-label="Notebook lesson">
             {{ lesson.html | safe }}
         </article>
+
+        {% if quiz %}{% include "_quiz.html" %}{% endif %}
 
         <nav class="lesson-pagination" aria-label="Lesson navigation">
             {% if previous %}

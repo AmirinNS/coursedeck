@@ -23,7 +23,7 @@ from pymongo.errors import DuplicateKeyError
 from waitress import serve
 
 # Local
-from modules import pages, reelhost, users
+from modules import pages, progress, quiz, reelhost, users
 from sources import config, seo
 from sources.auth import User, init_login
 from sources.config import APP_ENV, DEBUG, IS_PRODUCTION, PORT, SECRET_KEY, SITE_URL, db
@@ -44,6 +44,8 @@ app.config.update(
     REMEMBER_COOKIE_SECURE=IS_PRODUCTION,
 )
 init_login(app)
+db.progress.create_index([("user_id", 1), ("lesson_slug", 1)], unique=True)
+db.quiz_results.create_index([("user_id", 1), ("lesson_slug", 1)], unique=True)
 
 MIN_PASSWORD_LEN = 8
 
@@ -70,12 +72,28 @@ def inject_globals():
 @app.route("/")
 def index():
     courses = pages.open_courses(db)
-    return render_template("index.html", courses=courses)
+    user_id = current_user.doc["_id"] if current_user.is_authenticated else None
+    course_progress = {
+        item["slug"]: pages.progress_context(db, user_id, item["slug"])
+        for item in courses
+    }
+    return render_template(
+        "index.html", courses=courses, course_progress=course_progress,
+        resume=progress.resume_lesson(db, user_id) if user_id else None,
+    )
 
 
 @app.route("/courses")
 def courses():
-    return render_template("courses.html", terms=pages.term_cards(db))
+    terms = pages.term_cards(db)
+    user_id = current_user.doc["_id"] if current_user.is_authenticated else None
+    course_progress = {
+        course["slug"]: pages.progress_context(db, user_id, course["slug"])
+        for term in terms for course in term["courses"] if term["published"]
+    }
+    return render_template(
+        "courses.html", terms=terms, course_progress=course_progress,
+    )
 
 
 @app.route("/courses/<course_slug>")
@@ -88,13 +106,20 @@ def course(course_slug):
         pages.done_slugs(db, current_user.doc["_id"])
         if current_user.is_authenticated else set()
     )
+    user_id = current_user.doc["_id"] if current_user.is_authenticated else None
     return render_template(
         "course.html", course=course_doc, term=term, lessons=lessons, done=done,
+        progress=pages.progress_context(db, user_id, course_slug),
+        quiz_scores=pages.quiz_scores(db, user_id, course_slug),
     )
 
 
 @app.route("/lessons/<slug>")
 def lesson(slug):
+    return _render_lesson(slug)
+
+
+def _render_lesson(slug, quiz_result=None):
     lesson_doc = pages.published_lesson(db, slug)
     if lesson_doc is None:
         abort(404)
@@ -103,17 +128,72 @@ def lesson(slug):
         abort(404)
     course_doc, term, lessons = page
     previous, following = pages.lesson_neighbors(db, lesson_doc)
-    done = (
-        pages.done_slugs(db, current_user.doc["_id"])
-        if current_user.is_authenticated else set()
-    )
+    user_id = current_user.doc["_id"] if current_user.is_authenticated else None
+    if user_id is not None:
+        progress.record_visit(db, user_id, slug)
+    done = pages.done_slugs(db, user_id)
     video = reelhost.embed_url(db, lesson_doc.get("reelhost_video_id"))
+    try:
+        quiz_doc = quiz.load_quiz(slug)
+    except quiz.QuizError:
+        app.logger.exception("Invalid quiz for lesson %s", slug)
+        abort(503)
+    best = None
+    if user_id is not None:
+        saved = db.quiz_results.find_one({"user_id": user_id, "lesson_slug": slug})
+        best = saved["best"] if saved else None
     return render_template(
         "lesson.html", lesson=lesson_doc, course=course_doc, term=term,
         lessons=lessons, done=done, previous=previous, following=following,
         video_url=video, colab_url=pages.colab_url(lesson_doc),
-        meta_description=lesson_doc["title"],
+        meta_description=lesson_doc["title"], quiz=quiz_doc, best=best,
+        result=quiz_result, progress=pages.progress_context(db, user_id, course_doc["slug"]),
     )
+
+
+def _lesson_progress(slug):
+    lesson_doc = pages.published_lesson(db, slug)
+    if lesson_doc is None:
+        abort(404)
+    return lesson_doc
+
+
+@app.route("/lessons/<slug>/done", methods=["POST"])
+@login_required
+def mark_done(slug):
+    lesson_doc = _lesson_progress(slug)
+    progress.mark_done(db, current_user.doc["_id"], slug)
+    counts = progress.course_progress(db, current_user.doc["_id"], lesson_doc["course_slug"])
+    return jsonify({"done": True, "done_count": counts["done"], "total": counts["total"]})
+
+
+@app.route("/lessons/<slug>/undone", methods=["POST"])
+@login_required
+def unmark_done(slug):
+    lesson_doc = _lesson_progress(slug)
+    progress.unmark(db, current_user.doc["_id"], slug)
+    counts = progress.course_progress(db, current_user.doc["_id"], lesson_doc["course_slug"])
+    return jsonify({"done": False, "done_count": counts["done"], "total": counts["total"]})
+
+
+@app.route("/lessons/<slug>/quiz", methods=["POST"])
+def submit_quiz(slug):
+    _lesson_progress(slug)
+    try:
+        quiz_doc = quiz.load_quiz(slug)
+    except quiz.QuizError:
+        app.logger.exception("Invalid quiz for lesson %s", slug)
+        abort(503)
+    if quiz_doc is None:
+        abort(404)
+    answers = [request.form.get(f"answer_{index}", type=int)
+               for index in range(len(quiz_doc["questions"]))]
+    result = quiz.grade(quiz_doc, answers)
+    if current_user.is_authenticated:
+        quiz.save_result(db, current_user.doc["_id"], slug, result["score"], result["total"])
+    response = app.make_response(_render_lesson(slug, result))
+    response.headers["X-Quiz-Score"] = str(result["score"])
+    return response
 
 
 @app.route("/lessons/<slug>/notebook.ipynb")

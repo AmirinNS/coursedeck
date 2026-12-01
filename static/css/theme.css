@@ -219,6 +219,38 @@ h1.page { font-size: 28px; font-weight: 600; letter-spacing: -.01em; margin: 4px
     .lesson-pagination .next { text-align: left; }
 }
 
+/* Progress and resume */
+.progress-track { height: 8px; background: var(--cd-canvas); border: 1px solid var(--cd-control); border-radius: 999px; overflow: hidden; margin: 12px 0 4px; max-width: 480px; }
+.progress-track span { display: block; height: 100%; background: var(--cd-accent); transition: width .2s ease; }
+.progress-count { font-size: 13px; font-variant-numeric: tabular-nums; }
+.continue { background: var(--cd-accent-soft); border: 1px solid var(--cd-accent); border-radius: var(--cd-r-lg); padding: 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 16px 0 24px; }
+.continue > div { min-width: 0; }
+.continue b { font-weight: 600; }
+.continue .muted { font-size: 13px; }
+.lesson-actions form { display: inline-flex; }
+.outline .progress-count { font-size: 12px; }
+.outline .progress-track { margin-top: 8px; }
+
+/* Quiz */
+.quiz { background: var(--cd-surface); border: 1px solid var(--cd-line); border-radius: var(--cd-r-lg); padding: 20px; margin-top: 32px; scroll-margin-top: 16px; }
+.quiz h2 { font-size: 19px; font-weight: 600; margin: 0 0 4px; }
+.quiz fieldset { margin: 20px 0 0; border: 0; padding: 0; min-width: 0; }
+.quiz legend { font-size: 15px; font-weight: 600; margin-bottom: 8px; float: none; }
+.quiz .choice { display: flex; align-items: flex-start; gap: 8px; border: 1px solid var(--cd-control); border-radius: var(--cd-r); padding: 10px 12px; margin-bottom: 8px; min-height: 40px; cursor: pointer; }
+.quiz .choice:has(input:checked):not(.right):not(.wrong) { border-color: var(--cd-accent); background: var(--cd-canvas); }
+.quiz .choice input { flex-shrink: 0; margin-top: 4px; }
+.quiz .choice.right { background: var(--cd-accent-soft); border-color: var(--cd-ok); }
+.quiz .choice.wrong { background: var(--cd-bad-soft); border-color: var(--cd-bad); }
+.quiz .choice small { display: block; color: var(--cd-accent-strong); font-size: 12px; }
+.quiz .choice input:disabled { cursor: default; }
+.quiz .why { margin: 8px 0 0; color: var(--cd-text2); font-size: 14px; }
+.quiz-score { font-weight: 600; font-variant-numeric: tabular-nums; margin: 20px 0 12px; }
+@media (max-width: 575.98px) {
+    .continue { align-items: flex-start; }
+    .continue .btn { width: 100%; }
+    .quiz { padding: 16px; }
+}
+
 /* Rendered notebook */
 .notebook { margin-top: 24px; min-width: 0; }
 .notebook .cell { margin: 14px 0; }

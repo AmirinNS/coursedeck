@@ -1,0 +1,19 @@
+{% macro progress_bar(counts, label='Course progress') -%}
+<div class="progress-track" role="progressbar" aria-label="{{ label }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ (100 * counts.done / counts.total) | int if counts.total else 0 }}" data-done="{{ counts.done }}" data-total="{{ counts.total }}">
+    <span style="width: {{ (100 * counts.done / counts.total) | int if counts.total else 0 }}%"></span>
+</div>
+<p class="muted progress-count mb-0">{{ counts.done }} of {{ counts.total }} lessons done</p>
+{%- endmacro %}
+
+{% macro continue_card(resume, counts=none) -%}
+{% if resume %}
+<div class="continue" data-resume="{{ resume.slug }}">
+    <span class="tick done" aria-hidden="true"></span>
+    <div>
+        <b>Continue: {{ resume.title }}</b>
+        {% if counts %}<div class="muted">{{ counts.done }} of {{ counts.total }} lessons done</div>{% endif %}
+    </div>
+    <a class="btn btn-cd ms-auto" href="{{ url_for('lesson', slug=resume.slug) }}">Continue lesson</a>
+</div>
+{% endif %}
+{%- endmacro %}

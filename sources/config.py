@@ -23,6 +23,7 @@ REGISTRATION_OPEN = os.environ.get("REGISTRATION_OPEN", "true").lower() == "true
 REELHOST_URL = os.environ.get("REELHOST_URL", "https://reelhost.amirinns.site")
 REELHOST_API_KEY = os.environ.get("REELHOST_API_KEY")
 CONTENT_ROOT = os.environ.get("CONTENT_ROOT", "content")
+QUIZ_DIR = os.environ.get("QUIZ_DIR", "content/quizzes")
 
 # Site identity — used for SEO meta tags, canonical URLs, robots/sitemap.
 SITE_NAME = os.environ.get("SITE_NAME", "coursedeck")

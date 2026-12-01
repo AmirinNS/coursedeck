@@ -2,6 +2,7 @@
 from pathlib import Path
 from urllib.parse import quote
 
+from modules import progress
 from sources import config
 
 
@@ -70,6 +71,30 @@ def done_slugs(db, user_id):
     if user_id is None:
         return set()
     return set(db.progress.distinct("lesson_slug", {"user_id": user_id, "done_at": {"$ne": None}}))
+
+
+def progress_context(db, user_id, course_slug):
+    if user_id is None:
+        return None
+    resume = progress.resume_lesson(db, user_id, course_slug)
+    if resume is None:
+        return None
+    return {
+        "counts": progress.course_progress(db, user_id, course_slug),
+        "resume": resume,
+    }
+
+
+def quiz_scores(db, user_id, course_slug):
+    if user_id is None:
+        return {}
+    slugs = db.lessons.distinct("slug", {"course_slug": course_slug, "published": True})
+    return {
+        doc["lesson_slug"]: doc["best"]
+        for doc in db.quiz_results.find({
+            "user_id": user_id, "lesson_slug": {"$in": slugs},
+        }, {"lesson_slug": 1, "best": 1})
+    }
 
 
 def notebook_file(content_root, lesson):

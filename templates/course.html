@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import done_tick, lesson_code, weeks_label %}
+{% from "_progress.html" import continue_card, progress_bar %}
 {% block title %}{{ course.title }} · coursedeck{% endblock %}
 {% block meta_description %}{{ course.get('summary') or course.get('description') or course.title }}{% endblock %}
 {% block content %}
@@ -12,9 +13,10 @@
         <p class="lede">{{ course.get('summary') or course.get('description') }}</p>
         {% endif %}
         {% if current_user.is_authenticated %}
-        <p class="muted mb-0">{{ done | length }} of {{ lessons | length }} lessons done</p>
+        {% if progress %}{{ progress_bar(progress.counts) }}{% endif %}
         {% endif %}
     </header>
+    {% if progress %}{{ continue_card(progress.resume, progress.counts) }}{% endif %}
 
     {% if lessons %}
     <ol class="lesson-list">
@@ -25,7 +27,7 @@
                 <span class="mono lesson-code">{{ lesson_code(item) }}</span>
                 <span class="lesson-row-title">
                     <strong>{{ item.title }}</strong>
-                    <small>{{ weeks_label(item.weeks) }}</small>
+                    <small>{{ weeks_label(item.weeks) }}{% if item.slug in quiz_scores %} · quiz best {{ quiz_scores[item.slug] }}{% endif %}</small>
                 </span>
                 {% if item.minutes %}<span class="muted lesson-minutes">{{ item.minutes }} min</span>{% endif %}
             </a>
