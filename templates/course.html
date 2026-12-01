@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import done_tick, lesson_code, weeks_label %}
+{% block title %}{{ course.title }} · coursedeck{% endblock %}
+{% block meta_description %}{{ course.get('summary') or course.get('description') or course.title }}{% endblock %}
+{% block content %}
+<div class="cd-container course-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('courses') }}">Courses</a><span aria-hidden="true">/</span><span>Term {{ term.number }}</span></nav>
+    <header class="course-header">
+        <p class="eyebrow">Term {{ term.number }} · {{ term.title }}</p>
+        <h1 class="page">{{ course.title }}</h1>
+        {% if course.get('summary') or course.get('description') %}
+        <p class="lede">{{ course.get('summary') or course.get('description') }}</p>
+        {% endif %}
+        {% if current_user.is_authenticated %}
+        <p class="muted mb-0">{{ done | length }} of {{ lessons | length }} lessons done</p>
+        {% endif %}
+    </header>
+
+    {% if lessons %}
+    <ol class="lesson-list">
+        {% for item in lessons %}
+        <li>
+            <a class="lesson-row" href="{{ url_for('lesson', slug=item.slug) }}">
+                {{ done_tick(item.slug in done, current_user.is_authenticated) }}
+                <span class="mono lesson-code">{{ lesson_code(item) }}</span>
+                <span class="lesson-row-title">
+                    <strong>{{ item.title }}</strong>
+                    <small>{{ weeks_label(item.weeks) }}</small>
+                </span>
+                {% if item.minutes %}<span class="muted lesson-minutes">{{ item.minutes }} min</span>{% endif %}
+            </a>
+        </li>
+        {% endfor %}
+    </ol>
+    {% else %}
+    <div class="empty-state"><h2>Lessons are being prepared</h2><p class="muted mb-0">Check back when this course is published.</p></div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,18 +1,50 @@
 {% extends "base.html" %}
-{% block title %}Items · {{ site_name }}{% endblock %}
-{% block meta_description %}Browse the latest items on {{ site_name }}.{% endblock %}
+{% block title %}Learn data science by building · coursedeck{% endblock %}
+{% block meta_description %}A practical data science curriculum in notebook lessons, with short videos, runnable Python and clear next steps.{% endblock %}
 {% block content %}
-<div class="d-flex align-items-center justify-content-between mb-3">
-    <h1 class="h4 mb-0">Items</h1>
-</div>
+<div class="cd-container landing">
+    <section class="landing-intro" aria-labelledby="landing-title">
+        <p class="eyebrow">Data Science Curriculum</p>
+        <h1 id="landing-title" class="page">Learn the maths. Work with real data. Build from there.</h1>
+        <p class="lede">coursedeck is a self-hosted course platform for a six-term data science curriculum. Read notebook lessons, run the Python, watch a short intro and keep your place as you go.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-cd" href="{{ url_for('courses') }}">Browse the curriculum</a>
+            <a class="btn btn-line" href="https://github.com/AmirinNS/coursedeck" rel="noopener">View on GitHub</a>
+        </div>
+    </section>
 
-{% if items %}
-<ul class="list-group">
-    {% for item in items %}
-    <li class="list-group-item">{{ item.name }}</li>
-    {% endfor %}
-</ul>
-{% else %}
-<p class="text-body-secondary">No items yet.</p>
-{% endif %}
+    <section class="mt-5" aria-labelledby="open-title">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow mb-1">Open now</p>
+                <h2 id="open-title">Term 1 · Foundations</h2>
+            </div>
+            <span class="badge-cd badge-open">Open</span>
+        </div>
+        {% if courses %}
+        <div class="row g-3">
+            {% for item in courses %}
+            <div class="col-md-6">
+                <article class="term open h-100">
+                    <h3>{{ item.title }}</h3>
+                    <p class="muted mb-3">{{ item.get('summary') or item.get('description') or 'Notebook lessons with runnable examples and a short video introduction.' }}</p>
+                    <a class="btn btn-cd" href="{{ url_for('course', course_slug=item.slug) }}">Start learning</a>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h3>The first term is being prepared</h3>
+            <p class="muted mb-0">The catalog has not been imported yet. Check back once the course content is in place.</p>
+        </div>
+        {% endif %}
+        <p class="mt-3 mb-0"><a href="{{ url_for('courses') }}">See all six terms and the later syllabus</a></p>
+    </section>
+
+    <section class="landing-links mt-5" aria-labelledby="built-title">
+        <h2 id="built-title" class="h3">Open tools, readable lessons</h2>
+        <p>The notebooks run in Jupyter or Google Colab. Lesson videos are streamed through <a href="https://reelhost.amirinns.site" rel="noopener">reelhost</a> with signed links, so the written lesson remains available if the video is down.</p>
+    </section>
+</div>
 {% endblock %}

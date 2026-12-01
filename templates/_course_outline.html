@@ -1,0 +1,18 @@
+{% from "_macros.html" import done_tick, lesson_code %}
+<aside class="outline" id="course-outline" aria-label="Course outline">
+    <h2>{{ course.title }}</h2>
+    {% if current_user.is_authenticated %}
+    <p class="outline-count">{{ done | length }} of {{ lessons | length }} lessons done</p>
+    {% endif %}
+    <ol>
+        {% for item in lessons %}
+        <li>
+            <a href="{{ url_for('lesson', slug=item.slug) }}"{% if item.slug == lesson.slug %} aria-current="page"{% endif %}>
+                {{ done_tick(item.slug in done, current_user.is_authenticated) }}
+                <span class="mono outline-code">{{ lesson_code(item) }}</span>
+                <span>{{ item.title }}</span>
+            </a>
+        </li>
+        {% endfor %}
+    </ol>
+</aside>

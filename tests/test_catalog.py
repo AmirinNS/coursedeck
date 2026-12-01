@@ -64,6 +64,23 @@ def test_unpublished_lesson_does_not_need_a_notebook(tmp_path):
     assert load_catalog(path)["lessons"][0]["slug"] == "later"
 
 
+def test_terms_are_validated_and_courses_must_reference_them(tmp_path):
+    path = write_catalog(tmp_path)
+    catalog = json.loads(path.read_text(encoding="utf-8"))
+    catalog["terms"] = [
+        {"slug": "one", "title": "One", "number": 1, "published": True},
+        {"slug": "one", "title": "Duplicate", "number": 2, "published": False},
+    ]
+    path.write_text(json.dumps(catalog), encoding="utf-8")
+    with pytest.raises(CatalogError, match="Duplicate term slug"):
+        load_catalog(path)
+
+    catalog["terms"] = [{"slug": "one", "title": "One"}]
+    path.write_text(json.dumps(catalog), encoding="utf-8")
+    with pytest.raises(CatalogError, match="Unknown term 1"):
+        load_catalog(path)
+
+
 def test_invalid_json_has_a_plain_error(tmp_path):
     path = tmp_path / "catalog.json"
     path.write_text("{broken", encoding="utf-8")

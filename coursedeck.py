@@ -12,6 +12,7 @@ from flask import (
     redirect,
     render_template,
     request,
+    send_file,
     url_for,
 )
 from flask_limiter import Limiter
@@ -22,7 +23,7 @@ from pymongo.errors import DuplicateKeyError
 from waitress import serve
 
 # Local
-from modules import items, users
+from modules import pages, reelhost, users
 from sources import config, seo
 from sources.auth import User, init_login
 from sources.config import APP_ENV, DEBUG, IS_PRODUCTION, PORT, SECRET_KEY, SITE_URL, db
@@ -68,8 +69,63 @@ def inject_globals():
 
 @app.route("/")
 def index():
-    recent = items.list_recent(db, limit=20)
-    return render_template("index.html", items=recent)
+    courses = pages.open_courses(db)
+    return render_template("index.html", courses=courses)
+
+
+@app.route("/courses")
+def courses():
+    return render_template("courses.html", terms=pages.term_cards(db))
+
+
+@app.route("/courses/<course_slug>")
+def course(course_slug):
+    page = pages.course_page(db, course_slug)
+    if page is None:
+        abort(404)
+    course_doc, term, lessons = page
+    done = (
+        pages.done_slugs(db, current_user.doc["_id"])
+        if current_user.is_authenticated else set()
+    )
+    return render_template(
+        "course.html", course=course_doc, term=term, lessons=lessons, done=done,
+    )
+
+
+@app.route("/lessons/<slug>")
+def lesson(slug):
+    lesson_doc = pages.published_lesson(db, slug)
+    if lesson_doc is None:
+        abort(404)
+    page = pages.course_page(db, lesson_doc["course_slug"])
+    if page is None:
+        abort(404)
+    course_doc, term, lessons = page
+    previous, following = pages.lesson_neighbors(db, lesson_doc)
+    done = (
+        pages.done_slugs(db, current_user.doc["_id"])
+        if current_user.is_authenticated else set()
+    )
+    video = reelhost.embed_url(db, lesson_doc.get("reelhost_video_id"))
+    return render_template(
+        "lesson.html", lesson=lesson_doc, course=course_doc, term=term,
+        lessons=lessons, done=done, previous=previous, following=following,
+        video_url=video, colab_url=pages.colab_url(lesson_doc),
+        meta_description=lesson_doc["title"],
+    )
+
+
+@app.route("/lessons/<slug>/notebook.ipynb")
+def download_notebook(slug):
+    lesson_doc = pages.published_lesson(db, slug)
+    if lesson_doc is None:
+        abort(404)
+    path = pages.notebook_file(pages.content_root(), lesson_doc)
+    if path is None:
+        abort(404)
+    return send_file(path, mimetype="application/x-ipynb+json", as_attachment=True,
+                     download_name=f"{slug}.ipynb")
 
 
 @app.route("/register", methods=["GET", "POST"])

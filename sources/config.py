@@ -20,6 +20,9 @@ DB_NAME = os.environ.get("DB_NAME", "coursedeck")
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-change-me")
 PORT = int(os.environ.get("PORT", "5000"))
 REGISTRATION_OPEN = os.environ.get("REGISTRATION_OPEN", "true").lower() == "true"
+REELHOST_URL = os.environ.get("REELHOST_URL", "https://reelhost.amirinns.site")
+REELHOST_API_KEY = os.environ.get("REELHOST_API_KEY")
+CONTENT_ROOT = os.environ.get("CONTENT_ROOT", "content")
 
 # Site identity — used for SEO meta tags, canonical URLs, robots/sitemap.
 SITE_NAME = os.environ.get("SITE_NAME", "coursedeck")

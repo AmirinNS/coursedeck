@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import lesson_code, weeks_label %}
+{% block title %}{{ lesson.title }} · coursedeck{% endblock %}
+{% block meta_description %}{{ lesson.title }}{% endblock %}
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pygments.css') }}">
+{% endblock %}
+{% block head_extra %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+{% endblock %}
+{% block main_class %}{% endblock %}
+{% block content %}
+<div class="lesson-wrap">
+    <button class="outline-toggle" type="button" aria-expanded="false" aria-controls="course-outline">
+        <span>{{ course.title }}</span><span aria-hidden="true">▾</span>
+    </button>
+    {% include "_course_outline.html" %}
+    <div class="lesson-main" id="lesson-content">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ url_for('courses') }}">Term {{ term.number }}</a><span aria-hidden="true">/</span>
+            <a href="{{ url_for('course', course_slug=course.slug) }}">{{ course.title }}</a><span aria-hidden="true">/</span>
+            <span>{{ weeks_label(lesson.weeks) }}</span>
+        </nav>
+        <h1 class="page">{{ lesson.title }}</h1>
+        <div class="lesson-meta">
+            <span class="mono">{{ lesson_code(lesson) }}</span>
+            {% if lesson.minutes %}<span>About {{ lesson.minutes }} min</span>{% endif %}
+        </div>
+        <div class="lesson-actions">
+            {% if not current_user.is_authenticated %}
+            <a class="btn btn-line" href="{{ url_for('login', next=request.full_path) }}">Sign in to track progress</a>
+            {% endif %}
+            <a class="btn btn-line" href="{{ url_for('download_notebook', slug=lesson.slug) }}">Download notebook</a>
+            <a class="btn btn-line" href="{{ colab_url }}" target="_blank" rel="noopener">Open in Colab<span class="visually-hidden"> (opens in a new tab)</span></a>
+        </div>
+
+        {% if video_url %}
+        <div class="video">
+            <iframe src="{{ video_url }}" title="{{ lesson.title }} lesson video" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+        </div>
+        {% else %}
+        <div class="video-off" role="status">
+            <strong>The lesson video is unavailable right now.</strong>
+            The written lesson below is complete; the video will return when the video server is back.
+        </div>
+        {% endif %}
+
+        <article class="notebook" aria-label="Notebook lesson">
+            {{ lesson.html | safe }}
+        </article>
+
+        <nav class="lesson-pagination" aria-label="Lesson navigation">
+            {% if previous %}
+            <a href="{{ url_for('lesson', slug=previous.slug) }}"><small>Previous</small><strong>← {{ previous.title }}</strong></a>
+            {% else %}<span></span>{% endif %}
+            {% if following %}
+            <a class="next" href="{{ url_for('lesson', slug=following.slug) }}"><small>Next</small><strong>{{ following.title }} →</strong></a>
+            {% endif %}
+        </nav>
+    </div>
+</div>
+{% endblock %}

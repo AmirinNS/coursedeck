@@ -1,19 +1,20 @@
-<nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
+<nav class="navbar navbar-expand-lg cd-nav" aria-label="Main">
     <div class="container">
-        <a class="navbar-brand fw-semibold" href="/">coursedeck</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <a class="navbar-brand" href="{{ url_for('index') }}">course<span>deck</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="nav">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item"><a class="nav-link{% if request.endpoint in ['courses', 'course', 'lesson'] %} active{% endif %}" href="{{ url_for('courses') }}"{% if request.endpoint == 'courses' %} aria-current="page"{% endif %}>Courses</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('courses') }}">My progress</a></li>
                 {% if current_user.is_authenticated %}
-                <li class="nav-item"><span class="navbar-text me-3">{{ current_user.email }}</span></li>
+                <li class="nav-item navbar-text"><span class="avatar" aria-hidden="true">{{ current_user.email[0] | upper }}</span><span>{{ current_user.email }}</span></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url_for('logout') }}">Log out</a></li>
                 {% else %}
-                <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Log in</a></li>
+                <li class="nav-item"><a class="nav-link{% if request.endpoint == 'login' %} active{% endif %}" href="{{ url_for('login') }}">Sign in</a></li>
                 {% if registration_open %}
-                <li class="nav-item"><a class="nav-link" href="{{ url_for('register') }}">Register</a></li>
+                <li class="nav-item"><a class="nav-link{% if request.endpoint == 'register' %} active{% endif %}" href="{{ url_for('register') }}">Register</a></li>
                 {% endif %}
                 {% endif %}
             </ul>

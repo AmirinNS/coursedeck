@@ -27,3 +27,5 @@ package = false
 
 [tool.ruff]
 line-length = 88
+# Lesson notebooks are teaching material, not application code.
+extend-exclude = ["content"]

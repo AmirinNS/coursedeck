@@ -16,7 +16,9 @@ def test_import_creates_documents_and_skips_unchanged(db):
     assert import_catalog(db, catalog, FIXTURES) == {
         "created": 2, "updated": 0, "unchanged": 0,
     }
-    assert db.courses.count_documents({}) == 1
+    assert db.courses.count_documents({}) == 2
+    assert db.terms.count_documents({}) == 2
+    assert db.terms.find_one({"slug": "analytics"})["published"] is False
     assert db.lessons.count_documents({}) == 3
 
     first = db.lessons.find_one({"slug": "first"})
@@ -25,6 +27,7 @@ def test_import_creates_documents_and_skips_unchanged(db):
     assert first["order"] == 1
     assert first["notebook_path"] == "notebooks/first.ipynb"
     assert first["reelhost_video_id"] == "video-first"
+    assert first["code"] == "M1"
     assert "First lesson" in first["html"]
     assert "highlight" in first["html"]
     assert "$x^2$" in first["html"]
@@ -62,6 +65,18 @@ def test_changed_notebook_updates_html(db, tmp_path, monkeypatch):
 
     monkeypatch.setattr("modules.catalog._render_notebook", fail_render)
     assert import_catalog(db, load_catalog(content / "catalog.json"), content)["unchanged"] == 2
+
+
+def test_course_publication_defaults_to_its_term(db, tmp_path):
+    content = tmp_path / "content"
+    shutil.copytree(FIXTURES, content)
+    catalog_path = content / "catalog.json"
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    del catalog["courses"][0]["published"]
+    catalog_path.write_text(json.dumps(catalog), encoding="utf-8")
+    import_catalog(db, load_catalog(catalog_path), content)
+    assert db.courses.find_one({"slug": "term1"})["published"] is True
+    assert db.terms.find_one({"slug": "foundations"})["number"] == 1
 
 
 def test_metadata_change_updates_without_duplicate(db):

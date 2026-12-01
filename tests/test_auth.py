@@ -113,7 +113,7 @@ def test_navbar_shows_auth_state(logged_in_client):
 
 
 def test_navbar_shows_guest_state(client):
-    assert b">Log in<" in client.get("/").data
+    assert b">Sign in<" in client.get("/").data
     assert b">Register<" in client.get("/login").data
 
 

@@ -45,12 +45,28 @@ def load_catalog(path):
     if not isinstance(courses, list) or not isinstance(lessons, list):
         raise CatalogError("Catalog must contain courses and lessons lists.")
 
+    terms = catalog.get("terms", [])
+    if not isinstance(terms, list):
+        raise CatalogError("Catalog terms must be a list.")
+    term_slugs = set()
+    for term in terms:
+        if not isinstance(term, dict):
+            raise CatalogError("Each term must be an object.")
+        slug = _text(term.get("slug"), "Term slug")
+        if slug in term_slugs:
+            raise CatalogError(f"Duplicate term slug {slug!r}.")
+        term_slugs.add(slug)
+        _text(term.get("title"), f"Term {slug!r} title")
+
     course_slugs = set()
     for course in courses:
         if not isinstance(course, dict):
             raise CatalogError("Each course must be an object.")
         slug = _text(course.get("slug"), "Course slug")
         _text(course.get("title"), f"Course {slug!r} title")
+        term = course.get("term")
+        if term_slugs and term not in term_slugs:
+            raise CatalogError(f"Unknown term {term!r} for course {slug!r}.")
         if slug in course_slugs:
             raise CatalogError(f"Duplicate course slug {slug!r}.")
         course_slugs.add(slug)
@@ -79,18 +95,32 @@ def load_catalog(path):
     return catalog
 
 
-def _course_document(course):
-    return {
+def _course_document(course, published_terms):
+    doc = {
         "slug": course["slug"].strip(),
         "title": course["title"].strip(),
         "term": course.get("term"),
         "order": course.get("order", 0),
-        "published": bool(course.get("published", False)),
+        "published": bool(course.get("published", course.get("term") in published_terms)),
+    }
+    for key in ("summary", "description"):
+        if isinstance(course.get(key), str):
+            doc[key] = course[key].strip()
+    return doc
+
+
+def _term_document(term):
+    return {
+        "slug": term["slug"].strip(),
+        "title": term["title"].strip(),
+        "number": term.get("number", 0),
+        "focus": term.get("focus", ""),
+        "published": bool(term.get("published", False)),
     }
 
 
 def _lesson_metadata(lesson):
-    return {
+    doc = {
         "slug": lesson["slug"].strip(),
         "course_slug": lesson["course"].strip(),
         "title": lesson["title"].strip(),
@@ -100,6 +130,10 @@ def _lesson_metadata(lesson):
         "notebook_path": (lesson.get("notebook") or "").strip() or None,
         "reelhost_video_id": lesson.get("reelhost_video_id"),
     }
+    for key in ("code", "minutes"):
+        if key in lesson:
+            doc[key] = lesson[key]
+    return doc
 
 
 def _render_notebook(path):
@@ -123,9 +157,19 @@ def import_catalog(db, catalog, content_root):
     counts = {"created": 0, "updated": 0, "unchanged": 0}
     db.courses.create_index("slug", unique=True)
     db.lessons.create_index("slug", unique=True)
+    db.terms.create_index("slug", unique=True)
 
+    for term in catalog.get("terms", []):
+        doc = _term_document(term)
+        existing = db.terms.find_one({"slug": doc["slug"]})
+        if existing is None:
+            db.terms.insert_one(doc)
+        elif any(existing.get(key) != value for key, value in doc.items()):
+            db.terms.replace_one({"_id": existing["_id"]}, doc)
+
+    published_terms = {term["slug"] for term in catalog.get("terms", []) if term.get("published")}
     for course in catalog["courses"]:
-        doc = _course_document(course)
+        doc = _course_document(course, published_terms)
         existing = db.courses.find_one({"slug": doc["slug"]})
         if existing is None:
             db.courses.insert_one(doc)

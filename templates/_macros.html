@@ -1,0 +1,19 @@
+{% macro weeks_label(weeks) -%}
+    {%- if weeks is string -%}
+        Weeks {{ weeks }}
+    {%- elif weeks -%}
+        Week{% if weeks | length != 1 %}s{% endif %} {{ weeks | join(', ') }}
+    {%- endif -%}
+{%- endmacro %}
+
+{% macro lesson_code(lesson) -%}
+    {{ lesson.get('code') or lesson.slug | upper }}
+{%- endmacro %}
+
+{% macro done_tick(done, signed_in) -%}
+    {% if signed_in %}
+        <span class="tick{% if done %} done{% endif %}" role="img" aria-label="{{ 'Done' if done else 'Not done' }}"></span>
+    {% else %}
+        <span class="tick tick-visitor" aria-hidden="true"></span>
+    {% endif %}
+{%- endmacro %}
