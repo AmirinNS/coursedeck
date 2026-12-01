@@ -2,7 +2,7 @@ import json
 import shutil
 from pathlib import Path
 
-from modules.catalog import import_catalog, load_catalog
+from modules.catalog import import_catalog, import_if_changed, load_catalog
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -40,6 +40,35 @@ def test_import_creates_documents_and_skips_unchanged(db):
     assert import_catalog(db, catalog, FIXTURES) == {
         "created": 0, "updated": 0, "unchanged": 2,
     }
+
+
+def test_import_if_changed_skips_unchanged_catalog(db, monkeypatch):
+    path = FIXTURES / "catalog.json"
+    assert import_if_changed(db, path) == {
+        "created": 2, "updated": 0, "unchanged": 0,
+    }
+
+    def fail_import(*args, **kwargs):
+        raise AssertionError("unchanged catalog was imported again")
+
+    monkeypatch.setattr("modules.catalog.import_catalog", fail_import)
+    assert import_if_changed(db, path) is None
+
+
+def test_import_if_changed_imports_changed_catalog(db, tmp_path):
+    content = tmp_path / "content"
+    shutil.copytree(FIXTURES, content)
+    path = content / "catalog.json"
+    import_if_changed(db, path)
+
+    catalog = json.loads(path.read_text(encoding="utf-8"))
+    catalog["lessons"][0]["title"] = "Renamed"
+    path.write_text(json.dumps(catalog), encoding="utf-8")
+
+    assert import_if_changed(db, path) == {
+        "created": 0, "updated": 1, "unchanged": 1,
+    }
+    assert db.lessons.find_one({"slug": "first"})["title"] == "Renamed"
 
 
 def test_changed_notebook_updates_html(db, tmp_path, monkeypatch):

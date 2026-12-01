@@ -1,0 +1,13 @@
+.git
+.env
+.venv
+.orchestrate
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+content
+tests
+design
+plans
+docs

@@ -95,6 +95,29 @@ def load_catalog(path):
     return catalog
 
 
+def catalog_hash(path):
+    """Return the SHA-256 hash of a catalog file."""
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def import_if_changed(db, path):
+    """Import a catalog only when its hash differs from the last successful import."""
+    path = Path(path)
+    digest = catalog_hash(path)
+    previous = db.content_imports.find_one({"_id": "catalog"})
+    if previous and previous.get("catalog_hash") == digest:
+        return None
+
+    catalog = load_catalog(path)
+    counts = import_catalog(db, catalog, path.resolve().parent)
+    db.content_imports.replace_one(
+        {"_id": "catalog"},
+        {"_id": "catalog", "catalog_hash": digest},
+        upsert=True,
+    )
+    return counts
+
+
 def _course_document(course, published_terms):
     doc = {
         "slug": course["slug"].strip(),

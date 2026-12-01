@@ -1,0 +1,47 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "5080:8000"
+    environment:
+      APP_ENV: production
+      MONGO_URI: mongodb://mongo:27017
+      DB_NAME: ${DB_NAME:-coursedeck}
+      PORT: "8000"
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
+      REGISTRATION_OPEN: ${REGISTRATION_OPEN:-true}
+      REELHOST_URL: ${REELHOST_URL:-https://reelhost.amirinns.site}
+      REELHOST_API_KEY: ${REELHOST_API_KEY:-}
+      CONTENT_ROOT: /app/content
+      QUIZ_DIR: /app/content/quizzes
+      SITE_NAME: ${SITE_NAME:-coursedeck}
+      SITE_URL: ${SITE_URL:-http://localhost:5080}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./content:/app/content:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mongo_data:
