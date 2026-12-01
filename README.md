@@ -155,7 +155,22 @@ Docker Compose runs the same importer with `--if-changed` before waitress starts
 
 ## Screenshots
 
-Screenshots will be added after deploy.
+Taken from a local Docker run. The video box shows the "unavailable" notice because no
+reelhost API key was set, which is how a lesson looks when reelhost is down.
+
+![Demo: catalog, course, lesson, quiz and mark as done](docs/screenshots/demo.gif)
+
+| Lesson page | Notebook with KaTeX maths |
+|---|---|
+| ![Lesson page with course outline](docs/screenshots/lesson.png) | ![Rendered notebook](docs/screenshots/lesson-notebook.png) |
+
+| Catalog | Course |
+|---|---|
+| ![Six-term catalog](docs/screenshots/catalog.png) | ![Course page with lesson list](docs/screenshots/course.png) |
+
+| Quiz after submit | Phone (390 px) |
+|---|---|
+| ![Graded quiz with explanations](docs/screenshots/quiz-result.png) | ![Lesson on a phone](docs/screenshots/lesson-phone.png) |
 
 ## Layout
 
