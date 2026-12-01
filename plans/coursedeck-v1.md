@@ -69,7 +69,7 @@ A small self-hosted course platform for the public portfolio, and job-hunt repo 
 
 ## UI / Design
 
-- Prototype: required. New product with no `DESIGN.md`.
+- Prototype: approved 2026-12-01 (Lab bench). Build to `DESIGN.md` and `design/coursedeck-v1/DECISIONS.md`.
 - Design question: what do the lesson page (video, notebook, quiz, navigation, progress) and the course page look like, and where do Download, Colab and "Mark as done" sit?
 - Next step after plan review: the orchestrator runs `prototype-ui` with the owner (owner decision 2026-12-01: its own look, 3 to 4 directions), writes `DESIGN.md` and `design/coursedeck-v1/DECISIONS.md`. Phase B and C UI steps build to that file. Phase A has no UI beyond the auth pages from the capability bundle.
 
