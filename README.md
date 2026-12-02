@@ -1,3 +1,5 @@
+<img src="static/img/logo.svg" alt="coursedeck" width="204" height="40">
+
 # coursedeck
 
 Self-hosted course platform that renders Jupyter notebook lessons and plays lesson videos from [reelhost](https://github.com/AmirinNS/reelhost) through its API.
