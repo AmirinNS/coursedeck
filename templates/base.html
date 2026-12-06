@@ -2,7 +2,31 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f8fa">
+    <script>
+        (() => {
+            const system = matchMedia("(prefers-color-scheme: dark)");
+            let choice = "system";
+            try {
+                const saved = localStorage.getItem("coursedeck-theme");
+                if (["system", "light", "dark"].includes(saved)) choice = saved;
+            } catch {}
+            const apply = () => {
+                document.documentElement.dataset.bsTheme =
+                    choice === "system" ? (system.matches ? "dark" : "light") : choice;
+            };
+            apply();
+            system.addEventListener("change", apply);
+            window.coursedeckTheme = {
+                apply,
+                get choice() { return choice; },
+                set choice(value) {
+                    choice = ["system", "light", "dark"].includes(value) ? value : "system";
+                },
+            };
+        })();
+    </script>
     <title>{% block title %}{{ site.name }}{% endblock %}</title>
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
@@ -37,10 +61,11 @@
     <style>:root { --cd-accent: {{ site.accent }}; }</style>
     {% block head_extra %}{% endblock %}
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100 {% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main-content">Skip to content</a>
     {% include "_navbar.html" %}
 
-    <main class="{% block main_class %}container py-4{% endblock %} flex-grow-1">
+    <main id="main-content" tabindex="-1" class="{% block main_class %}container py-4{% endblock %} flex-grow-1">
         {% include "_flash.html" %}
         {% block content %}{% endblock %}
     </main>
@@ -48,6 +73,6 @@
     {% include "_footer.html" %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

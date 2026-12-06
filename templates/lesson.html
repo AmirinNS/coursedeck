@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% from "_macros.html" import lesson_code, weeks_label %}
-{% from "_progress.html" import progress_bar %}
 {% block title %}{{ lesson.title }} · {{ site.name }}{% endblock %}
 {% block meta_description %}{{ lesson.title }}{% endblock %}
 {% block stylesheets %}
@@ -11,12 +10,10 @@
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
 {% endblock %}
+{% block body_class %}lesson-page{% endblock %}
 {% block main_class %}{% endblock %}
 {% block content %}
-<div class="lesson-wrap">
-    <button class="outline-toggle" type="button" aria-expanded="false" aria-controls="course-outline">
-        <span>{{ course.title }}</span><span aria-hidden="true">▾</span>
-    </button>
+<div class="lesson-wrap cd-container">
     {% include "_course_outline.html" %}
     <div class="lesson-main" id="lesson-content">
         <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -24,25 +21,37 @@
             <a href="{{ url_for('course', course_slug=course.slug) }}">{{ course.title }}</a><span aria-hidden="true">/</span>
             <span>{{ weeks_label(lesson.weeks) }}</span>
         </nav>
-        <h1 class="page">{{ lesson.title }}</h1>
-        <div class="lesson-meta">
-            <span class="mono">{{ lesson_code(lesson) }}</span>
-            {% if lesson.minutes %}<span>About {{ lesson.minutes }} min</span>{% endif %}
-            {% if quiz %}<span>Quiz: {{ quiz.questions | length }} questions</span>{% endif %}
-        </div>
-        <div class="lesson-actions">
-            {% if current_user.is_authenticated %}
-            <form method="post" action="{{ url_for('unmark_done' if lesson.slug in done else 'mark_done', slug=lesson.slug) }}" data-done-form>
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button class="btn {{ 'btn-done' if lesson.slug in done else 'btn-cd' }}" type="submit" id="done-btn" aria-pressed="{{ 'true' if lesson.slug in done else 'false' }}">{{ '✓ Done' if lesson.slug in done else 'Mark as done' }}</button>
-            </form>
-            <span class="visually-hidden" role="status" id="done-status"></span>
-            {% else %}
-            <a class="btn btn-line" href="{{ url_for('login', next=request.full_path) }}">Sign in to track progress</a>
-            {% endif %}
-            <a class="btn btn-line" href="{{ url_for('download_notebook', slug=lesson.slug) }}">Download notebook</a>
-            {% if colab_url %}<a class="btn btn-line" href="{{ colab_url }}" target="_blank" rel="noopener">Open in Colab<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}
-        </div>
+        <header class="reader-head">
+            <h1 class="page" id="lesson-title" tabindex="-1">{{ lesson.title }}</h1>
+            <div class="lesson-meta">
+                <span class="mono">{{ lesson_code(lesson) }}</span>
+                {% if lesson.minutes %}<span>About {{ lesson.minutes }} min</span>{% endif %}
+                {% if quiz %}<span>Quiz: {{ quiz.questions | length }} questions</span>{% endif %}
+            </div>
+            <div class="lesson-actions">
+                {% if current_user.is_authenticated %}
+                <form method="post" action="{{ url_for('unmark_done' if lesson.slug in done else 'mark_done', slug=lesson.slug) }}" data-done-form>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn {{ 'btn-done' if lesson.slug in done else 'btn-cd' }}" type="submit" id="done-btn" aria-pressed="{{ 'true' if lesson.slug in done else 'false' }}">{{ '✓ Done' if lesson.slug in done else 'Mark as done' }}</button>
+                </form>
+                <span class="visually-hidden" role="status" id="done-status" aria-live="polite"></span>
+                {% else %}
+                <a class="btn btn-line" href="{{ url_for('login', next=request.full_path) }}">Sign in to track progress</a>
+                {% endif %}
+                <details class="notebook-overflow">
+                    <summary aria-label="Notebook actions">⋯</summary>
+                    <div class="overflow-menu">
+                        <a href="{{ url_for('download_notebook', slug=lesson.slug) }}">Download notebook</a>
+                        {% if colab_url %}<a href="{{ colab_url }}" target="_blank" rel="noopener">Open in Colab<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}
+                    </div>
+                </details>
+                <div class="notebook-files">
+                    <a class="btn btn-line" href="{{ url_for('download_notebook', slug=lesson.slug) }}">Download notebook</a>
+                    {% if colab_url %}<a class="btn btn-line" href="{{ colab_url }}" target="_blank" rel="noopener">Open in Colab<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}
+                </div>
+                <button class="btn btn-line outline-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#course-outline" aria-controls="course-outline" aria-expanded="false">Course outline</button>
+            </div>
+        </header>
 
         {% if video_url %}
         <div class="video">
@@ -59,7 +68,12 @@
             {{ lesson.html | safe }}
         </article>
 
-        {% if quiz %}{% include "_quiz.html" %}{% endif %}
+        {% if quiz %}
+        <section class="quiz-section" id="lesson-quiz" tabindex="-1" aria-labelledby="lesson-quiz-title">
+            <h2 class="visually-hidden" id="lesson-quiz-title">Lesson quiz</h2>
+            {% include "_quiz.html" %}
+        </section>
+        {% endif %}
 
         <nav class="lesson-pagination" aria-label="Lesson navigation">
             {% if previous %}
@@ -71,4 +85,23 @@
         </nav>
     </div>
 </div>
+<nav class="reader-bar" aria-label="Lesson shortcuts">
+    {% if previous %}
+    <a href="{{ url_for('lesson', slug=previous.slug) }}"><strong aria-hidden="true">←</strong>Previous</a>
+    {% else %}
+    <span class="inactive" aria-disabled="true"><strong aria-hidden="true">←</strong>Previous</span>
+    {% endif %}
+    <button class="outline-shortcut" type="button" data-bs-toggle="offcanvas" data-bs-target="#course-outline" aria-controls="course-outline" aria-expanded="false" aria-label="Course outline{% if current_user.is_authenticated %}, {{ progress.counts.done }} of {{ progress.counts.total }} lessons done{% endif %}">
+        {% if current_user.is_authenticated %}<span class="mono bar-count" data-bar-progress>{{ progress.counts.done }}/{{ progress.counts.total }} done</span>{% endif %}
+        <span>Outline <span aria-hidden="true">⌃</span></span>
+    </button>
+    {% if following %}
+    <a href="{{ url_for('lesson', slug=following.slug) }}"><strong aria-hidden="true">→</strong>Next</a>
+    {% else %}
+    <span class="inactive" aria-disabled="true"><strong aria-hidden="true">→</strong>Next</span>
+    {% endif %}
+    {% if quiz %}
+    <button type="button" data-jump-quiz><strong aria-hidden="true">✓</strong>Quiz</button>
+    {% endif %}
+</nav>
 {% endblock %}

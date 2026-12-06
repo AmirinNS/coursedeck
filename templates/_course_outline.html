@@ -1,19 +1,27 @@
 {% from "_macros.html" import done_tick, lesson_code %}
 {% from "_progress.html" import progress_bar %}
-<aside class="outline" id="course-outline" aria-label="Course outline">
-    <h2>{{ course.title }}</h2>
-    {% if current_user.is_authenticated %}
-    {% if progress %}{{ progress_bar(progress.counts) }}{% endif %}
-    {% endif %}
-    <ol>
-        {% for item in lessons %}
-        <li>
-            <a href="{{ url_for('lesson', slug=item.slug) }}"{% if item.slug == lesson.slug %} aria-current="page"{% endif %}>
-                {{ done_tick(item.slug in done, current_user.is_authenticated) }}
-                <span class="mono outline-code">{{ lesson_code(item) }}</span>
-                <span>{{ item.title }}</span>
-            </a>
-        </li>
-        {% endfor %}
-    </ol>
+<aside class="offcanvas-lg offcanvas-bottom outline-sheet" id="course-outline" aria-labelledby="outline-title" data-bs-backdrop="true" data-bs-scroll="true" data-bs-keyboard="true" tabindex="-1">
+    <div class="outline-card">
+        <div class="outline-head">
+            <div>
+                <p class="eyebrow">Course outline</p>
+                <h2 id="outline-title">{{ course.title }}</h2>
+            </div>
+            <button class="btn btn-line outline-close" type="button" data-bs-dismiss="offcanvas" aria-label="Close course outline">×</button>
+        </div>
+        {% if current_user.is_authenticated and progress %}
+        <div data-course-progress>{{ progress_bar(progress.counts) }}</div>
+        {% endif %}
+        <ol class="outline-lessons">
+            {% for item in lessons %}
+            <li>
+                <a href="{{ url_for('lesson', slug=item.slug) }}"{% if item.slug == lesson.slug %} aria-current="page"{% endif %}>
+                    {{ done_tick(item.slug in done, current_user.is_authenticated) }}
+                    <span><span class="mono outline-code">{{ lesson_code(item) }}</span><strong>{{ item.title }}</strong></span>
+                </a>
+            </li>
+            {% endfor %}
+        </ol>
+        <a class="btn btn-line outline-overview" href="{{ url_for('course', course_slug=course.slug) }}">Course overview</a>
+    </div>
 </aside>
