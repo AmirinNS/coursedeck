@@ -1,0 +1,267 @@
+{
+  "title": "Math for Data Science final quiz",
+  "pass_percent": 70,
+  "questions_per_attempt": 12,
+  "questions": [
+    {
+      "id": "math-f01",
+      "question": "The rows of X = [[2, 1, 0], [1, 0, 3]] are days and the columns are three sensor readings. The weight vector in the same column order is [4, −2, 1]. What are the scores Xw, in day order?",
+      "choices": [
+        "[8, 7]",
+        "[6, 4]",
+        "[6, 7]",
+        "[12, −2, 3]"
+      ]
+    },
+    {
+      "id": "math-f02",
+      "question": "The first station reads 1 for temperature and 3 for wind. The second reads 4 for temperature and 2 for wind. Put stations in rows and temperature first, then score the rows with weights [2, −1]. Which matrix and scores result?",
+      "choices": [
+        "X = [[1, 3], [4, 2]], scores [−1, 6]",
+        "X = [[1, 4], [3, 2]], scores [−2, 4]",
+        "X = [[1, 3], [4, 2]], scores [5, 10]",
+        "X = [[3, 1], [2, 4]], scores [5, 0]"
+      ]
+    },
+    {
+      "id": "math-f03",
+      "question": "Two points are a = [−1, 2] and b = [2, −2]. What are the L1 and L2 norms of b − a, in that order?",
+      "choices": [
+        "7 and 25",
+        "1 and 5",
+        "7 and 5",
+        "5 and 7"
+      ]
+    },
+    {
+      "id": "math-f04",
+      "question": "The vectors a = [3, 4] and b = [4, −3] describe two directions. What are the L2 norm of a and the cosine similarity of a and b, in that order?",
+      "choices": [
+        "5 and 1",
+        "25 and 0",
+        "5 and 0",
+        "7 and −1"
+      ]
+    },
+    {
+      "id": "math-f05",
+      "question": "Two nonzero profiles are u = [2, 1] and v = [1, 2]. What are their dot product and cosine similarity, in that order?",
+      "choices": [
+        "4 and 1",
+        "4 and 0.8",
+        "4 and 0.4",
+        "5 and 1"
+      ]
+    },
+    {
+      "id": "math-f06",
+      "question": "Let A = [[1, 2], [0, 1]] and B = [[2, 0], [1, 1]]. What are the first rows of AB and BA, in that order?",
+      "choices": [
+        "[2, 4] and [4, 2]",
+        "[4, 2] and [2, 4]",
+        "[2, 0] and [2, 0]",
+        "[4, 2] and [4, 2]"
+      ]
+    },
+    {
+      "id": "math-f07",
+      "question": "Let A = [[1, 0, 2], [0, 1, 1]] and B = [[2], [3], [4]]. If T means transpose, what is BᵀAᵀ as a matrix?",
+      "choices": [
+        "[[2, 3, 4]]",
+        "[[10], [7]]",
+        "[[10, 4]]",
+        "[[10, 7]]"
+      ]
+    },
+    {
+      "id": "math-f08",
+      "question": "The transformation A = [[2, 1], [1, 1]] sends an unknown column vector to [5, 3]. Which original vector does the inverse recover, and what is det(A)?",
+      "choices": [
+        "[2, 1] and 0",
+        "[2, 1] and 1",
+        "[0, 3] and 1",
+        "[3, −1] and −1"
+      ]
+    },
+    {
+      "id": "math-f09",
+      "question": "A regression design matrix has rows [1, 0, 0], [1, 1, 2] and [1, 2, 4]. Let T mean transpose. Which statement about fitting with (XᵀX)⁻¹ is true?",
+      "choices": [
+        "The inverse exists because X has three rows.",
+        "The inverse exists because no two columns are identical.",
+        "The inverse exists because the column of ones is independent of the feature columns.",
+        "The inverse fails because the third column is twice the second."
+      ]
+    },
+    {
+      "id": "math-f10",
+      "question": "Fit y = b + wx by ordinary least squares to (x, y) = (0, 2), (1, 3), (2, 7), with a column of ones for b. What coefficients (b, w) does the normal equation give?",
+      "choices": [
+        "(2, 2.5)",
+        "(2.5, 1.5)",
+        "(1.5, 3)",
+        "(1.5, 2.5)"
+      ]
+    },
+    {
+      "id": "math-f11",
+      "question": "A model’s output is f(t) = t² − 5t + 4. At t = 4, what is its instantaneous rate of change per unit of t?",
+      "choices": [
+        "3",
+        "2",
+        "8",
+        "−3"
+      ]
+    },
+    {
+      "id": "math-f12",
+      "question": "A sensor scales t to 3t + 1 and then squares that result. What is the derivative of the final output with respect to t at t = 2?",
+      "choices": [
+        "36",
+        "14",
+        "42",
+        "49"
+      ]
+    },
+    {
+      "id": "math-f13",
+      "question": "The loss is L(w, b) = (w − 3)² + 2(b − 1)². Start at (w, b) = (1, 2). Which gradient and next point result from one gradient descent step with learning rate 0.25?",
+      "choices": [
+        "Gradient (−4, 4), next (2, 1)",
+        "Gradient (−4, 2), next (2, 1.5)",
+        "Gradient (−4, 4), next (0, 3)",
+        "Gradient (4, −4), next (0, 3)"
+      ]
+    },
+    {
+      "id": "math-f14",
+      "question": "For f(t) = (2t − 1)², use the central difference [f(t + h) − f(t − h)] / (2h) at t = 3 and h = 0.5. What estimate do you get, and does it match the chain-rule derivative?",
+      "choices": [
+        "20, yes",
+        "10, yes",
+        "40, no",
+        "20, no"
+      ]
+    },
+    {
+      "id": "math-f15",
+      "question": "For L(w, b) = (w + b − 4)² + b², start at (1, 1). Estimate each partial derivative by central differences with h = 0.5, then update both parameters with learning rate 0.25. What are the new point and its loss?",
+      "choices": [
+        "(0, 0.5), loss 12.5",
+        "(2, 1.5), loss 2.5",
+        "(2, 1.5), loss 2.25",
+        "(2, 1), loss 2"
+      ]
+    },
+    {
+      "id": "math-f16",
+      "question": "On a randomly chosen day the probability of rain is 30%, the probability of wind is 40%, and the probability of both is 15%. What is the probability of neither?",
+      "choices": [
+        "70%",
+        "45%",
+        "55%",
+        "15%"
+      ]
+    },
+    {
+      "id": "math-f17",
+      "question": "A part has a 40% probability of a scratch. Having a scratch and having a dent are independent. If 50% of parts have a dent, what are P(scratch and dent) and P(scratch given dent), in that order?",
+      "choices": [
+        "40% and 20%",
+        "20% and 40%",
+        "50% and 40%",
+        "20% and 50%"
+      ]
+    },
+    {
+      "id": "math-f18",
+      "question": "One in five valves leaks. A test flags 75% of leaking valves and correctly leaves 90% of sound valves unflagged. You simulate many independent valves and flags using these rates. Which percentages should the overall flag rate and the leak rate among flagged valves approach, in that order? Round to the nearest whole percent.",
+      "choices": [
+        "25% and 60%",
+        "15% and 75%",
+        "23% and 65%",
+        "23% and 75%"
+      ]
+    },
+    {
+      "id": "math-f19",
+      "question": "One in four shipments is damaged. Each of two checks flags 80% of damaged shipments and 20% of undamaged shipments. The checks are independent within each group. If both checks flag a shipment, what is the probability it is damaged? Round to the nearest whole percent.",
+      "choices": [
+        "94%",
+        "64%",
+        "80%",
+        "84%"
+      ]
+    },
+    {
+      "id": "math-f20",
+      "question": "In 10,000 simulated runs, event A occurs 4,000 times, event B occurs 3,000 times and both occur 1,200 times. Which pair gives the simulated probability of neither event and the joint probability predicted by independence using the observed event rates?",
+      "choices": [
+        "42% and 70%",
+        "58% and 12%",
+        "30% and 12%",
+        "42% and 12%"
+      ]
+    },
+    {
+      "id": "math-f21",
+      "question": "A payout X is 0 with probability 0.25, 2 with probability 0.50 and 4 with probability 0.25. What are its mean, variance and standard deviation, in that order?",
+      "choices": [
+        "2, 2, 2",
+        "1, 2, √2",
+        "2, 2, √2",
+        "2, 4, 2"
+      ]
+    },
+    {
+      "id": "math-f22",
+      "question": "One counter follows a binomial model with 4 independent trials and success probability 0.5. Another follows a Poisson model with mean 2 in its counting window. What are their probabilities of zero, in that order, to four decimal places?",
+      "choices": [
+        "0.0625 and 0.1353",
+        "0.0625 and 0.5000",
+        "0.1353 and 0.0625",
+        "0.2500 and 0.1353"
+      ]
+    },
+    {
+      "id": "math-f23",
+      "question": "U is uniform from 2 to 8. N is normal with mean 10 and standard deviation 2. What are P(3 ≤ U ≤ 5) and P(N ≤ 12), in that order, to four decimal places?",
+      "choices": [
+        "0.3333 and 0.5000",
+        "0.2500 and 0.8413",
+        "0.3333 and 0.1587",
+        "0.3333 and 0.8413"
+      ]
+    },
+    {
+      "id": "math-f24",
+      "question": "Counter A is Poisson with mean 9. Counter B is binomial with 12 independent trials, each with success probability 0.75. Which comparison of their means and standard deviations is correct?",
+      "choices": [
+        "Both means and both standard deviations are 9.",
+        "Both means are 9, and both standard deviations are 3.",
+        "Both means are 9, and A has twice B’s standard deviation.",
+        "Both means are 9, and B has twice A’s standard deviation."
+      ]
+    },
+    {
+      "id": "math-f25",
+      "question": "A right-skewed population has mean 10 and standard deviation 4. For the mean of 64 independent draws, what are the standard error and the probability that the mean is at most 10.5 using the normal approximation? Give the probability to two decimal places.",
+      "choices": [
+        "0.5 and 0.84",
+        "0.0625 and 0.84",
+        "0.5 and 0.16",
+        "4 and 0.55"
+      ]
+    },
+    {
+      "id": "math-f26",
+      "question": "Draw independent samples of size 16 from a uniform distribution on [0, 12]. Compare the distribution of their means with the original uniform distribution. Which description and standard error, rounded to two decimal places, fit the means?",
+      "choices": [
+        "Flat, 0.87",
+        "Flat, 3.46",
+        "Mound-shaped, 3.46",
+        "Mound-shaped, 0.87"
+      ]
+    }
+  ]
+}
