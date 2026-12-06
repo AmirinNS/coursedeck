@@ -24,15 +24,15 @@
       "explanation": "Comparisons with NULL never evaluate to true. IS NULL and IS NOT NULL are the tests."
     },
     {
-      "question": "Why can you not use a SELECT alias inside WHERE?",
+      "question": "In standard SQL (PostgreSQL, SQL Server), why can you not use a SELECT alias inside WHERE?",
       "choices": [
         "Aliases must be quoted",
         "WHERE only accepts column numbers",
         "WHERE is evaluated before SELECT, so the alias does not exist yet",
-        "Aliases only work with ORDER BY in SQLite"
+        "Aliases only work with ORDER BY"
       ],
       "answer": 2,
-      "explanation": "Logical order is FROM, WHERE, SELECT, ORDER BY, LIMIT. ORDER BY can see aliases; WHERE cannot."
+      "explanation": "Logical order is FROM, WHERE, SELECT, ORDER BY, LIMIT, so WHERE runs before the alias exists; ORDER BY can see it. SQLite is lenient and accepts the alias, but portable SQL repeats the expression or uses a subquery or CTE."
     },
     {
       "question": "What does a primary key guarantee?",
