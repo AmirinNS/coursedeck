@@ -16,7 +16,9 @@ The source lives at [github.com/AmirinNS/coursedeck](https://github.com/AmirinNS
 
 ## Live site
 
-The live site URL will be added after deploy.
+https://coursedeck.amirinns.site runs on a home server behind a Cloudflare Tunnel. Every
+Term 1 lesson is readable without an account, and its intro video streams from
+https://reelhost.amirinns.site. Register to track progress and keep quiz scores.
 
 ## Stack
 
@@ -157,8 +159,9 @@ Docker Compose runs the same importer with `--if-changed` before waitress starts
 
 ## Screenshots
 
-Taken from a local Docker run. The video box shows the "unavailable" notice because no
-reelhost API key was set, which is how a lesson looks when reelhost is down.
+The lesson page and phone shots are from the live site, with the intro video streaming from
+reelhost. The others are from a local Docker run without a reelhost key, so their video box
+shows the notice a lesson falls back to when reelhost is down.
 
 ![Demo: catalog, course, lesson, quiz and mark as done](docs/screenshots/demo.gif)
 
