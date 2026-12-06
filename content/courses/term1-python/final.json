@@ -1,0 +1,267 @@
+{
+  "title": "Python for Data final quiz",
+  "pass_percent": 70,
+  "questions_per_attempt": 12,
+  "questions": [
+    {
+      "id": "py-f01",
+      "question": "What is `result` for this NumPy array?\n\n```python\na = np.array([[1, 2, 3], [4, 5, 6]])\nresult = (a.shape, a.size, a.ndim)\n```",
+      "choices": [
+        "((2, 3), 6, 2)",
+        "((3, 2), 6, 2)",
+        "((2, 3), 2, 6)",
+        "(2, 3, 2)"
+      ]
+    },
+    {
+      "id": "py-f02",
+      "question": "A copy is made before the slice is edited. What is `result`?\n\n```python\na = np.array([4, 6, 8])\npart = a[:2]\nbackup = part.copy()\npart[0] = 9\nresult = (a.tolist(), backup.tolist())\n```",
+      "choices": [
+        "([9, 6, 8], [4, 6])",
+        "([9, 6, 8], [9, 6])",
+        "([4, 6, 8], [4, 6])",
+        "([4, 6, 8], [9, 6])"
+      ]
+    },
+    {
+      "id": "py-f03",
+      "question": "What is `result` after selecting the readings in range and replacing all other readings with zero?\n\n```python\na = np.array([2, 3, 5, 6])\nkeep = (a >= 3) & (a < 6)\nresult = np.where(keep, a, 0).tolist()\n```",
+      "choices": [
+        "[0, 0, 5, 0]",
+        "[0, 3, 5, 0]",
+        "[2, 3, 5, 6]",
+        "[0, 3, 0, 6]"
+      ]
+    },
+    {
+      "id": "py-f04",
+      "question": "What is `result` after subtracting these NumPy means?\n\n```python\na = np.array([[1, 3, 5], [7, 9, 11]])\nresult = (a - a.mean(axis=0)).tolist()\n```",
+      "choices": [
+        "[[-2.0, 0.0, 2.0], [-2.0, 0.0, 2.0]]",
+        "[[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]",
+        "[[3.0, 3.0, 3.0], [-3.0, -3.0, -3.0]]",
+        "[[-3.0, -3.0, -3.0], [3.0, 3.0, 3.0]]"
+      ]
+    },
+    {
+      "id": "py-f05",
+      "question": "What are the NumPy dtype name and the row scores in `result`?\n\n```python\na = np.array([[1, 1], [3, 2]],\n             dtype=np.int64)\nscores = (a * [2, -1]).sum(axis=1)\nresult = (a.dtype.name, scores.tolist())\n```",
+      "choices": [
+        "('int64', [6, 0])",
+        "('float64', [2, 4])",
+        "('int64', [1, 4])",
+        "('int64', [2, 4])"
+      ]
+    },
+    {
+      "id": "py-f06",
+      "question": "What type and summary is stored in `result` after pandas reads this CSV? `StringIO` supplies the text as a file.\n\n```python\ncsv = StringIO(\"hours\\n2\\n10\\n6\\n\")\nd = pd.read_csv(csv)\ns = d[\"hours\"]\nresult = (str(s.dtype), s.median())\n```",
+      "choices": [
+        "('str', 6.0)",
+        "('int64', 7.0)",
+        "('int64', 6.0)",
+        "('int64', 5.0)"
+      ]
+    },
+    {
+      "id": "py-f07",
+      "question": "What is `result` after filtering this pandas table?\n\n```python\nd = pd.DataFrame({\"x\": [9, 1, 4]},\n                 index=[10, 20, 30])\nsub = d.loc[d[\"x\"] > 1, \"x\"]\nresult = (sub.loc[30], sub.iloc[0])\n```",
+      "choices": [
+        "(9, 4)",
+        "(4, 4)",
+        "(9, 9)",
+        "(4, 9)"
+      ]
+    },
+    {
+      "id": "py-f08",
+      "question": "What list does `result` contain after calculating the totals, filtering, and sorting?\n\n```python\nd = pd.DataFrame({\"code\": [\"A\",\"B\",\"C\"],\n                      \"qty\": [1, 3, 2],\n                      \"price\": [2, 2, 4]})\nd[\"total\"] = d[\"qty\"] * d[\"price\"]\ns = d.loc[d[\"total\"] >= 6]\ns = s.sort_values(\"total\", ascending=False)\nresult = s[\"code\"].tolist()\n```",
+      "choices": [
+        "['C', 'A']",
+        "['B', 'C']",
+        "['A', 'C', 'B']",
+        "['C', 'B']"
+      ]
+    },
+    {
+      "id": "py-f09",
+      "question": "What identifier and category count are stored in `result`? `StringIO` supplies the CSV text as a file.\n\n```python\ncsv = StringIO(\n    \"id,zone\\n01,N\\n02,S\\n03,N\\n\")\nd = pd.read_csv(csv, dtype={\"id\": str})\nn = d[\"zone\"].value_counts()\nresult = (d.loc[0, \"id\"], n.loc[\"N\"])\n```",
+      "choices": [
+        "('03', 2)",
+        "('01', 2)",
+        "('1', 2)",
+        "('01', 1)"
+      ]
+    },
+    {
+      "id": "py-f10",
+      "question": "What is `result` after sorting this pandas table? The original row labels are 0, 1 and 2.\n\n```python\nd = pd.DataFrame({\"x\": [8, 3, 10]})\ns = d.sort_values(\"x\")[\"x\"]\nresult = (s.loc[1:0].tolist(),\n          s.iloc[:1].tolist())\n```",
+      "choices": [
+        "([3], [8, 3])",
+        "([3, 8], [3])",
+        "([8, 3], [3])",
+        "([8, 3], [8, 3])"
+      ]
+    },
+    {
+      "id": "py-f11",
+      "question": "What does the missing-value audit in `result` report after reading this CSV? `StringIO` supplies the text as a file.\n\n```python\ncsv = StringIO(\"qty,zone\\n2,?\\n?,N\\n\")\nd = pd.read_csv(csv, na_values=[\"?\"])\nresult = d.isna().sum().tolist()\n```",
+      "choices": [
+        "[0, 1]",
+        "[2, 0]",
+        "[1, 1]",
+        "[0, 0]"
+      ]
+    },
+    {
+      "id": "py-f12",
+      "question": "What does this cleaning audit put in `result`? The JSON contains two records, and `StringIO` supplies it as a file.\n\n```python\nsrc = '[{\"fee\":\"$9\"},{\"fee\":\"bad\"}]'\nd = pd.read_json(StringIO(src))\ns = d[\"fee\"].str.replace(\"$\", \"\", regex=False)\nd[\"fee\"] = pd.to_numeric(s, errors=\"coerce\")\nn = d[\"fee\"].isna().sum()\nresult = f\"{len(d)} rows, {n} missing\"\n```",
+      "choices": [
+        "1 rows, 0 missing",
+        "2 rows, 0 missing",
+        "2 rows, 2 missing",
+        "2 rows, 1 missing"
+      ]
+    },
+    {
+      "id": "py-f13",
+      "question": "What list is stored in `result` after cleaning the dates and checking the required date field?\n\n```python\nd = pd.DataFrame({\"id\": [1, 2, 3],\n    \"day\": [\"2025-01-01\",\"bad\",\"2025-01-03\"],\n    \"fee\": [4, 5, None]})\nd[\"day\"] = pd.to_datetime(\n    d[\"day\"], format=\"%Y-%m-%d\",\n    errors=\"coerce\")\nresult = d.dropna(subset=[\"day\"])[\"id\"].tolist()\n```",
+      "choices": [
+        "[1]",
+        "[1, 2, 3]",
+        "[3]",
+        "[1, 3]"
+      ]
+    },
+    {
+      "id": "py-f14",
+      "question": "Records arrive oldest first. What quantities are in `result` after cleaning the item labels and keeping the first record per cleaned item?\n\n```python\nd = pd.DataFrame({\n    \"item\": [\" Oak \", \"oak\", \"birch\"],\n    \"qty\": [6, 3, 2]})\nd[\"item\"] = d[\"item\"].str.strip().str.lower()\ns = d.drop_duplicates(subset=[\"item\"])\nresult = s[\"qty\"].tolist()\n```",
+      "choices": [
+        "[3, 2]",
+        "[6, 3]",
+        "[6, 2]",
+        "[6, 3, 2]"
+      ]
+    },
+    {
+      "id": "py-f15",
+      "question": "What are the cleaned values and original missing flags in `result`?\n\n```python\ns = pd.Series([np.nan, 2.0, 10.0])\nwas_missing = s.isna()\nfilled = s.fillna(s.median())\nresult = (filled.tolist(), was_missing.tolist())\n```",
+      "choices": [
+        "([6.0, 2.0, 10.0], [True, False, False])",
+        "([2.0, 2.0, 10.0], [True, False, False])",
+        "([6.0, 2.0, 10.0], [False, False, False])",
+        "([0.0, 2.0, 10.0], [True, False, False])"
+      ]
+    },
+    {
+      "id": "py-f16",
+      "question": "What are the number of group summaries and the original rows’ deviations from their group means in `result`?\n\n```python\nd = pd.DataFrame({\"team\": [\"A\",\"B\",\"A\"],\n                      \"x\": [4,9,8]})\ng = d.groupby(\"team\")[\"x\"]\ndev = d[\"x\"] - g.transform(\"mean\")\nresult = (len(g.mean()), dev.tolist())\n```",
+      "choices": [
+        "(2, [-2.0, 0.0, 2.0])",
+        "(3, [-2.0, 0.0, 2.0])",
+        "(2, [2.0, 0.0, -2.0])",
+        "(2, [-2.0, 2.0])"
+      ]
+    },
+    {
+      "id": "py-f17",
+      "question": "What group sizes and row-aligned sizes appear in `result`? Groups are counted even when their key is missing. The first list is sorted by size.\n\n```python\nd = pd.DataFrame({\n    \"team\": [None, \"N\", None], \"x\": [4, 9, 8]})\ng = d.groupby(\"team\", dropna=False)[\"x\"]\nresult = (sorted(g.size().tolist()),\n          g.transform(\"size\").tolist())\n```",
+      "choices": [
+        "([1, 2], [2, 1, 2])",
+        "([1], [1, 1, 1])",
+        "([1, 2], [1, 2, 1])",
+        "([3], [3, 3, 3])"
+      ]
+    },
+    {
+      "id": "py-f18",
+      "question": "What row count and number of missing rate values are stored in `result`?\n\n```python\nsales = pd.DataFrame({\"id\": [1, 1, 3]})\nrates = pd.DataFrame({\"id\": [1, 2],\n                          \"rate\": [5, 7]})\nm = sales.merge(rates, on=\"id\", how=\"left\",\n                validate=\"many_to_one\")\nresult = (len(m), m[\"rate\"].isna().sum())\n```",
+      "choices": [
+        "(1, 1)",
+        "(2, 0)",
+        "(3, 0)",
+        "(3, 1)"
+      ]
+    },
+    {
+      "id": "py-f19",
+      "question": "What happens when this pandas merge runs with validation enabled?\n\n```python\nleft = pd.DataFrame({\"id\": [1, 1]})\nright = pd.DataFrame(\n    {\"id\": [1, 1], \"r\": [3, 5]})\nresult = left.merge(right, on=\"id\",\n                    validate=\"many_to_one\")\n```",
+      "choices": [
+        "It raises MergeError.",
+        "It returns two rows.",
+        "It returns four rows.",
+        "It drops the duplicated lookup rows."
+      ]
+    },
+    {
+      "id": "py-f20",
+      "question": "What total and long-table size are in `result` after this pivot and melt?\n\n```python\nd = pd.DataFrame({\"day\": [1,1,1],\n    \"area\": [\"E\",\"E\",\"W\"], \"qty\": [2,4,5]})\nwide = d.pivot_table(index=\"day\",\n    columns=\"area\", values=\"qty\", aggfunc=\"sum\")\nlong = wide.reset_index().melt(id_vars=\"day\")\nresult = (wide.loc[1, \"E\"], len(long))\n```",
+      "choices": [
+        "(6, 3)",
+        "(4, 3)",
+        "(2, 2)",
+        "(6, 2)"
+      ]
+    },
+    {
+      "id": "py-f21",
+      "question": "What shape and value are in `result` after the wide table is melted and rebuilt?\n\n```python\nd = pd.DataFrame({\"site\": [\"A\",\"B\"],\n                     \"w1\": [2,3], \"w2\": [5,7]})\nlong = d.melt(id_vars=\"site\", var_name=\"week\")\nwide = long.pivot_table(\n    index=\"site\", columns=\"week\",\n    values=\"value\")\nresult = (wide.shape, wide.loc[\"B\", \"w1\"])\n```",
+      "choices": [
+        "((4, 1), 3.0)",
+        "((2, 2), 7.0)",
+        "((2, 2), 3.0)",
+        "((2, 3), 3.0)"
+      ]
+    },
+    {
+      "id": "py-f22",
+      "question": "A report needs the distribution of repair times and bin counts. Which Matplotlib chart is drawn and what bin counts are in `result`?\n\n```python\n_fig, ax = plt.subplots()\ncounts, _edges, bars = ax.hist(\n    [1, 1, 2, 4, 5], bins=[0, 3, 6])\nax.set_xlabel(\"Repair time (hours)\")\nax.set_ylabel(\"Repairs\")\nresult = counts.astype(int).tolist()\n```",
+      "choices": [
+        "('Bar chart', [3, 2])",
+        "('Histogram', [3, 2])",
+        "('Histogram', [4, 1])",
+        "('Histogram', [2, 3])"
+      ]
+    },
+    {
+      "id": "py-f23",
+      "question": "A report compares counts across unordered service types. For this Matplotlib code, what chart is drawn and how far above the displayed baseline is the top of the first bar?\n\n```python\n_fig, ax = plt.subplots()\nax.bar([\"Walk-in\", \"Booked\"], [12, 15])\nax.set_ylim(10, 20)\nax.set_ylabel(\"Visits\")\ntop = ax.patches[0].get_height()\nresult = int(top - ax.get_ylim()[0])\n```",
+      "choices": [
+        "('Line chart', 12)",
+        "('Bar chart', 12)",
+        "('Bar chart', 2)",
+        "('Bar chart', 20)"
+      ]
+    },
+    {
+      "id": "py-f24",
+      "question": "The two Matplotlib axes belong to the same figure. Which chart and title appear on the right when this code runs?\n\n```python\n_fig, (left, right) = plt.subplots(1, 2)\nleft.bar([\"A\", \"B\"], [20, 25])\nleft.set_title(\"Visits by office\")\nright.plot([1, 2, 3], [9, 20, 16])\nright.set_title(\"Visits peak in week 2\")\nresult = right.get_title()\n```",
+      "choices": [
+        "('Bar chart', 'Visits peak in week 2')",
+        "('Line chart', 'Visits peak in week 2')",
+        "('Line chart', 'Visits by office')",
+        "('Bar chart', 'Visits by office')"
+      ]
+    },
+    {
+      "id": "py-f25",
+      "question": "A report asks whether flow and alarms move together across individual observations. What chart and point count does this Matplotlib code produce?\n\n```python\n_fig, ax = plt.subplots()\npoints = ax.scatter([1, 2, 3, 4], [0, 2, 1, 4])\nax.set_xlabel(\"Flow\")\nax.set_ylabel(\"Alarms\")\nresult = len(points.get_offsets())\n```",
+      "choices": [
+        "('Scatter plot', 4)",
+        "('Line chart', 4)",
+        "('Correlation heatmap', 4)",
+        "('Scatter plot', 3)"
+      ]
+    },
+    {
+      "id": "py-f26",
+      "question": "The figure should summarize pairwise linear relationships across columns. What chart and correlation between x and y does this Matplotlib code produce?\n\n```python\nd = pd.DataFrame({\n    \"x\": [1, 2, 3], \"y\": [6, 4, 2],\n    \"z\": [0, 1, 0]})\ncorr = d.corr()\n_fig, ax = plt.subplots()\nax.imshow(corr, vmin=-1, vmax=1,\n          cmap=\"coolwarm\")\nresult = round(corr.loc[\"x\", \"y\"])\n```",
+      "choices": [
+        "('Correlation heatmap', 0)",
+        "('Correlation heatmap', -1)",
+        "('Correlation heatmap', 1)",
+        "('Scatter plot', -1)"
+      ]
+    }
+  ]
+}
