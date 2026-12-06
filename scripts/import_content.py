@@ -9,9 +9,35 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from modules import final
 from modules.catalog import CatalogError, import_catalog, import_if_changed
 from modules.content import discover
-from sources.config import CONTENT_ROOT, db
+from sources.config import CONTENT_ROOT, FINAL_KEYS_DIR, db
+
+
+def import_content(db, content_root, keys_dir, *, if_changed=False, force=False):
+    catalog = discover(content_root)
+    finals = {}
+    for course in catalog["courses"]:
+        slug = course["slug"]
+        pool = final.load_pool(content_root, slug)
+        if pool is not None:
+            finals[slug] = {
+                "_id": slug,
+                **pool,
+                "keys": final.load_keys(content_root, keys_dir, slug, pool),
+            }
+
+    if if_changed or force:
+        counts = import_if_changed(db, content_root, force=force)
+    else:
+        counts = import_catalog(db, catalog, content_root)
+
+    # Replace the pool and its keys together, even when only the private file changed.
+    for slug, document in finals.items():
+        db.final_keys.replace_one({"_id": slug}, document, upsert=True)
+    db.final_keys.delete_many({"_id": {"$nin": list(finals)}})
+    return counts
 
 
 def main():
@@ -33,15 +59,18 @@ def main():
     )
     args = parser.parse_args()
     try:
-        if args.if_changed or args.force:
-            counts = import_if_changed(db, args.content_root, force=args.force)
-        else:
-            counts = import_catalog(db, discover(args.content_root), args.content_root)
+        counts = import_content(
+            db,
+            args.content_root,
+            FINAL_KEYS_DIR,
+            if_changed=args.if_changed,
+            force=args.force,
+        )
     except (CatalogError, OSError) as exc:
         print(f"Import failed: {exc}", file=sys.stderr)
         return 1
     if counts is None:
-        print("content unchanged; import skipped")
+        print("catalog unchanged; final quizzes synchronized")
         return 0
     print(
         f"created: {counts['created']}, "

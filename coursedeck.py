@@ -25,7 +25,7 @@ from pymongo.errors import DuplicateKeyError
 from waitress import serve
 
 # Local
-from modules import pages, progress, quiz, reelhost, site, users
+from modules import final, pages, progress, quiz, reelhost, site, users
 from modules.catalog import CatalogError
 from modules.content import resolve_inside
 from sources import config, seo
@@ -37,7 +37,7 @@ app = Flask(__name__)
 app.secret_key = SECRET_KEY
 init_errors(app)  # themed error pages for every HTTP status
 
-# CSRF protection for every POST form and rate limits on the auth endpoints.
+# CSRF protection for every POST form and rate limits on auth and final starts.
 csrf = CSRFProtect(app)
 limiter = Limiter(key_func=get_remote_address, app=app)
 app.config.update(
@@ -50,6 +50,7 @@ app.config.update(
 init_login(app)
 db.progress.create_index([("user_id", 1), ("lesson_slug", 1)], unique=True)
 db.quiz_results.create_index([("user_id", 1), ("lesson_slug", 1)], unique=True)
+db.final_attempts.create_index([("user_id", 1), ("final_slug", 1), ("started_at", 1)])
 
 MIN_PASSWORD_LEN = 8
 
@@ -121,7 +122,92 @@ def course(course_slug):
         done=done,
         progress=pages.progress_context(db, user_id, course_slug),
         quiz_scores=pages.quiz_scores(db, user_id, course_slug),
+        final_quiz=final.summary(db, course_slug),
     )
+
+
+@app.route("/courses/<course_slug>/final")
+def final_intro(course_slug):
+    course_doc = final.published_course(db, course_slug)
+    final_quiz = final.summary(db, course_slug) if course_doc else None
+    if final_quiz is None:
+        abort(404)
+    user_id = current_user.doc["_id"] if current_user.is_authenticated else None
+    return render_template(
+        "final.html",
+        course=course_doc,
+        final_quiz=final_quiz,
+        required_correct=final.required_correct(
+            final_quiz["pass_percent"], final_quiz["questions_per_attempt"]
+        ),
+        best=final.best_result(db, user_id, course_slug),
+    )
+
+
+@app.route("/courses/<course_slug>/final/start", methods=["POST"])
+@limiter.limit("10 per minute")
+@login_required
+def final_start(course_slug):
+    attempt_id = final.start_attempt(db, current_user.doc["_id"], course_slug)
+    if attempt_id is None:
+        abort(404)
+    return redirect(
+        url_for("final_attempt", course_slug=course_slug, attempt_id=attempt_id), 303
+    )
+
+
+@app.route("/courses/<course_slug>/final/<attempt_id>", methods=["GET", "POST"])
+@login_required
+def final_attempt(course_slug, attempt_id):
+    user_id = current_user.doc["_id"]
+    course_doc = final.published_course(db, course_slug)
+    if course_doc is None:
+        abort(404)
+    attempt = final.get_attempt(db, user_id, course_slug, attempt_id)
+    if attempt is None:
+        abort(404)
+    result = attempt.get("result")
+    answers = [None] * len(attempt["questions"])
+    submitting = request.method == "POST"
+    if submitting:
+        if result is not None:
+            abort(409)
+        answers = final.valid_choices(
+            attempt["questions"],
+            [
+                request.form.get(f"answer_{index}", type=int)
+                for index in range(len(answers))
+            ],
+        )
+        if None not in answers:
+            if final.submit_attempt(db, user_id, course_slug, attempt_id, answers) is None:
+                abort(409)
+            return redirect(
+                url_for("final_attempt", course_slug=course_slug, attempt_id=attempt_id),
+                303,
+            )
+
+    remaining = 0
+    if result and result["passed"]:
+        counts = progress.course_progress(db, user_id, course_slug)
+        remaining = counts["total"] - counts["done"]
+    response = app.make_response(
+        (
+            render_template(
+                "final.html",
+                course=course_doc,
+                attempt=attempt,
+                result=result,
+                answers=answers,
+                incomplete=submitting,
+                remaining=remaining,
+                can_retry=result is not None and final.summary(db, course_slug) is not None,
+            ),
+            400 if submitting else 200,
+        )
+    )
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 @app.route("/lessons/<slug>")

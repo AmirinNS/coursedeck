@@ -1,0 +1,11 @@
+{
+  "title": "Fixture final quiz",
+  "pass_percent": 67,
+  "questions_per_attempt": 3,
+  "questions": [
+    {"id": "add", "question": "What is 2 + 3?", "choices": ["4", "5", "6"]},
+    {"id": "subtract", "question": "What is 8 − 2?", "choices": ["6", "7", "5"]},
+    {"id": "multiply", "question": "What is 4 × 3?", "choices": ["7", "10", "12"]},
+    {"id": "divide", "question": "What is 10 ÷ 2?", "choices": ["2", "5", "8"]}
+  ]
+}

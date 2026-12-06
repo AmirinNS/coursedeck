@@ -128,7 +128,7 @@ content/
   courses/
     <course-slug>/
       course.json                title, summary, level, hours, recommended_next, published
-      final.json                 optional Phase-C final quiz, reserved in Phase A
+      final.json                 optional public final quiz pool
       data/                      datasets served as attachments
       assets/                    images and other files served from the asset route
       lessons/
@@ -208,6 +208,26 @@ It contains 3 to 5 questions. Each question has `question`, `choices` (2 to 5 st
 ```
 
 Visitors can submit quizzes. Only signed-in learners have best scores saved.
+
+### final.json and FINAL_KEYS_DIR
+
+An optional `courses/<course-slug>/final.json` defines the public final quiz pool. Set a
+`title`, a `pass_percent` from 1 to 100, and a positive integer `questions_per_attempt`
+no greater than the size of the `questions` list. Each question contains a stable, unique
+`id`, its `question` text, and at least two distinct `choices`. Keep answers and explanations
+out of this file.
+
+Keep the private keys in `FINAL_KEYS_DIR`, outside the content root. The importer defaults
+to the gitignored `private/finals/` directory. Create one `<course-slug>.json` in that
+directory. The file is an object keyed by the public question IDs, each holding `answer`
+(the zero-based index in the original choice order) and `explanation` (non-empty text).
+The keys file must cover every question ID exactly once.
+
+`uv run python scripts/validate_content.py` checks public pools without requiring keys.
+Set `FINAL_KEYS_DIR` in the environment or in `.env` to also validate the private files.
+The importer always requires matching keys before it publishes the pool to MongoDB.
+Key-only changes are picked up by `--if-changed`. Learners sign in to start and can retry
+with a new draw. Results show the score, outcome and missed question numbers.
 
 ## Add a course or lesson
 

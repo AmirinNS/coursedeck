@@ -70,3 +70,17 @@ def logged_in_client(client):
     """Test client with a registered, logged-in user."""
     client.post("/register", data={"email": "user@example.com", "password": "password123"})
     return client
+
+
+@pytest.fixture
+def protected_client(db, monkeypatch):
+    """Test client with the application's CSRF and rate-limit checks enabled."""
+    monkeypatch.setitem(flask_app.config, "TESTING", True)
+    monkeypatch.setitem(flask_app.config, "WTF_CSRF_ENABLED", True)
+    monkeypatch.setattr(limiter, "enabled", True)
+    limiter.reset()
+    try:
+        with flask_app.test_client() as test_client:
+            yield test_client
+    finally:
+        limiter.reset()

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% set quiz_title = attempt.title if attempt else final_quiz.title %}
+{% block title %}{{ quiz_title }} · {{ course.title }} · {{ site.name }}{% endblock %}
+{% block meta_description %}{{ quiz_title }} for {{ course.title }}.{% endblock %}
+{% block meta_robots %}noindex,follow{% endblock %}
+{% block head_extra %}
+    {% if attempt and not result %}<script type="module" src="{{ url_for('static', filename='js/final.js') }}"></script>{% endif %}
+{% endblock %}
+{% macro start_button(label, primary=true) %}
+<form method="post" action="{{ url_for('final_start', course_slug=course.slug) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn {{ 'btn-cd' if primary else 'btn-line' }}" type="submit">{{ label }}</button>
+</form>
+{% endmacro %}
+{% block content %}
+<div class="cd-container final-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ url_for('course', course_slug=course.slug) }}">{{ course.title }}</a>
+        <span aria-hidden="true">/</span><span>Final quiz</span>
+    </nav>
+    <h1 class="page">{{ quiz_title }}</h1>
+
+    {% if result %}
+    <section class="quiz final-panel final-result{% if result.passed %} final-passed{% endif %}" aria-labelledby="final-outcome">
+        <h2 id="final-outcome"><span aria-hidden="true">{{ '✓' if result.passed else '×' }}</span> {{ 'Passed' if result.passed else 'Failed' }}</h2>
+        <p class="lede mb-0">{{ result.score }} of {{ result.total }} correct</p>
+        {% if result.wrong_questions %}
+        <p class="mb-0">Missed {{ 'question' if result.wrong_questions | length == 1 else 'questions' }} {{ result.wrong_questions | join(', ') }}.</p>
+        {% endif %}
+        {% if remaining %}
+        <p class="mb-0">Finish {{ 'the remaining lesson' if remaining == 1 else 'the ' ~ remaining ~ ' remaining lessons' }} to complete the course.</p>
+        {% endif %}
+        <div class="d-flex flex-wrap gap-2">
+            {% if remaining %}<a class="btn btn-cd" href="{{ url_for('course', course_slug=course.slug) }}">Continue course</a>{% endif %}
+            {% if can_retry %}{{ start_button('Try again', not remaining) }}{% endif %}
+            {% if not remaining %}<a class="btn btn-line" href="{{ url_for('course', course_slug=course.slug) }}">{{ 'Back to course' if result.passed else 'Review lessons' }}</a>{% endif %}
+        </div>
+    </section>
+    {% elif attempt %}
+    <form class="final-assessment d-grid gap-3" method="post" data-final-form action="{{ url_for('final_attempt', course_slug=course.slug, attempt_id=attempt._id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="final-attempt-header d-flex flex-wrap align-items-baseline justify-content-between gap-2">
+            <h2 class="mb-0">Your attempt</h2>
+            <span class="final-meta mono" role="status" data-final-count>{{ answers | reject('none') | list | length }} of {{ attempt.questions | length }} answered</span>
+        </div>
+        <p class="final-feedback mb-0" role="status" data-final-feedback{% if not incomplete %} hidden{% endif %}>Answer all questions before submitting.</p>
+        {% for item in attempt.questions %}
+        {% set question_index = loop.index0 %}
+        <div class="quiz final-panel final-question">
+            <fieldset>
+                <legend><span class="mono">{{ loop.index }}.</span> {{ item.question }}</legend>
+                {% for choice in item.choices %}
+                <label class="choice">
+                    <input type="radio" name="answer_{{ question_index }}" value="{{ loop.index0 }}"{% if answers[question_index] == loop.index0 %} checked{% endif %} required>
+                    <span>{{ choice }}</span>
+                </label>
+                {% endfor %}
+            </fieldset>
+        </div>
+        {% endfor %}
+        <div><button class="btn btn-cd" type="submit">Submit final quiz</button></div>
+    </form>
+    {% else %}
+    <section class="quiz final-panel" aria-labelledby="final-before-start">
+        <h2 id="final-before-start">Before you start</h2>
+        <p class="final-meta mono mb-0">{{ final_quiz.questions_per_attempt }} {{ 'question' if final_quiz.questions_per_attempt == 1 else 'questions' }} · {{ final_quiz.pass_percent }}% to pass</p>
+        <p class="mb-0">Answer at least {{ required_correct }} correctly. You can retry as often as you like. Each retry draws from the course’s question pool.</p>
+        {% if best %}<p class="mb-0">Your best score is {{ best.score }} of {{ best.total }} correct.</p>{% endif %}
+        <div>
+            {% if current_user.is_authenticated %}
+            {{ start_button('Start final quiz') }}
+            {% else %}
+            <a class="btn btn-cd" href="{{ url_for('login', next=url_for('final_intro', course_slug=course.slug)) }}">Sign in to start</a>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

@@ -49,6 +49,13 @@
     {% else %}
     <div class="empty-state"><h2>Lessons are being prepared</h2><p class="muted mb-0">Check back when this course is published.</p></div>
     {% endif %}
+    {% if final_quiz %}
+    <section class="quiz final-panel" aria-labelledby="course-final-title">
+        <h2 id="course-final-title">{{ final_quiz.title }}</h2>
+        <p class="final-meta mono mb-0">{{ final_quiz.questions_per_attempt }} {{ 'question' if final_quiz.questions_per_attempt == 1 else 'questions' }} · {{ final_quiz.pass_percent }}% to pass</p>
+        <div><a class="btn btn-line" href="{{ url_for('final_intro', course_slug=course.slug) }}">View final quiz <span aria-hidden="true">→</span></a></div>
+    </section>
+    {% endif %}
     {% if recommended_next %}
     <section class="course-next mt-4" aria-labelledby="recommended-next-title">
         <h2 id="recommended-next-title">Recommended next</h2>

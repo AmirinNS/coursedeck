@@ -1,0 +1,6 @@
+{
+  "add": {"answer": 1, "explanation": "Fixture key addition explanation."},
+  "subtract": {"answer": 0, "explanation": "Fixture key subtraction explanation."},
+  "multiply": {"answer": 2, "explanation": "Fixture key multiplication explanation."},
+  "divide": {"answer": 1, "explanation": "Fixture key division explanation."}
+}

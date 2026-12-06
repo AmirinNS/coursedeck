@@ -23,6 +23,7 @@ REGISTRATION_OPEN = os.environ.get("REGISTRATION_OPEN", "true").lower() == "true
 REELHOST_URL = os.environ.get("REELHOST_URL", "https://reelhost.amirinns.site")
 REELHOST_API_KEY = os.environ.get("REELHOST_API_KEY")
 CONTENT_ROOT = os.environ.get("CONTENT_ROOT", "content")
+FINAL_KEYS_DIR = os.environ.get("FINAL_KEYS_DIR") or "private/finals"
 
 # Optional site-name override. Otherwise content/site.json supplies the brand.
 SITE_NAME = os.environ.get("SITE_NAME")

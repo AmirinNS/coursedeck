@@ -261,6 +261,30 @@ h1.page { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin: 4px
 .quiz .why { margin: 8px 0 0; color: var(--cd-text2); font-size: 14px; }
 .quiz-score { font-weight: 600; font-variant-numeric: tabular-nums; margin: 20px 0 12px; }
 
+/* Course final */
+.final-page { max-width: 780px; overflow-wrap: anywhere; }
+.final-panel { display: grid; gap: 12px; margin-top: 24px; }
+.final-panel h2, .final-attempt-header h2 { font-size: 19px; font-weight: 600; margin: 0; }
+.final-meta { color: var(--cd-muted); font-size: 13px; }
+.final-assessment { margin-top: 24px; }
+.final-question, .final-question fieldset { margin: 0; }
+.final-question .choice { align-items: center; padding: 8px 12px; }
+.final-question .choice:last-child { margin-bottom: 0; }
+.final-question .choice input { margin: 0; width: 16px; height: 16px; accent-color: var(--cd-accent-strong); }
+.final-question .choice:has(input:checked):not(.right):not(.wrong) { border-color: var(--cd-accent-strong); background: var(--cd-accent-soft); }
+.final-question .choice:has(input:focus-visible) { outline: 3px solid var(--cd-focus); outline-offset: 2px; }
+.final-question .choice input:focus-visible { outline: none; }
+.final-feedback {
+    padding: 8px 12px;
+    border-left: 3px solid var(--cd-bad);
+    background: var(--cd-bad-soft);
+    color: var(--cd-bad);
+}
+.final-result { border-left: 3px solid var(--cd-bad); }
+.final-result h2 { color: var(--cd-bad); }
+.final-passed { border-left-color: var(--cd-accent-strong); }
+.final-passed h2 { color: var(--cd-accent-strong); }
+
 /* Rendered notebook */
 .notebook { margin-top: 24px; min-width: 0; max-width: 70ch; color: var(--cd-text2); }
 .notebook .cell { margin: 14px 0; }
