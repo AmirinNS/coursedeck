@@ -1,0 +1,167 @@
+{
+  "title": "Exploratory Data Analysis Project final quiz",
+  "pass_percent": 70,
+  "questions_per_attempt": 8,
+  "questions": [
+    {
+      "id": "eda-f01",
+      "question": "A service request export starts with 600 rows. You remove 15 exact duplicate rows, then find and remove 8 rows with impossible negative durations in the remaining data. Which cleaning log is correct?",
+      "choices": [
+        "600 raw, 592 after deduplication, 577 after removing negative durations.",
+        "600 raw, 585 after deduplication, 577 after removing negative durations.",
+        "600 raw, 585 after deduplication, 585 after removing negative durations.",
+        "600 raw, 577 after deduplication, 569 after removing negative durations."
+      ]
+    },
+    {
+      "id": "eda-f02",
+      "question": "A cleaned table contains 577 service requests. For 61 of them, the resolution time is blank because the ticket was still open at export. Which approach supports both a median time to close and a share of tickets still open?",
+      "choices": [
+        "Fill the blanks with zero, use all 577 times for the median, and report 61 out of 577 as open.",
+        "Use the 516 known times for the median and use 61 out of 516 for the open share.",
+        "Fill the blanks with the median of the 516 known times and count the filled tickets as closed.",
+        "Use the 516 known times for the median. Keep the open tickets flagged and report 61 out of 577 as open."
+      ]
+    },
+    {
+      "id": "eda-f03",
+      "question": "A 20-row inspection file includes 4 rows labeled ' routine ' and the rest labeled 'Routine'. The codebook confirms they refer to the same category and each row has a different inspection ID. What should the cleaning log record?",
+      "choices": [
+        "Standardized 4 labels. All 20 inspections now belong to one category.",
+        "Dropped 4 duplicate inspections. The 16 remaining inspections belong to one category.",
+        "Preserved 20 inspections in two categories because their original labels differ.",
+        "Set 4 category values to missing. The 16 labeled inspections belong to one category."
+      ]
+    },
+    {
+      "id": "eda-f04",
+      "question": "You have travel time and distance for each of 20 delivery trips. Which pair of plots shows the shape of the travel time distribution and keeps each trip's distance paired with its time?",
+      "choices": [
+        "A bar chart of average travel time and a scatter plot of individual distances and times.",
+        "A histogram of distances and a line chart of times in row order.",
+        "A histogram of travel times and a scatter plot with distance on one axis and time on the other.",
+        "A histogram of travel times and a separate histogram of distances."
+      ]
+    },
+    {
+      "id": "eda-f05",
+      "question": "Among closed service requests, Streetlight times have a mean of 44.9 hours and a median of 18.5 hours. Pothole times have a mean of 39.1 hours and a median of 34.6 hours. Which chart and interpretation best compare typical closure times?",
+      "choices": [
+        "Plot the medians side by side on a shared scale. Pothole has the higher median.",
+        "Plot the means side by side on a shared scale. Streetlight has the higher typical time.",
+        "Plot the medians side by side on a shared scale. Streetlight has the higher median.",
+        "Plot each category on its own scale and compare the lengths of the median bars."
+      ]
+    },
+    {
+      "id": "eda-f06",
+      "question": "The median time among closed service requests was 14.0 hours in January, 14.3 hours in February, and 15.4 hours in March. Which chart best shows the changes from month to month?",
+      "choices": [
+        "Use a histogram of the three median values.",
+        "Use one box plot for the three median values.",
+        "Draw a line through the points after sorting the month labels alphabetically.",
+        "Draw a line through the points in calendar order, with median hours on the vertical axis."
+      ]
+    },
+    {
+      "id": "eda-f07",
+      "question": "A bar chart compares 48 and 51 inspections at two sites. Its vertical axis starts at 45, so the visible part of the second bar is twice as tall as the first. Which redesign makes the bar lengths represent the counts?",
+      "choices": [
+        "Keep the baseline at 45 and add the exact count above each bar.",
+        "Start the vertical axis at zero and keep both bars on the same scale.",
+        "Start the vertical axis at 48 so the first bar marks the baseline.",
+        "Give each bar its own vertical scale so the two bars are just as tall."
+      ]
+    },
+    {
+      "id": "eda-f08",
+      "question": "Among closed requests, North's overall median was 20.2 hours and East's was 10.1 hours. Potholes accounted for 51.0% of all North requests and 18.8% of all East requests. Among closed pothole requests, the medians were 30.0 hours in North and 48.6 hours in East. What does this say about the district comparison?",
+      "choices": [
+        "The overall medians show that North was slower within every request category.",
+        "East's lower overall median shows that its pothole requests closed faster.",
+        "The pothole medians show that North was faster within every request category.",
+        "The category mix differs and the ranking reverses for potholes, so compare the districts within category before judging their speed."
+      ]
+    },
+    {
+      "id": "eda-f09",
+      "question": "Two teams handle routine and complex cases. Team A meets its target on 9 of 10 routine cases and 30 of 50 complex cases. Team B meets it on 40 of 50 routine cases and 5 of 10 complex cases. Which reading accounts for the case mix?",
+      "choices": [
+        "Team B has the higher overall rate and the higher rate for both case types.",
+        "The overall rates should match because each team handled the same total number of cases.",
+        "Team A has the higher rate in both case types, but its overall rate is lower because it handles more complex cases.",
+        "Team A has the higher routine rate and both teams have the same complex rate."
+      ]
+    },
+    {
+      "id": "eda-f10",
+      "question": "Two permit offices handle different mixes of permits. Office A closed 3 appeals with a median of 7 days. Office B closed 30 appeals with a median of 10 days. How should you use the appeal comparison when assessing the offices?",
+      "choices": [
+        "Use the appeal medians as the median times for all permits in each office.",
+        "Report both appeal medians and counts, and treat the gap as tentative given Office A's small group.",
+        "Combine both offices' appeals into a single median to decide which office tends to close appeals faster.",
+        "Drop the appeal comparison and use only the overall medians because the appeal group sizes differ."
+      ]
+    },
+    {
+      "id": "eda-f11",
+      "question": "At the end-of-June export, 42 of 92 June service requests were still open, compared with 2 of 90 May requests. The median among closed requests fell from 15.2 hours in May to 9.6 hours in June. What should you check before calling this a speedup?",
+      "choices": [
+        "Check whether the cutoff kept slower June requests out of the closed median because they were still open.",
+        "Check whether the number of June requests was lower, since lower volume explains the drop.",
+        "Check whether replacing open times with zero makes the June median fall further, which confirms the speedup.",
+        "Check whether both monthly medians used the same units, since that alone makes their follow-up comparable."
+      ]
+    },
+    {
+      "id": "eda-f12",
+      "question": "At the end-of-June export, North had 12.1% of its January to June requests still open, compared with 17.6% in South. For requests opened in January to May, those shares were 2.5% in North and 11.3% in South. Which comparison answers whether both districts had similarly high open shares among older requests?",
+      "choices": [
+        "Compare 12.1% in North with 17.6% in South because including recent cases makes follow-up comparable.",
+        "Compare 12.1% in North with 11.3% in South because the two rates are close.",
+        "Compare 2.5% in North with 11.3% in South because both rates use the January to May group.",
+        "Compare South's 17.6% with its 11.3% and apply the same change to North."
+      ]
+    },
+    {
+      "id": "eda-f13",
+      "question": "A permit office wants to compare the share of applications approved within 10 days for two intake weeks. At export, every application in the older week is at least 10 days old, but every application in the newer week is at most 4 days old. You can get a later export. How should you make the comparison?",
+      "choices": [
+        "Compare approvals recorded so far and treat every other application as having missed the target.",
+        "Compare only applications already approved in both weeks and drop all pending applications.",
+        "Extend the newer week's target to 14 days to compensate for the earlier export.",
+        "Wait until every application has had at least 10 days of follow-up, then apply the same 10-day target to both weeks."
+      ]
+    },
+    {
+      "id": "eda-f14",
+      "question": "In a synthetic service request sample, closed requests opened on weekends had a median time of 18.6 hours, compared with 13.2 hours for those opened on weekdays. The data do not track staffing. Which finding belongs in the report?",
+      "choices": [
+        "Lower weekend staffing added 5.4 hours to the median closure time.",
+        "Among closed requests in the sample, the weekend median was 5.4 hours higher. The data cannot tell us whether staffing explains the gap.",
+        "Among closed requests in the sample, the weekend median was 5.4% higher. The reason is unknown.",
+        "Every request opened on a weekend took at least 5.4 hours longer than a weekday request."
+      ]
+    },
+    {
+      "id": "eda-f15",
+      "question": "During one week of observations on two bus routes, the median delay was 6 minutes on Route A and 4 minutes on Route B. The sample did not cover other weeks or routes. Which sentence is defensible?",
+      "choices": [
+        "In the observed week, Route A's median delay was 2 minutes higher than Route B's.",
+        "Route A's median delay is 2 minutes higher than Route B's in a typical week.",
+        "In the observed week, every Route A bus ran 2 minutes later than every Route B bus.",
+        "Across the network, the median delay was 5 minutes in the observed week."
+      ]
+    },
+    {
+      "id": "eda-f16",
+      "question": "A lakeside cleanup log for one Saturday shows that 6 of 20 collected items at Site A and 4 of 10 at Site B were plastic bottles. Sites were visited for different lengths of time. Which finding describes the share of collected items that were plastic bottles?",
+      "choices": [
+        "Site A had the higher plastic bottle share because it had 6 bottles and Site B had 4.",
+        "The plastic bottle share on Saturday was 10% higher at Site B, at 40% versus 30%.",
+        "In Saturday's collections, plastic bottles made up 40% of items at Site B and 30% at Site A, a gap of 10 percentage points.",
+        "The two sites had the same plastic bottle share once you account for the different visit lengths."
+      ]
+    }
+  ]
+}
