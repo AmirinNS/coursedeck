@@ -84,24 +84,9 @@ def test_validator_accepts_nbformat_normalisation(tmp_path):
     assert validate_content(content) == []
 
 
-def test_scaffold_into_existing_site_gets_a_published_term(
+def test_scaffold_into_existing_site_stays_standalone(
     tmp_path, db, client, monkeypatch,
 ):
-    terms_path = tmp_path / "terms.json"
-    terms_path.write_text(
-        json.dumps(
-            [
-                {"slug": "later", "number": 2, "title": "Later", "published": False},
-                {
-                    "slug": "foundations",
-                    "number": 1,
-                    "title": "Foundations",
-                    "published": True,
-                },
-            ]
-        ),
-        encoding="utf-8",
-    )
     assert (
         run_script("new_course.py", "sample", "Sample", root=tmp_path).returncode == 0
     )
@@ -111,7 +96,7 @@ def test_scaffold_into_existing_site_gets_a_published_term(
     )
     manifest = tmp_path / "courses/sample/course.json"
     data = json.loads(manifest.read_text(encoding="utf-8"))
-    assert data["term"] == "foundations"
+    assert "term" not in data
     data["published"] = True
     manifest.write_text(json.dumps(data), encoding="utf-8")
     lesson = tmp_path / "courses/sample/lessons/01-first-steps/lesson.json"

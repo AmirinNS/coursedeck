@@ -7,6 +7,7 @@ from pathlib import Path
 
 SLUG = re.compile(r"[^/\\]+")
 LESSON_FOLDER = re.compile(r"(\d{2,})-([^/\\]+)")
+LEVELS = {"Beginner", "Intermediate", "Advanced"}
 
 
 class CatalogError(Exception):
@@ -62,38 +63,11 @@ def boolean(data, key, path, default=False):
 
 
 def discover(content_root):
-    """Return terms, courses and lessons in the shape the importer expects."""
+    """Return courses and lessons in the shape the importer expects."""
     root = Path(content_root).resolve()
     courses_root = resolve_inside(root, "courses", "Courses directory")
     if not courses_root.is_dir():
         raise CatalogError(f"{courses_root}: courses directory is missing.")
-    terms_path = root / "terms.json"
-    terms = []
-    if terms_path.exists() or terms_path.is_symlink():
-        data, terms_path = read_json(terms_path, root)
-        if not isinstance(data, list):
-            raise CatalogError(f"{terms_path}: terms must be a list.")
-        seen = set()
-        for term in data:
-            if not isinstance(term, dict):
-                raise CatalogError(f"{terms_path}: each term must be an object.")
-            slug = text(term, "slug", terms_path)
-            if slug in seen:
-                raise CatalogError(f"{terms_path}: duplicate term slug {slug!r}.")
-            seen.add(slug)
-            number = term.get("number", 0)
-            if type(number) not in (int, float) or not math.isfinite(number):
-                raise CatalogError(f"{terms_path}: number must be a finite number.")
-            terms.append(
-                {
-                    "slug": slug,
-                    "title": text(term, "title", terms_path),
-                    "number": number,
-                    "focus": term.get("focus", ""),
-                    "published": boolean(term, "published", terms_path),
-                }
-            )
-    term_slugs = {term["slug"] for term in terms}
     courses = []
     lessons = []
     course_slugs = set()
@@ -117,37 +91,57 @@ def discover(content_root):
         if slug in course_slugs:
             raise CatalogError(f"{course_path}: duplicate course slug {slug!r}.")
         course_slugs.add(slug)
-        term = data.get("term")
-        if terms and term not in term_slugs:
-            raise CatalogError(f"{course_path}: unknown term {term!r}.")
         order = data.get("order", 0)
         if type(order) is not int:
             raise CatalogError(f"{course_path}: order must be an integer.")
-        for key in ("summary", "description", "level"):
-            if key in data and not isinstance(data[key], str):
-                raise CatalogError(f"{course_path}: {key} must be a string.")
-        hours = data.get("hours", 0)
-        if type(hours) not in (int, float) or not math.isfinite(hours) or hours < 0:
-            raise CatalogError(
-                f"{course_path}: hours must be a finite non-negative number."
-            )
-        recommended_next = data.get("recommended_next")
-        if recommended_next is not None and not isinstance(recommended_next, str):
-            raise CatalogError(
-                f"{course_path}: recommended_next must be a slug or null."
-            )
+        optional = {}
+        if "summary" in data:
+            summary = data["summary"]
+            if (
+                not isinstance(summary, str)
+                or not summary.strip()
+                or len(summary.strip()) > 200
+            ):
+                raise CatalogError(
+                    f"{course_path}: summary must be a non-empty string of at most "
+                    "200 characters."
+                )
+            optional["summary"] = summary.strip()
+        if "description" in data:
+            if not isinstance(data["description"], str):
+                raise CatalogError(f"{course_path}: description must be a string.")
+            optional["description"] = data["description"].strip()
+        if "level" in data:
+            if not isinstance(data["level"], str) or data["level"] not in LEVELS:
+                raise CatalogError(
+                    f"{course_path}: level must be Beginner, Intermediate or Advanced."
+                )
+            optional["level"] = data["level"]
+        if "hours" in data:
+            hours = data["hours"]
+            if (
+                type(hours) not in (int, float)
+                or not math.isfinite(hours)
+                or hours <= 0
+            ):
+                raise CatalogError(
+                    f"{course_path}: hours must be a positive finite number."
+                )
+            optional["hours"] = hours
+        if data.get("recommended_next") is not None:
+            target = data["recommended_next"]
+            if not isinstance(target, str) or not target.strip():
+                raise CatalogError(
+                    f"{course_path}: recommended_next must be a slug or null."
+                )
+            optional["recommended_next"] = target.strip()
         courses.append(
             {
                 "slug": slug,
                 "title": text(data, "title", course_path),
-                "term": term,
                 "order": order,
                 "published": boolean(data, "published", course_path),
-                "summary": data.get("summary", "").strip(),
-                "description": data.get("description", "").strip(),
-                "level": data.get("level", "").strip(),
-                "hours": hours,
-                "recommended_next": recommended_next,
+                **optional,
             }
         )
         lessons_root = resolve_inside(
@@ -226,7 +220,7 @@ def discover(content_root):
             )
 
     for course in courses:
-        target = course["recommended_next"]
+        target = course.get("recommended_next")
         if target is not None and target not in course_slugs:
             raise CatalogError(
                 f"{courses_root / course['slug'] / 'course.json'}: "
@@ -234,4 +228,4 @@ def discover(content_root):
             )
     courses.sort(key=lambda course: (course["order"], course["slug"]))
     lessons.sort(key=lambda lesson: (lesson["course"], lesson["order"], lesson["slug"]))
-    return {"terms": terms, "courses": courses, "lessons": lessons}
+    return {"courses": courses, "lessons": lessons}

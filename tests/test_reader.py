@@ -86,7 +86,7 @@ def test_catalog_cards_use_mobile_first_columns(client, reader_db):
     home = client.get("/").get_data(as_text=True)
     catalog = client.get("/courses").get_data(as_text=True)
     assert 'class="col-md-6"' in home
-    assert 'class="col-md-6 col-xl-4"' in catalog
+    assert 'class="col-md-6"' in catalog
     assert 'class="col-12' not in home + catalog
 
 

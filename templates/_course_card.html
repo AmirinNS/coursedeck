@@ -1,0 +1,28 @@
+{% from "_progress.html" import progress_bar %}
+{% macro course_card(item) %}
+<article class="course-card h-100">
+    <h3>{{ item.title }}</h3>
+    {% if item.get('summary') or item.get('description') %}
+    <p class="course-summary">{{ item.get('summary') or item.get('description') }}</p>
+    {% endif %}
+    <p class="course-meta">
+        {% if item.get('level') %}<span>{{ item.level }}</span>{% endif %}
+        {% if item.get('hours') %}<span>{{ '%g' | format(item.hours) }} {{ 'hour' if item.hours == 1 else 'hours' }}</span>{% endif %}
+        <span>{{ item.lesson_count }} {{ 'lesson' if item.lesson_count == 1 else 'lessons' }}</span>
+    </p>
+    <div class="course-card-footer">
+        <div class="course-card-status">
+            {% if item.get('counts') %}
+                {% if item.counts.total and item.counts.done == item.counts.total %}
+                <span class="complete">✓ Completed</span>
+                {% elif item.counts.done %}
+                {{ progress_bar(item.counts, item.title ~ ' progress') }}
+                {% else %}
+                <span class="muted">Not started</span>
+                {% endif %}
+            {% endif %}
+        </div>
+        <a class="btn btn-line" href="{{ url_for('course', course_slug=item.slug) }}">View<span class="visually-hidden"> {{ item.title }}</span><span aria-hidden="true">→</span></a>
+    </div>
+</article>
+{% endmacro %}

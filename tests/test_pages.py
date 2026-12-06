@@ -32,15 +32,91 @@ def test_landing_shows_open_course_and_links(client, content_db):
     assert "Data Wrangling" not in page
 
 
-def test_catalog_shows_terms_without_archival_courses(client, content_db):
+def test_catalog_shows_standalone_courses_without_archival_courses(client, content_db):
     page = client.get("/courses").get_data(as_text=True)
     assert client.get("/courses").status_code == 200
-    assert "Data Science Curriculum" in page
-    assert "Foundations" in page
-    assert "Data Analytics" in page
+    assert "Course catalog" in page
+    assert "Math for Data Science" in page
     assert "Data Wrangling" not in page
     assert "Later lesson" not in page
-    assert "Coming later" in page
+    assert "Term" not in page
+    assert "Beginner" in page
+    assert "4 hours" in page
+    assert "2 lessons" in page
+    assert "Vectors, matrices and probability." in page
+
+
+def test_catalog_omits_missing_optional_course_metadata(client, content_db):
+    content_db.courses.update_one(
+        {"slug": "term1"},
+        {"$unset": {"summary": "", "level": "", "hours": ""}},
+    )
+    page = client.get("/courses").get_data(as_text=True)
+    assert "Math for Data Science" in page
+    assert "2 lessons" in page
+    assert "Beginner" not in page
+    assert "4 hours" not in page
+    assert "None" not in page
+
+
+def test_course_page_shows_recommendation_only_while_target_is_published(
+    client, content_db
+):
+    content_db.courses.update_one(
+        {"slug": "term1"}, {"$set": {"recommended_next": "analytics"}}
+    )
+    content_db.courses.update_one(
+        {"slug": "analytics"}, {"$set": {"published": True}}
+    )
+    page = client.get("/courses/term1").get_data(as_text=True)
+    assert "Recommended next" in page
+    assert 'href="/courses/analytics"' in page
+    assert "4 hours" in page
+    assert "Start course" in page
+    content_db.courses.update_one(
+        {"slug": "analytics"}, {"$set": {"published": False}}
+    )
+    assert "Recommended next" not in client.get("/courses/term1").get_data(
+        as_text=True
+    )
+
+
+def test_completed_course_card_and_course_action(logged_in_client, content_db):
+    user_id = content_db.users.find_one()["_id"]
+    mark_done(content_db, user_id, "first")
+    mark_done(content_db, user_id, "second")
+    catalog = logged_in_client.get("/courses").get_data(as_text=True)
+    assert "✓ Completed" in catalog
+    course = logged_in_client.get("/courses/term1").get_data(as_text=True)
+    assert "2 of 2 lessons done" in course
+    assert "Review lessons" in course
+
+
+def test_course_cards_use_catalog_order_lesson_counts_and_progress(
+    logged_in_client, content_db
+):
+    user_id = content_db.users.find_one()["_id"]
+    mark_done(content_db, user_id, "first")
+    cards = pages.course_cards(content_db, user_id)
+    assert [card["slug"] for card in cards] == ["term1"]
+    assert cards[0]["lesson_count"] == 2
+    assert cards[0]["counts"] == {"done": 1, "total": 2}
+    assert pages.course_cards(content_db)[0]["lesson_count"] == 2
+    assert "counts" not in pages.course_cards(content_db)[0]
+
+
+def test_recommended_next_requires_a_published_target(content_db):
+    course = content_db.courses.find_one({"slug": "analytics"})
+    content_db.courses.update_one(
+        {"slug": "term1"}, {"$set": {"recommended_next": "analytics"}}
+    )
+    source = content_db.courses.find_one({"slug": "term1"})
+    assert pages.recommended_next(content_db, source) is None
+    content_db.courses.update_one(
+        {"slug": "analytics"}, {"$set": {"published": True}}
+    )
+    assert pages.recommended_next(content_db, source)["slug"] == "analytics"
+    assert pages.recommended_next(content_db, course) is None
 
 
 def test_course_lists_published_lessons_in_order(client, content_db):
@@ -311,7 +387,6 @@ def test_unpublished_course_hides_published_lesson_and_all_post_routes(
     content_db,
     monkeypatch,
 ):
-    content_db.terms.update_one({"slug": "analytics"}, {"$set": {"published": True}})
     content_db.lessons.update_one(
         {"slug": "later"},
         {"$set": {"published": True, "notebook_path": None}},

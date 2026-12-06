@@ -77,34 +77,27 @@ def inject_globals():
 
 @app.route("/")
 def index():
-    courses = pages.open_courses(db)
     user_id = current_user.doc["_id"] if current_user.is_authenticated else None
-    course_progress = {
-        item["slug"]: pages.progress_context(db, user_id, item["slug"])
-        for item in courses
-    }
+    course_list = pages.course_cards(db, user_id)
+    resume = (
+        progress.resume_lesson(db, user_id) if user_id is not None else None
+    )
     return render_template(
         "index.html",
-        courses=courses,
-        course_progress=course_progress,
-        resume=progress.resume_lesson(db, user_id) if user_id else None,
+        courses=course_list,
+        resume=resume,
     )
 
 
 @app.route("/courses")
 def courses():
-    terms = pages.term_cards(db)
     user_id = current_user.doc["_id"] if current_user.is_authenticated else None
-    course_progress = {
-        course["slug"]: pages.progress_context(db, user_id, course["slug"])
-        for term in terms
-        for course in term["courses"]
-        if term["published"]
-    }
+    course_list = pages.course_cards(db, user_id)
+    resume = progress.resume_lesson(db, user_id) if user_id is not None else None
     return render_template(
         "courses.html",
-        terms=terms,
-        course_progress=course_progress,
+        courses=course_list,
+        resume=resume,
     )
 
 
@@ -113,7 +106,7 @@ def course(course_slug):
     page = pages.course_page(db, course_slug)
     if page is None:
         abort(404)
-    course_doc, term, lessons = page
+    course_doc, lessons = page
     done = (
         pages.done_slugs(db, current_user.doc["_id"])
         if current_user.is_authenticated
@@ -123,7 +116,7 @@ def course(course_slug):
     return render_template(
         "course.html",
         course=course_doc,
-        term=term,
+        recommended_next=pages.recommended_next(db, course_doc),
         lessons=lessons,
         done=done,
         progress=pages.progress_context(db, user_id, course_slug),
@@ -143,7 +136,7 @@ def _render_lesson(slug, quiz_result=None):
     page = pages.course_page(db, lesson_doc["course_slug"])
     if page is None:
         abort(404)
-    course_doc, term, lessons = page
+    course_doc, lessons = page
     previous, following = pages.lesson_neighbors(db, lesson_doc)
     user_id = current_user.doc["_id"] if current_user.is_authenticated else None
     if user_id is not None:
@@ -165,7 +158,6 @@ def _render_lesson(slug, quiz_result=None):
         "lesson.html",
         lesson=lesson_doc,
         course=course_doc,
-        term=term,
         lessons=lessons,
         done=done,
         previous=previous,
@@ -257,12 +249,7 @@ def download_notebook(slug):
 
 def _serve_course_file(course_slug, bucket, relative):
     course_doc = db.courses.find_one({"slug": course_slug, "published": True})
-    term = (
-        db.terms.find_one({"slug": course_doc.get("term"), "published": True})
-        if course_doc
-        else None
-    )
-    if course_doc is None or term is None:
+    if course_doc is None:
         abort(404)
     path = pages.course_file(pages.content_root(), course_slug, bucket, relative)
     if path is None:

@@ -20,6 +20,14 @@ def test_builtin_catalog_renders_all_lessons_quizzes_and_videos(
         "modules.reelhost.embed_url",
         lambda db, video_id: f"https://video.example/embed/{video_id}",
     )
+    catalog_page = client.get("/courses").get_data(as_text=True)
+    assert len(catalog["courses"]) == 4
+    for course in catalog["courses"]:
+        assert course["title"] in catalog_page
+        assert 'href="/courses/' + course["slug"] + '"' in catalog_page
+        assert "term" not in course
+    assert "Six terms" not in catalog_page
+    assert "Term 1 ·" not in catalog_page
     quizzes = 0
     for lesson in catalog["lessons"]:
         response = client.get(f"/lessons/{lesson['slug']}")

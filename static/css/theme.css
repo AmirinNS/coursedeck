@@ -154,19 +154,20 @@ h1.page { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin: 4px
 .section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .section-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
 .page-heading { max-width: 720px; padding: 16px 0 24px; }
-.term { min-width: 0; background: var(--cd-surface); border: 1px solid var(--cd-line); border-radius: var(--cd-r-lg); padding: 20px; }
-.term.open { border-color: var(--cd-accent); box-shadow: 0 0 0 1px var(--cd-accent); }
-.term h3 { font-size: 18px; font-weight: 600; margin: 12px 0 4px; }
-.term h4 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
-.term-focus { font-size: 14px; }
-.term-course { border-top: 1px solid var(--cd-line); margin-top: 16px; padding-top: 12px; }
-.term-course p { font-size: 14px; margin-bottom: 8px; }
+.course-card { min-width: 0; display: flex; flex-direction: column; gap: 8px; background: var(--cd-surface); border: 1px solid var(--cd-line); border-radius: var(--cd-r-lg); padding: 20px; }
+.course-card h3 { font-size: 18px; font-weight: 600; margin: 0; }
+.course-summary { color: var(--cd-text2); margin: 0; }
+.course-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--cd-muted); font-size: 13px; font-variant-numeric: tabular-nums; margin: 0; }
+.course-meta span + span::before { content: "·"; margin-right: 8px; }
+.course-card-footer { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-top: auto; padding-top: 12px; }
+.course-card-status { flex: 1; min-width: 0; font-size: 13px; }
+.course-card-status .progress-track { margin: 0 0 4px; }
+.complete { color: var(--cd-accent-strong); font-weight: 600; }
+.course-next { background: var(--cd-surface); border: 1px solid var(--cd-line); border-radius: var(--cd-r-lg); padding: 20px; }
+.course-next h2 { font-size: 19px; font-weight: 600; margin: 0 0 8px; }
 .badge-cd { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; display: inline-block; }
 .badge-open { background: var(--cd-accent-soft); color: var(--cd-accent-strong); }
 .badge-later { background: var(--cd-canvas); color: var(--cd-muted); border: 1px solid var(--cd-line); }
-.syllabus { margin-top: 8px; font-size: 14px; }
-.syllabus summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--cd-accent-strong); font-weight: 600; }
-.syllabus ul { padding-left: 20px; margin: 8px 0 0; color: var(--cd-text2); }
 .empty-state { background: var(--cd-surface); border: 1px dashed var(--cd-control); border-radius: var(--cd-r-lg); padding: 24px; }
 .empty-state h2, .empty-state h3 { font-size: 19px; font-weight: 600; }
 

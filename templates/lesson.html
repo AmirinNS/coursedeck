@@ -17,7 +17,7 @@
     {% include "_course_outline.html" %}
     <div class="lesson-main" id="lesson-content">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-            <a href="{{ url_for('courses') }}">Term {{ term.number }}</a><span aria-hidden="true">/</span>
+            <a href="{{ url_for('courses') }}">Courses</a><span aria-hidden="true">/</span>
             <a href="{{ url_for('course', course_slug=course.slug) }}">{{ course.title }}</a><span aria-hidden="true">/</span>
             <span>{{ weeks_label(lesson.weeks) }}</span>
         </nav>

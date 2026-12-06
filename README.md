@@ -6,7 +6,7 @@ Self-hosted course platform that renders Jupyter notebook lessons and plays less
 
 ## What it does
 
-- Shows published courses and later-term syllabi.
+- Shows published standalone courses with level, hours, lesson count and learner progress.
 - Renders owner-written notebooks with code highlighting, outputs, images and maths.
 - Mints signed reelhost embed links on the server and caches them in MongoDB.
 - Lets learners sign up, mark lessons done, resume their last lesson and take server-graded quizzes.
@@ -125,7 +125,6 @@ A second course site uses another content folder and its own `DB_NAME`.
 ```text
 content/
   site.json                      name, tagline, logo, accent, colab_repo
-  terms.json                     Phase-A term compatibility
   courses/
     <course-slug>/
       course.json                title, summary, level, hours, recommended_next, published
@@ -155,23 +154,16 @@ The whole file is optional. Missing values use the built-in coursedeck brand.
 | `accent` | Six-digit hex colour such as `#0f7b5f`. Overrides `--cd-accent`; other design tokens keep their defaults. |
 | `colab_repo` | Optional `owner/repo/branch`. Builds `/github/<owner>/<repo>/blob/<branch>/content/<notebook>`. Omit to hide the Colab action. |
 
-### terms.json
-
-Phase A keeps terms because the existing course routes require a published term. It is a
-JSON list. Each entry has `slug`, `title`, `number` (sort order), `focus` (display text) and
-`published` (boolean). Phase B removes terms with the route code that needs them.
-
 ### course.json
 
 | Field | Meaning |
 |---|---|
 | `title` | Required non-empty display title. |
-| `summary` | Optional short description. |
-| `level` | Optional level label. |
-| `hours` | Optional non-negative finite number. |
-| `recommended_next` | Optional course slug. Unknown slugs fail validation. |
+| `summary` | Optional non-empty description of at most 200 characters. |
+| `level` | Optional `Beginner`, `Intermediate` or `Advanced`. |
+| `hours` | Optional positive finite number. |
+| `recommended_next` | Optional course slug. Unknown slugs fail validation. The link appears only while the target course is published. |
 | `published` | Boolean, defaults to `false`. Unpublished courses and their lessons cannot be served. |
-| `term` | Required when `terms.json` exists. Must name a term in that file. |
 | `order` | Optional integer. Courses sort by `order`, then slug. |
 
 The folder name is the course slug and must be unique. Each course needs a `lessons/`
@@ -226,8 +218,8 @@ uv run python scripts/new_course.py statistics "Statistics for Data"
 uv run python scripts/new_lesson.py statistics "Sampling and uncertainty"
 ```
 
-When `terms.json` has a published term, the course scaffold copies the first published term
-in number order. In a standalone content folder without terms, it omits `term`.
+Course cards and course pages omit level and hours when the manifest does not set them.
+The scaffold leaves optional course metadata out for the author to fill in.
 
 1. Write the notebook and optional quiz in the generated lesson folder.
 2. Fill in the course and lesson manifests. Set `reelhost_video_id` when a video exists.

@@ -9,7 +9,6 @@ field and the [authoring steps](../README.md#add-a-course-or-lesson).
 ```text
 content/
   site.json
-  terms.json
   courses/
     <course-slug>/
       course.json
@@ -33,8 +32,8 @@ uv run python scripts/new_course.py statistics "Statistics for Data"
 uv run python scripts/new_lesson.py statistics "Sampling and uncertainty"
 ```
 
-Both commands create unpublished content. When the site has `terms.json`, the course
-scaffold selects its first published term in number order.
+Both commands create unpublished content. The course scaffold leaves optional summary,
+level, hours and recommended-next fields out for the author to fill in.
 
 1. Write the lesson notebook and optional quiz.
 2. Fill in the manifests, including the reelhost video id when one exists.

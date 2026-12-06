@@ -11,15 +11,12 @@ from nbconvert import HTMLExporter
 from modules.content import CatalogError, discover, resolve_inside
 
 
-def _course_document(course, published_terms):
+def _course_document(course):
     doc = {
         "slug": course["slug"].strip(),
         "title": course["title"].strip(),
-        "term": course.get("term"),
         "order": course.get("order", 0),
-        "published": bool(
-            course.get("published", course.get("term") in published_terms)
-        ),
+        "published": bool(course.get("published", False)),
     }
     for key in (
         "summary",
@@ -33,16 +30,6 @@ def _course_document(course, published_terms):
                 course[key].strip() if isinstance(course[key], str) else course[key]
             )
     return doc
-
-
-def _term_document(term):
-    return {
-        "slug": term["slug"].strip(),
-        "title": term["title"].strip(),
-        "number": term.get("number", 0),
-        "focus": term.get("focus", ""),
-        "published": bool(term.get("published", False)),
-    }
 
 
 def _lesson_metadata(lesson):
@@ -133,23 +120,8 @@ def import_catalog(db, catalog, content_root):
     counts = {"created": 0, "updated": 0, "unchanged": 0}
     db.courses.create_index("slug", unique=True)
     db.lessons.create_index("slug", unique=True)
-    db.terms.create_index("slug", unique=True)
-
-    for term in catalog.get("terms", []):
-        doc = _term_document(term)
-        existing = db.terms.find_one({"slug": doc["slug"]})
-        if existing is None:
-            db.terms.insert_one(doc)
-        else:
-            previous = {key: value for key, value in existing.items() if key != "_id"}
-            if previous != doc:
-                db.terms.replace_one({"_id": existing["_id"]}, doc)
-
-    published_terms = {
-        term["slug"] for term in catalog.get("terms", []) if term.get("published")
-    }
     for course in catalog["courses"]:
-        doc = _course_document(course, published_terms)
+        doc = _course_document(course)
         existing = db.courses.find_one({"slug": doc["slug"]})
         if existing is None:
             db.courses.insert_one(doc)
@@ -199,7 +171,7 @@ def import_catalog(db, catalog, content_root):
     lesson_slugs = {lesson["slug"] for lesson in catalog["lessons"]}
     db.courses.update_many(
         {"slug": {"$nin": list(course_slugs)}},
-        {"$set": {"published": False}},
+        {"$set": {"published": False}, "$unset": {"term": ""}},
     )
     db.lessons.update_many(
         {"slug": {"$nin": list(lesson_slugs)}},

@@ -5,9 +5,13 @@
 {% block meta_description %}{{ course.get('summary') or course.get('description') or course.title }}{% endblock %}
 {% block content %}
 <div class="cd-container course-page">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('courses') }}">Courses</a><span aria-hidden="true">/</span><span>Term {{ term.number }}</span></nav>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('courses') }}">Courses</a><span aria-hidden="true">/</span><span>{{ course.title }}</span></nav>
     <header class="course-header">
-        <p class="eyebrow">Term {{ term.number }} · {{ term.title }}</p>
+        <p class="course-meta">
+            {% if course.get('level') %}<span>{{ course.level }}</span>{% endif %}
+            {% if course.get('hours') %}<span>{{ '%g' | format(course.hours) }} {{ 'hour' if course.hours == 1 else 'hours' }}</span>{% endif %}
+            <span>{{ lessons | length }} {{ 'lesson' if lessons | length == 1 else 'lessons' }}</span>
+        </p>
         <h1 class="page">{{ course.title }}</h1>
         {% if course.get('summary') or course.get('description') %}
         <p class="lede">{{ course.get('summary') or course.get('description') }}</p>
@@ -17,6 +21,14 @@
         {% endif %}
     </header>
     {% if progress %}{{ continue_card(progress.resume, progress.counts) }}{% endif %}
+    {% if lessons %}
+    <p class="mb-4">
+        <a class="btn btn-cd" href="{{ url_for('lesson', slug=progress.resume.slug if progress else lessons[0].slug) }}">
+            {% if progress and progress.counts.done == progress.counts.total %}Review lessons{% elif progress and progress.counts.done %}Continue lesson{% else %}Start course{% endif %}
+            <span aria-hidden="true">→</span>
+        </a>
+    </p>
+    {% endif %}
 
     {% if lessons %}
     <ol class="lesson-list">
@@ -36,6 +48,12 @@
     </ol>
     {% else %}
     <div class="empty-state"><h2>Lessons are being prepared</h2><p class="muted mb-0">Check back when this course is published.</p></div>
+    {% endif %}
+    {% if recommended_next %}
+    <section class="course-next mt-4" aria-labelledby="recommended-next-title">
+        <h2 id="recommended-next-title">Recommended next</h2>
+        <a href="{{ url_for('course', course_slug=recommended_next.slug) }}">{{ recommended_next.title }} <span aria-hidden="true">→</span></a>
+    </section>
     {% endif %}
 </div>
 {% endblock %}

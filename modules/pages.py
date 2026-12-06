@@ -9,47 +9,43 @@ from modules.content import resolve_inside
 from sources import config
 
 
-def term_cards(db):
-    """Return terms in order with published courses; archival lessons stay hidden."""
-    terms = list(db.terms.find().sort([("number", 1), ("order", 1), ("slug", 1)]))
-    courses = [
-        course
-        for course in db.courses.find().sort([("term", 1), ("order", 1), ("slug", 1)])
-        if course.get("published")
-    ]
+def open_courses(db):
+    """Published standalone courses in catalog order."""
+    return list(db.courses.find({"published": True}).sort([("order", 1), ("slug", 1)]))
+
+
+def course_cards(db, user_id=None):
+    """Published courses with published lesson counts and optional learner progress."""
+    counts = {
+        doc["_id"]: doc["count"]
+        for doc in db.lessons.aggregate(
+            [
+                {"$match": {"published": True}},
+                {"$group": {"_id": "$course_slug", "count": {"$sum": 1}}},
+            ]
+        )
+    }
     cards = []
-    for term in terms:
-        term_courses = []
-        for course in courses:
-            if course.get("term") != term["slug"]:
-                continue
-            doc = dict(course)
-            doc["lessons"] = []
-            term_courses.append(doc)
-        doc = dict(term)
-        doc["courses"] = term_courses
+    for course in open_courses(db):
+        doc = dict(course)
+        doc["lesson_count"] = counts.get(course["slug"], 0)
+        if user_id is not None:
+            doc["counts"] = progress.course_progress(db, user_id, course["slug"])
         cards.append(doc)
     return cards
 
 
-def open_courses(db):
-    """Courses in published terms, for the landing page."""
-    published = {
-        term["slug"] for term in db.terms.find({"published": True}, {"slug": 1})
-    }
-    return [
-        course
-        for course in db.courses.find().sort("order", 1)
-        if course.get("published") and course.get("term") in published
-    ]
+def recommended_next(db, course):
+    """Return the configured next course only while its target is published."""
+    target = course.get("recommended_next")
+    if not target:
+        return None
+    return db.courses.find_one({"slug": target, "published": True})
 
 
 def course_page(db, slug):
     course = db.courses.find_one({"slug": slug, "published": True})
     if course is None:
-        return None
-    term = db.terms.find_one({"slug": course.get("term")})
-    if term is None or not term.get("published"):
         return None
     lessons = list(
         db.lessons.find(
@@ -59,7 +55,7 @@ def course_page(db, slug):
             }
         ).sort([("order", 1), ("slug", 1)])
     )
-    return course, term, lessons
+    return course, lessons
 
 
 def published_lesson(db, slug):

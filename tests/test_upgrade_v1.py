@@ -486,8 +486,9 @@ def test_v1_upgrade_preserves_html_urls_videos_resume_and_best_scores(
     assert after_courses.keys() == before_courses.keys()
     for slug, before in before_courses.items():
         after = after_courses[slug]
-        for key in ("title", "term", "order", "published"):
+        for key in ("title", "order", "published"):
             assert after[key] == before[key]
+        assert "term" not in after
     assert client.get("/courses/term2-stats").status_code == 404
     assert client.get("/lessons/historical").status_code == 404
     assert list(db.progress.find({}).sort("lesson_slug")) == before_progress

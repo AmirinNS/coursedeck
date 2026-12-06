@@ -1,15 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Learn data science by building · {{ site.name }}{% endblock %}
 {% block meta_description %}A practical data science curriculum in notebook lessons, with short videos, runnable Python and clear next steps.{% endblock %}
-{% from "_progress.html" import continue_card, progress_bar %}
+{% from "_course_card.html" import course_card %}
+{% from "_progress.html" import continue_card %}
 {% block content %}
 <div class="cd-container landing">
     <section class="landing-intro" aria-labelledby="landing-title">
         <p class="eyebrow">Data Science Curriculum</p>
         <h1 id="landing-title" class="page">Learn the maths. Work with real data. Build from there.</h1>
-        <p class="lede">{% if site.tagline %}{{ site.tagline }}{% else %}coursedeck is a self-hosted course platform for a six-term data science curriculum. Read notebook lessons, run the Python, watch a short intro and keep your place as you go.{% endif %}</p>
+        <p class="lede">{% if site.tagline %}{{ site.tagline }}{% else %}coursedeck is a self-hosted course platform. Read notebook lessons, run the Python, watch a short intro and keep your place as you go.{% endif %}</p>
         <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-cd" href="{{ url_for('courses') }}">Browse the curriculum</a>
+            <a class="btn btn-cd" href="{{ url_for('courses') }}">Browse courses</a>
             <a class="btn btn-line" href="https://github.com/AmirinNS/coursedeck" rel="noopener">View on GitHub</a>
         </div>
     </section>
@@ -24,33 +25,26 @@
     <section class="mt-5" aria-labelledby="open-title">
         <div class="section-heading">
             <div>
-                <p class="eyebrow mb-1">Open now</p>
-                <h2 id="open-title">Term 1 · Foundations</h2>
+                <p class="eyebrow mb-1">Course catalog</p>
+                <h2 id="open-title">Explore courses</h2>
             </div>
-            <span class="badge-cd badge-open">Open</span>
+            <a class="btn btn-line" href="{{ url_for('courses') }}">All courses</a>
         </div>
         {% if courses %}
         <div class="row g-3">
             {% for item in courses %}
             <div class="col-md-6">
-                <article class="term open h-100">
-                    <h3>{{ item.title }}</h3>
-                    <p class="muted mb-3">{{ item.get('summary') or item.get('description') or 'Notebook lessons with runnable examples and a short video introduction.' }}</p>
-                    {% if current_user.is_authenticated and course_progress[item.slug] %}
-                    {{ progress_bar(course_progress[item.slug].counts) }}
-                    {% endif %}
-                    <a class="btn btn-cd mt-3" href="{{ url_for('course', course_slug=item.slug) }}">Start learning</a>
-                </article>
+                {{ course_card(item) }}
             </div>
             {% endfor %}
         </div>
         {% else %}
         <div class="empty-state">
-            <h3>The first term is being prepared</h3>
-            <p class="muted mb-0">The catalog has not been imported yet. Check back once the course content is in place.</p>
+            <h3>No courses yet</h3>
+            <p class="muted mb-0">Import and publish a course to see it here.</p>
         </div>
         {% endif %}
-        <p class="mt-3 mb-0"><a href="{{ url_for('courses') }}">See all six terms and the later syllabus</a></p>
+
     </section>
 
     <section class="landing-links mt-5" aria-labelledby="built-title">

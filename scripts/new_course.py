@@ -33,13 +33,6 @@ def main():
     data = json.loads(
         (REPO_ROOT / "scripts/stubs/course.json").read_text(encoding="utf-8")
     )
-    terms_path = Path(args.content_root).resolve() / "terms.json"
-    if terms_path.is_file():
-        terms = json.loads(terms_path.read_text(encoding="utf-8"))
-        published = [term for term in terms if term.get("published") is True]
-        if published:
-            term = min(published, key=lambda item: item.get("number", 0))
-            data["term"] = term["slug"]
     data["title"] = args.title.strip()
     (course / "course.json").write_text(
         json.dumps(data, indent=2) + "\n", encoding="utf-8"

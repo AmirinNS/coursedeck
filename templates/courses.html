@@ -1,61 +1,38 @@
 {% extends "base.html" %}
+{% from "_course_card.html" import course_card %}
+{% from "_progress.html" import continue_card %}
 {% block title %}Courses · {{ site.name }}{% endblock %}
-{% block meta_description %}Browse the six-term data science curriculum. Term 1 is open; later terms show their course and lesson syllabus.{% endblock %}
-{% from "_progress.html" import continue_card, progress_bar %}
+{% block meta_description %}Browse the published courses and pick your next lesson.{% endblock %}
 {% block content %}
 <div class="cd-container">
     <header class="page-heading">
-        <p class="eyebrow">Data Science Curriculum</p>
-        <h1 class="page">Six terms, from foundations to AI</h1>
-        <p class="lede">A university-style programme for people who already write Python. Term 1 is open now; later terms show their syllabus.</p>
+        <p class="eyebrow">Course catalog</p>
+        <h1 class="page">Courses</h1>
+        <p class="lede">Learn data science with notebook lessons, hands-on exercises and clear next steps.</p>
     </header>
-    {% if current_user.is_authenticated and course_progress.values() | select | list %}
+    {% if resume %}
     <section class="mb-4" aria-label="Resume learning">
-        {{ continue_card((course_progress.values() | select | list)[0].resume) }}
+        {{ continue_card(resume) }}
     </section>
     {% endif %}
-    {% if terms %}
-    <div class="row g-3">
-        {% for term in terms %}
-        <div class="col-md-6 col-xl-4">
-            <article class="term h-100{% if term.published %} open{% endif %}">
-                <span class="badge-cd {{ 'badge-open' if term.published else 'badge-later' }}">{{ 'Open' if term.published else 'Coming later' }}</span>
-                <h3>Term {{ term.number }} · {{ term.title }}</h3>
-                {% if term.focus %}<p class="muted term-focus">{{ term.focus }}</p>{% endif %}
-                {% for item in term.courses %}
-                <div class="term-course">
-                    <h4>{{ item.title }}</h4>
-                    {% if item.get('summary') or item.get('description') %}
-                    <p class="muted">{{ item.get('summary') or item.get('description') }}</p>
-                    {% endif %}
-                    {% if term.published %}
-                    {% if current_user.is_authenticated and course_progress[item.slug] %}
-                    {{ progress_bar(course_progress[item.slug].counts) }}
-                    {% endif %}
-                    <a href="{{ url_for('course', course_slug=item.slug) }}">View course</a>
-                    {% elif item.lessons %}
-                    <details class="syllabus">
-                        <summary>Lesson syllabus</summary>
-                        <ul>
-                            {% for syllabus_lesson in item.lessons %}
-                            <li>{{ syllabus_lesson.title }}{% if syllabus_lesson.weeks %} · {{ syllabus_lesson.weeks }}{% endif %}</li>
-                            {% endfor %}
-                        </ul>
-                    </details>
-                    {% endif %}
-                </div>
-                {% endfor %}
-                {% if term.published and term.courses | length == 1 and term.courses[0].published %}
-                <a class="btn btn-cd mt-3" href="{{ url_for('course', course_slug=term.courses[0].slug) }}">View course</a>
-                {% endif %}
-            </article>
+    {% if courses %}
+    <section aria-labelledby="all-courses-title">
+        <div class="section-heading">
+            <h2 id="all-courses-title">All courses</h2>
+            <span class="muted">{{ courses | length }} {{ 'course' if courses | length == 1 else 'courses' }}</span>
         </div>
-        {% endfor %}
-    </div>
+        <div class="row g-3">
+            {% for item in courses %}
+            <div class="col-md-6">
+                {{ course_card(item) }}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
     {% else %}
     <div class="empty-state">
-        <h2>No catalog yet</h2>
-        <p class="muted mb-0">Import the course catalog to see the curriculum here.</p>
+        <h2>No courses yet</h2>
+        <p class="muted mb-0">Import and publish a course to see it here.</p>
     </div>
     {% endif %}
 </div>

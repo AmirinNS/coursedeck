@@ -22,8 +22,6 @@ def import_fixture(db, root=FIXTURES):
 def test_import_creates_documents_and_skips_unchanged(db):
     assert import_fixture(db) == {"created": 2, "updated": 0, "unchanged": 0}
     assert db.courses.count_documents({}) == 2
-    assert db.terms.count_documents({}) == 2
-    assert db.terms.find_one({"slug": "analytics"})["published"] is False
     assert db.lessons.count_documents({}) == 3
 
     first = db.lessons.find_one({"slug": "first"})

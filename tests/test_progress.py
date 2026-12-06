@@ -13,16 +13,10 @@ from modules.progress import (
 
 @pytest.fixture(autouse=True)
 def published_courses(db):
-    db.terms.insert_many(
-        [
-            {"slug": "term1", "number": 1, "title": "One", "published": True},
-            {"slug": "other", "number": 2, "title": "Other", "published": True},
-        ]
-    )
     db.courses.insert_many(
         [
-            {"slug": "term1", "term": "term1", "published": True},
-            {"slug": "other", "term": "other", "published": True},
+            {"slug": "term1", "published": True},
+            {"slug": "other", "published": True},
         ]
     )
 

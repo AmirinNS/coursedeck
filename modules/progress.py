@@ -4,14 +4,8 @@ from sources.functions import utcnow
 
 
 def published_course_slugs(db):
-    """Courses learners can currently open, including the Phase-A term check."""
-    terms = set(db.terms.distinct("slug", {"published": True}))
-    return set(
-        db.courses.distinct(
-            "slug",
-            {"published": True, "term": {"$in": list(terms)}},
-        )
-    )
+    """Courses learners can currently open."""
+    return set(db.courses.distinct("slug", {"published": True}))
 
 
 def _lessons(db, course_slug):
