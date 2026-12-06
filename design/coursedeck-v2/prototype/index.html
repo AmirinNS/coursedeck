@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>coursedeck v2 prototype</title>
+    <link rel="icon" href="../../../static/img/favicon.svg" type="image/svg+xml">
+    <script>
+        const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+        let themeChoice = "system";
+        try {
+            const saved = localStorage.getItem("coursedeck-prototype-theme");
+            if (["system", "light", "dark"].includes(saved)) themeChoice = saved;
+        } catch {}
+        function applyTheme() {
+            document.documentElement.dataset.bsTheme =
+                themeChoice === "system" ? (systemTheme.matches ? "dark" : "light") : themeChoice;
+        }
+        applyTheme();
+        systemTheme.addEventListener("change", applyTheme);
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="prototype.css">
+    <script src="prototype.js" defer></script>
+</head>
+<body>
+    <a class="skip" href="#content">Skip to content</a>
+    <div class="review" aria-label="Prototype controls">
+        <span>Prototype</span>
+        <label><span class="sr-only">Screen</span><select id="screen">
+            <option value="home">Home</option><option value="catalog">Catalog</option>
+            <option value="course">Course</option><option value="lesson">Lesson</option>
+            <option value="final">Final quiz</option><option value="certificate">Certificate</option>
+        </select></label>
+        <label><span class="sr-only">Preview state</span><select id="state">
+            <option value="default">Default</option><option value="empty">Empty</option>
+            <option value="loading">Loading</option><option value="error">Error</option>
+        </select></label>
+        <button class="review-button" data-dialog="rationale">Decisions</button>
+    </div>
+    <header class="site-header" id="header">
+        <div class="nav-wrap">
+            <a class="wordmark" href="#home"><img src="../../../static/img/mark.svg" alt="" width="24" height="24"><span>course<b>deck</b></span></a>
+            <a class="nav-link" href="#catalog">Courses</a>
+            <details class="theme-menu">
+                <summary aria-label="Theme" title="Theme"><span aria-hidden="true">◐</span></summary>
+                <div class="popover" role="group" aria-label="Theme preference">
+                    <button data-theme="system">System</button>
+                    <button data-theme="light">Light</button>
+                    <button data-theme="dark">Dark</button>
+                </div>
+            </details>
+            <a class="avatar" href="#home" aria-label="My learning">AL</a>
+        </div>
+    </header>
+    <main id="content" tabindex="-1"></main>
+    <dialog id="outline" class="outline-dialog"></dialog>
+    <dialog id="rationale" class="rationale" aria-labelledby="rationale-heading">
+        <div class="dialog-head"><h2 id="rationale-heading">Design decisions</h2><form method="dialog"><button class="btn" aria-label="Close decisions" autofocus>×</button></form></div>
+        <table>
+            <thead><tr><th>Decision</th><th>Reason</th><th>Alternative and trade-off</th></tr></thead>
+            <tbody>
+                <tr><th scope="row">Continue first</th><td>Returning learners can resume immediately above the course list.</td><td>A course grid first makes discovery faster but buries the resume action.</td></tr>
+                <tr><th scope="row">Phone reader</th><td>Previous, outline with course progress, next, and quiz sit in thumb reach. The sheet opens over the current scroll position.</td><td>Putting the outline above the lesson saves a tap but pushes reading down.</td></tr>
+                <tr><th scope="row">Header and notebook actions</th><td>Theme lives in the global header. Colab and Download sit in the lesson’s phone overflow menu beside Mark as done.</td><td>Persistent action buttons are easier to spot but fill the first viewport.</td></tr>
+                <tr><th scope="row">Typography and code</th><td>IBM Plex Sans at 15 px keeps prose readable. Plex Mono marks code and lesson IDs. Light mode pairs navy input with white output. Dark mode keeps navy input and uses a lighter slate output.</td><td>Using one surface for input and output loses the visual boundary between them.</td></tr>
+                <tr><th scope="row">Course cards</th><td>Show level, hours and lesson count together. Signed-in learners see a progress bar in progress and a labeled check on completion. Show published courses only.</td><td>Coming soon cards advertise the backlog but create dead ends when choosing a course.</td></tr>
+                <tr><th scope="row">Final quiz on one page</th><td>Learners can scan, skip and review all 12 questions. An answered count and an unanswered check help before submission.</td><td>One question per screen shortens each view but adds taps when reviewing answers.</td></tr>
+                <tr><th scope="row">Certificate</th><td>An A4 landscape Lab bench certificate prints with light colors from either theme. The name, course, date and public URL fit on one page.</td><td>Portrait mirrors the phone better but leaves less room for long names.</td></tr>
+                <tr><th scope="row">Motion and density</th><td>The phone header returns on upward scroll and stays visible while focused or with reduced motion. Tablet uses an outline sheet and desktop keeps the outline alongside the lesson.</td><td>A fixed header everywhere keeps navigation visible but takes space from the phone reader.</td></tr>
+            </tbody>
+        </table>
+        <div class="actions">
+            <button class="btn" type="button" data-mode="page">Preview all quiz questions</button>
+            <button class="btn" type="button" data-mode="step">Preview one question at a time</button>
+        </div>
+        <p class="muted">The screen and state controls belong to this prototype. Progress, quiz results and certificate details use sample data.</p>
+    </dialog>
+</body>
+</html>

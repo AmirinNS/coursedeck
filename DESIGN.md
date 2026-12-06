@@ -2,6 +2,8 @@
 
 Approved 2026-12-01. The approved prototype is `design/coursedeck-v1/prototype/index.html`, and the screen spec is `design/coursedeck-v1/DECISIONS.md`. This file is binding for every page.
 
+The owner approved the mobile-first Lab bench prototype on 2026-12-06. The [v2 screen specification](design/coursedeck-v2/DECISIONS.md) defines the reader, catalog, final quiz and certificate changes for Phases B0 through D.
+
 ## Product and audience
 
 - Domain: online course platform for a data science curriculum.
@@ -71,9 +73,11 @@ All colours are CSS variables on `:root` in `static/css/theme.css`.
 
 ## Decision log
 
+- 2026-12-06 coursedeck v2. Continue reading takes priority on phones. The owner approved the fixed lesson bar with an outline sheet below 768 px, published course cards, all final quiz questions on one page and the A4 landscape certificate. The global theme control supports System, Light and Dark.
 - 2026-12-01 coursedeck v1: Lab bench direction, because it reads as a data tool and is distinct from reelhost and tradebook (alternatives: lecture notes, graph paper, native Bootstrap).
 - 2026-12-01 coursedeck v1: sticky course outline, video first, actions under the title, solutions hidden, quiz with explanations, continue card, later terms as syllabus (see `design/coursedeck-v1/DECISIONS.md`).
 
 ## Likes / Dislikes
 
+- Likes: chapter-style lesson lists and Previous and Next controls that stay within reach while reading on a phone.
 - Likes: a distinct look per product, customised Bootstrap.
