@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "You run sub = a[:, 0] on a 2D array a, then sub[0] = 999. Does a[0, 0] change?",
+      "choices": [
+        "No, slices are copies",
+        "Only if a is float",
+        "It raises an error",
+        "Yes, a basic slice is a view; use a[:, 0].copy() to avoid it"
+      ],
+      "answer": 3,
+      "explanation": "Basic slicing returns a view that shares memory with a. Call .copy() when you need independent data."
+    },
+    {
+      "question": "M has shape (5, 3). Which shape broadcasts with M directly?",
+      "choices": [
+        "(3,)",
+        "(15,)",
+        "(5,)",
+        "(3, 5)"
+      ],
+      "answer": 0,
+      "explanation": "Broadcasting matches trailing dimensions: (3,) lines up with the 3 columns. (5,) would need reshaping to (5, 1)."
+    },
+    {
+      "question": "X has shape (1000, 6). What do X.mean(axis=0) and X.mean(axis=1) return?",
+      "choices": [
+        "Both (6,)",
+        "(1000,) and (6,)",
+        "Both a single number",
+        "(6,) and (1000,)"
+      ],
+      "answer": 3,
+      "explanation": "axis=0 averages down the rows, giving one mean per feature; axis=1 averages across each row."
+    },
+    {
+      "question": "Which line creates a boolean mask of values greater than 10 in array a?",
+      "choices": [
+        "np.where(10)",
+        "a.filter(10)",
+        "a > 10",
+        "a[10:]"
+      ],
+      "answer": 2,
+      "explanation": "Comparisons are element-wise, so a > 10 returns a boolean array you can use as a[a > 10]."
+    }
+  ]
+}

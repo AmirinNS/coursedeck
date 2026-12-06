@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "term1",
+    "number": 1,
+    "title": "Foundations",
+    "focus": "Math, the Python data stack, and SQL fundamentals, ending with an exploratory data analysis project.",
+    "published": true
+  },
+  {
+    "slug": "term2",
+    "number": 2,
+    "title": "Data Analytics",
+    "focus": "Drawing trustworthy conclusions from data and communicating them, ending with an interactive dashboard backed by a statistical test.",
+    "published": false
+  },
+  {
+    "slug": "term3",
+    "number": 3,
+    "title": "Data Mining",
+    "focus": "Finding hidden patterns, groups, and outliers in unlabeled data, ending with a customer segmentation and market basket project.",
+    "published": false
+  },
+  {
+    "slug": "term4",
+    "number": 4,
+    "title": "Machine Learning",
+    "focus": "Building predictive models, evaluating them honestly, and starting deep learning, ending with an end-to-end Kaggle competition entry.",
+    "published": false
+  },
+  {
+    "slug": "term5",
+    "number": 5,
+    "title": "Deployment and Capstone",
+    "focus": "Turning models into working products with MLOps and Spark, ending with an end-to-end data product capstone.",
+    "published": false
+  },
+  {
+    "slug": "term6",
+    "number": 6,
+    "title": "Artificial Intelligence",
+    "focus": "Transformers, large language models, retrieval-augmented generation, and agents, ending with a deployed AI assistant.",
+    "published": false
+  }
+]

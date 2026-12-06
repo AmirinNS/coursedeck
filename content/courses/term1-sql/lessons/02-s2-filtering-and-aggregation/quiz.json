@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "Why is AVG(shipping_fee) larger than AVG(COALESCE(shipping_fee, 0)) when some fees are NULL?",
+      "choices": [
+        "They are always equal",
+        "COALESCE rounds values down",
+        "AVG counts NULLs as zero",
+        "AVG skips NULL rows, while COALESCE turns them into zeros that pull the average down"
+      ],
+      "answer": 3,
+      "explanation": "Aggregates ignore NULL. Replacing NULL with 0 adds rows to the denominator and lowers the mean."
+    },
+    {
+      "question": "What is the difference between filtering status = 'paid' in WHERE and in HAVING?",
+      "choices": [
+        "None",
+        "WHERE only works with numbers",
+        "HAVING is faster",
+        "WHERE filters rows before grouping; HAVING filters groups after aggregation"
+      ],
+      "answer": 3,
+      "explanation": "Row-level conditions belong in WHERE. HAVING is for conditions on aggregates such as SUM or COUNT."
+    },
+    {
+      "question": "Why is SUM(CASE WHEN ... THEN 1 ELSE 0 END) useful in a monthly status report?",
+      "choices": [
+        "It removes duplicates",
+        "It replaces JOINs",
+        "It sorts the months",
+        "It counts rows matching each condition side by side in one GROUP BY query"
+      ],
+      "answer": 3,
+      "explanation": "Each CASE becomes its own count column, so one query gives paid, refunded and pending counts per month."
+    },
+    {
+      "question": "Which clause must every non-aggregated column in SELECT appear in when you use GROUP BY?",
+      "choices": [
+        "LIMIT",
+        "GROUP BY",
+        "WHERE",
+        "ORDER BY"
+      ],
+      "answer": 1,
+      "explanation": "Standard SQL requires plain columns in the SELECT list to be in GROUP BY so each group has one value."
+    }
+  ]
+}

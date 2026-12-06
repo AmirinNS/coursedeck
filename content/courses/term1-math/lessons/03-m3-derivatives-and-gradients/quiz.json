@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "Which way does the gradient point, and what does gradient descent do with it?",
+      "choices": [
+        "Uphill; we subtract it",
+        "Uphill; we add it",
+        "Downhill; we add it",
+        "Sideways; we ignore its sign"
+      ],
+      "answer": 0,
+      "explanation": "The gradient points in the direction of steepest increase, so training steps against it to lower the loss."
+    },
+    {
+      "question": "Why run a central finite difference check after deriving a gradient by hand?",
+      "choices": [
+        "It removes the need for a learning rate",
+        "It makes the loss convex",
+        "It catches mistakes in your derivative by comparing it with a numerical slope",
+        "It is faster than the analytic gradient"
+      ],
+      "answer": 2,
+      "explanation": "If (f(w+h) - f(w-h)) / 2h does not match your formula, the hand derivation or code has a bug."
+    },
+    {
+      "question": "On a loss-versus-step plot, which symptom suggests the learning rate is too large?",
+      "choices": [
+        "The loss is exactly zero at step one",
+        "The loss falls very slowly",
+        "The loss bounces up and down or grows",
+        "The loss falls smoothly and flattens"
+      ],
+      "answer": 2,
+      "explanation": "Steps that overshoot the minimum make the loss oscillate or diverge."
+    },
+    {
+      "question": "What is the derivative of f(x) = (x - 4)^2?",
+      "choices": [
+        "2x",
+        "(x - 4)",
+        "2(x - 4)",
+        "x^2 - 8x"
+      ],
+      "answer": 2,
+      "explanation": "By the chain rule, the outer 2(x - 4) times the inner derivative 1 gives 2(x - 4)."
+    }
+  ]
+}
