@@ -1,0 +1,267 @@
+{
+  "title": "SQL and Data Management final quiz",
+  "pass_percent": 70,
+  "questions_per_attempt": 12,
+  "questions": [
+    {
+      "id": "sql-f01",
+      "question": "SQLite enforces foreign keys. The normalized schema has `orders(id PRIMARY KEY)` with IDs 1 and 2, and empty `items(id PRIMARY KEY, order_id REFERENCES orders(id))`. For the supplied statement, what happens?\n\n```sql\nINSERT INTO items VALUES (9, 9);\n```",
+      "choices": [
+        "It inserts a line with no parent order.",
+        "It fails because order 9 does not exist.",
+        "It inserts a line for order 2.",
+        "It fails because item ID 9 duplicates an existing item."
+      ]
+    },
+    {
+      "id": "sql-f02",
+      "question": "In SQLite, `orders(id PRIMARY KEY)` contains order 1. In the normalized child table `items(id PRIMARY KEY, order_id REFERENCES orders(id))`, a single row (7, 1) is already stored. Foreign keys are enabled. Which additional row can be inserted?\n\n```sql\nINSERT INTO items VALUES (?, ?);\n```",
+      "choices": [
+        "(7, 1)",
+        "(8, 1)",
+        "(7, 2)",
+        "(8, 2)"
+      ]
+    },
+    {
+      "id": "sql-f03",
+      "question": "In SQLite, `offers(city, fee)` has rows ('East', 5), ('East', 8), ('North', NULL), ('West', 3), and ('West', 0). What cities does the query return, in order?\n\n```sql\nSELECT DISTINCT city\nFROM offers WHERE fee > 0\nORDER BY city;\n```",
+      "choices": [
+        "['East', 'West']",
+        "['East', 'East', 'West']",
+        "['East', 'North', 'West']",
+        "['West', 'East']"
+      ]
+    },
+    {
+      "id": "sql-f04",
+      "question": "In SQLite, `slots(id, zone, active)` has rows (1, 'N', 0), (2, 'S', 0), (3, 'N', 1), and (4, 'S', 1). Which ID does this query return?\n\n```sql\nSELECT id FROM slots\nWHERE (zone = 'N' OR zone = 'S')\n  AND active = 1\nORDER BY id LIMIT 1;\n```",
+      "choices": [
+        "2",
+        "1",
+        "4",
+        "3"
+      ]
+    },
+    {
+      "id": "sql-f05",
+      "question": "In SQLite, `cart(id, qty, price)` contains (1, 1, 50), (2, 4, 5), (3, 2, 12), and (4, 3, NULL). Which (id, subtotal) row does this query return?\n\n```sql\nSELECT id, qty * price AS subtotal\nFROM cart\nWHERE qty >= 2 AND price IS NOT NULL\nORDER BY subtotal DESC LIMIT 1;\n```",
+      "choices": [
+        "(2, 20)",
+        "(4, NULL)",
+        "(1, 50)",
+        "(3, 24)"
+      ]
+    },
+    {
+      "id": "sql-f06",
+      "question": "In SQLite, `sample(x)` holds 2, 2, 8, and NULL. What values come back, in column order?\n\n```sql\nSELECT COUNT(*), COUNT(DISTINCT x),\n       AVG(x)\nFROM sample;\n```",
+      "choices": [
+        "(4, 2, 3.0)",
+        "(3, 2, 4.0)",
+        "(4, 2, 4.0)",
+        "(4, 3, 4.0)"
+      ]
+    },
+    {
+      "id": "sql-f07",
+      "question": "In SQLite, `changes(amount)` has values NULL, −3, 0, and 8. What does this query return?\n\n```sql\nSELECT SUM(amount), MIN(amount),\n       MAX(amount)\nFROM changes;\n```",
+      "choices": [
+        "(8, 0, 8)",
+        "(5, NULL, 8)",
+        "(5, -3, NULL)",
+        "(5, -3, 8)"
+      ]
+    },
+    {
+      "id": "sql-f08",
+      "question": "In SQLite, `jobs(team, state)` contains ('A', 'open'), ('A', 'done'), ('B', 'open'), ('B', 'open'), and ('C', 'done'). Which (team, n) row does this query return?\n\n```sql\nSELECT team, COUNT(*) AS n\nFROM jobs WHERE state = 'open'\nGROUP BY team\nHAVING COUNT(*) >= 2;\n```",
+      "choices": [
+        "('B', 2)",
+        "('A', 2)",
+        "('C', 1)",
+        "('B', 1)"
+      ]
+    },
+    {
+      "id": "sql-f09",
+      "question": "In SQLite, `trips(zone, state, miles)` has rows ('N', 'done', 5), ('N', 'open', 8), ('N', 'done', 2), and ('S', 'done', 4). What does this query return for N?\n\n```sql\nSELECT zone, COUNT(*),\n  SUM(CASE WHEN state = 'done'\n           THEN miles ELSE 0 END)\nFROM trips GROUP BY zone\nORDER BY zone;\n```",
+      "choices": [
+        "('N', 3, 7)",
+        "('N', 2, 15)",
+        "('N', 2, 7)",
+        "('N', 3, 15)"
+      ]
+    },
+    {
+      "id": "sql-f10",
+      "question": "In SQLite, `picks(team, ok)` has rows ('A', 1), ('A', 0), ('B', 1), ('B', 1), ('B', 0), and ('C', 0). Which (team, n) row survives?\n\n```sql\nSELECT team, COUNT(*) AS n\nFROM picks GROUP BY team\nHAVING SUM(CASE WHEN ok = 1\n                THEN 1 ELSE 0 END) >= 2;\n```",
+      "choices": [
+        "('A', 2)",
+        "('B', 2)",
+        "('C', 1)",
+        "('B', 3)"
+      ]
+    },
+    {
+      "id": "sql-f11",
+      "question": "In SQLite, `shelves(id, room)` contains (1, 'A') and (2, 'B'). `boxes(id, shelf)` contains (10, 1), (11, 1), and (12, NULL). What rows come back in the specified order?\n\n```sql\nSELECT s.room, b.id\nFROM shelves AS s\nJOIN boxes AS b ON s.id = b.shelf\nORDER BY b.id;\n```",
+      "choices": [
+        "[('A', 10), ('A', 11), ('B', 12)]",
+        "[('A', 10), ('A', 11)]",
+        "[('A', 10)]",
+        "[('A', 10), ('B', 11)]"
+      ]
+    },
+    {
+      "id": "sql-f12",
+      "question": "In SQLite, `rooms(id)` contains 1, 2, and 3. `bookings(id, room, state)` contains (10, 1, 'held'), (11, 1, 'paid'), and (12, 2, 'held'). Each booking ID is non-null. Which room IDs appear with a paid count of zero?\n\n```sql\nSELECT r.id, COUNT(b.id)\nFROM rooms r LEFT JOIN bookings b\n  ON r.id = b.room AND b.state = 'paid'\nGROUP BY r.id ORDER BY r.id;\n```",
+      "choices": [
+        "[1, 2, 3]",
+        "[2, 3]",
+        "[2]",
+        "[3]"
+      ]
+    },
+    {
+      "id": "sql-f13",
+      "question": "In SQLite 3.39 or newer, `expected(id)` contains 1 and 2, and `scanned(id)` contains 2 and 3. After this query, which displayed IDs have exactly one of the input IDs missing?\n\n```sql\nSELECT COALESCE(e.id, s.id), e.id, s.id\nFROM expected e FULL OUTER JOIN scanned s\n  ON e.id = s.id\nORDER BY COALESCE(e.id, s.id);\n```",
+      "choices": [
+        "[2, 3]",
+        "[1]",
+        "[1, 3]",
+        "[1, 2, 3]"
+      ]
+    },
+    {
+      "id": "sql-f14",
+      "question": "In SQLite 3.39 or newer, `requests(id)` contains 1, 2, and 3. `logs(id, req)` contains (10, 1), (11, 4), and (12, 4). Which rows represent missing records across the two tables?\n\n```sql\nSELECT r.id, l.id\nFROM requests r FULL OUTER JOIN logs l\n  ON r.id = l.req\nWHERE r.id IS NULL OR l.id IS NULL\nORDER BY COALESCE(r.id, l.id);\n```",
+      "choices": [
+        "[(NULL, 11), (NULL, 12)]",
+        "[(2, NULL), (3, NULL)]",
+        "[(2, NULL), (3, NULL), (NULL, 11), (NULL, 12)]",
+        "[(1, 10), (2, NULL), (3, NULL)]"
+      ]
+    },
+    {
+      "id": "sql-f15",
+      "question": "In SQLite, `parcels(id, fee)` has rows (1, 6), (2, 6), and (3, 9). `items(parcel, qty)` has rows (1, 2), (1, 3), and (2, 4). The report covers parcels that have items. What totals does it return?\n\n```sql\nWITH per_parcel AS (\n  SELECT parcel, SUM(qty) AS units\n  FROM items GROUP BY parcel\n)\nSELECT SUM(p.fee), SUM(i.units)\nFROM parcels p JOIN per_parcel i\n  ON p.id = i.parcel;\n```",
+      "choices": [
+        "(6, 9)",
+        "(18, 9)",
+        "(12, 9)",
+        "(21, 9)"
+      ]
+    },
+    {
+      "id": "sql-f16",
+      "question": "In SQLite, `results(id, dept, points)` has rows (1, 'A', 7), (2, 'A', 7), (3, 'B', 6), and (4, 'B', 8). Which IDs does this query return?\n\n```sql\nWITH ranked AS (\n  SELECT id, ROW_NUMBER() OVER (\n    PARTITION BY dept\n    ORDER BY points DESC, id) AS rn\n  FROM results\n)\nSELECT id FROM ranked\nWHERE rn = 1 ORDER BY id;\n```",
+      "choices": [
+        "[1, 4]",
+        "[1, 3]",
+        "[4]",
+        "[2, 4]"
+      ]
+    },
+    {
+      "id": "sql-f17",
+      "question": "In SQLite, `entries(id, points)` contains (1, 8), (2, 8), (3, 5), (4, 5), and (5, 3). Which row is returned for ID 5?\n\n```sql\nSELECT id,\n  RANK() OVER (ORDER BY points DESC),\n  DENSE_RANK() OVER (\n    ORDER BY points DESC)\nFROM entries ORDER BY id;\n```",
+      "choices": [
+        "(5, 4, 3)",
+        "(5, 3, 5)",
+        "(5, 5, 3)",
+        "(5, 3, 3)"
+      ]
+    },
+    {
+      "id": "sql-f18",
+      "question": "In SQLite, `reading(site, day, value)` has rows ('A', 1, 4), ('A', 3, 9), ('B', 1, 7), and ('B', 2, 5). What changes does the query give for days 1 and 3 at site A?\n\n```sql\nSELECT site, day,\n  value - LAG(value) OVER (\n    PARTITION BY site ORDER BY day)\nFROM reading ORDER BY site, day;\n```",
+      "choices": [
+        "(4, 5)",
+        "(0, 5)",
+        "(NULL, NULL)",
+        "(NULL, 5)"
+      ]
+    },
+    {
+      "id": "sql-f19",
+      "question": "In SQLite, `income(team, week, amt)` contains ('A', 1, 3), ('A', 2, 5), ('B', 1, 4), and ('B', 2, 2). What cumulative totals are returned for A week 2, B week 1, and B week 2, in that order?\n\n```sql\nSELECT team, week, SUM(amt) OVER (\n  PARTITION BY team ORDER BY week\n  ROWS BETWEEN UNBOUNDED PRECEDING\n       AND CURRENT ROW)\nFROM income ORDER BY team, week;\n```",
+      "choices": [
+        "(8, 12, 14)",
+        "(8, 4, 6)",
+        "(8, 6, 6)",
+        "(5, 4, 2)"
+      ]
+    },
+    {
+      "id": "sql-f20",
+      "question": "In SQLite, `income(week, amt)` contains (1, 5), (2, 12), (2, 3), and (3, 7). The CTE produces one row per week. What change and cumulative total does the query give for week 3?\n\n```sql\nWITH w AS (\n  SELECT week, SUM(amt) s FROM income\n  GROUP BY week\n)\nSELECT week, s - LAG(s) OVER (ORDER BY week),\n       SUM(s) OVER (ORDER BY week)\nFROM w ORDER BY week;\n```",
+      "choices": [
+        "(-5, 27)",
+        "(-8, 27)",
+        "(4, 27)",
+        "(-8, 22)"
+      ]
+    },
+    {
+      "id": "sql-f21",
+      "question": "A log stores whole event records whose optional fields vary. The report only reads each event’s own fields. MongoDB has `events` with (kind, ok, qty) of ('ping', true, 4), ('ping', false, 2), and ('ping', true, 3). Which storage model is the natural fit for these records, and what total does the pipeline put in `result`?\n\n```python\np = [{\"$match\": {\"ok\": True}},\n     {\"$group\": {\"_id\": \"$kind\",\n                 \"total\": {\"$sum\": \"$qty\"}}}]\ndf = pd.DataFrame(db.events.aggregate(p))\nresult = df.loc[0, \"total\"]\n```",
+      "choices": [
+        "Embedded documents and 9",
+        "Fixed columns across joined tables and 7",
+        "Embedded documents and 7",
+        "Embedded documents and 4"
+      ]
+    },
+    {
+      "id": "sql-f22",
+      "question": "In MongoDB, `sales` contains (zone, qty) of ('N', 2), ('N', 3), ('S', 4), and ('W', 8). Which (zone, units) pairs appear in `df`, from first to last?\n\n```python\np = [\n    {\"$group\": {\"_id\": \"$zone\",\n                \"units\": {\"$sum\": \"$qty\"}}},\n    {\"$match\": {\"units\": {\"$gte\": 5}}},\n    {\"$project\": {\"_id\": 0,\n                  \"zone\": \"$_id\", \"units\": 1}},\n    {\"$sort\": {\"units\": -1}}]\ndf = pd.DataFrame(db.sales.aggregate(p))\n```",
+      "choices": [
+        "[('N', 5), ('W', 8)]",
+        "[('W', 8), ('S', 4), ('N', 5)]",
+        "[('W', 8), ('N', 5)]",
+        "[('W', 8)]"
+      ]
+    },
+    {
+      "id": "sql-f23",
+      "question": "In MongoDB, `orders` contains one order with `items` equal to [4, 7, 5]. `products` contains documents with `_id` 4 and 5. How many rows are in `rows`, and how many have a nonempty `p` array?\n\n```python\np = [{\"$unwind\": \"$items\"},\n     {\"$lookup\": {\"from\": \"products\",\n                  \"localField\": \"items\",\n                  \"foreignField\": \"_id\",\n                  \"as\": \"p\"}}]\nrows = list(db.orders.aggregate(p))\n```",
+      "choices": [
+        "(3, 2)",
+        "(1, 1)",
+        "(2, 2)",
+        "(3, 3)"
+      ]
+    },
+    {
+      "id": "sql-f24",
+      "question": "In MongoDB, `buyers` has IDs 1 and 2, and `orders` has two documents, both with `buyer_id` 1. The application also requires enforced foreign keys and frequent joins across several other entities. Which storage model best fits those application requirements, and how many rows does this MongoDB report produce in `df`?\n\n```python\np = [{\"$lookup\": {\"from\": \"orders\",\n                  \"localField\": \"_id\",\n                  \"foreignField\": \"buyer_id\",\n                  \"as\": \"o\"}},\n     {\"$unwind\": {\"path\": \"$o\",\n         \"preserveNullAndEmptyArrays\": True}}]\ndf = pd.DataFrame(db.buyers.aggregate(p))\n```",
+      "choices": [
+        "Relational tables and 3 rows",
+        "Embedded documents and 3 rows",
+        "Relational tables and 4 rows",
+        "Relational tables and 2 rows"
+      ]
+    },
+    {
+      "id": "sql-f25",
+      "question": "Use MongoDB 5.0 or newer. In `readings`, (day, qty) is (2, 7), (1, 4), and (3, 5). What values does `prev` have for days 1, 2 and 3, in that order?\n\n```python\np = [{\"$setWindowFields\": {\n    \"sortBy\": {\"day\": 1},\n    \"output\": {\"prev\": {\"$shift\": {\n        \"output\": \"$qty\", \"by\": -1,\n        \"default\": 0}}}}}]\nrows = list(db.readings.aggregate(p))\n```",
+      "choices": [
+        "[0, 7, 4]",
+        "[7, 5, 0]",
+        "[4, 7, 5]",
+        "[0, 4, 7]"
+      ]
+    },
+    {
+      "id": "sql-f26",
+      "question": "Use MongoDB 5.0 or newer. In `readings`, the (site, day, qty) records are ('A', 1, 2), ('A', 2, 5), ('B', 1, 3), and ('B', 2, 1). What are the window totals for site A on day 2, site B on day 1, and site B on day 2?\n\n```python\nframe = {\"documents\": [\"unbounded\", \"current\"]}\np = [{\"$setWindowFields\": {\n    \"partitionBy\": \"$site\",\n    \"sortBy\": {\"day\": 1},\n    \"output\": {\"total\": {\n        \"$sum\": \"$qty\", \"window\": frame}}\n}}]\nrows = list(db.readings.aggregate(p))\n```",
+      "choices": [
+        "(7, 3, 4)",
+        "(5, 3, 1)",
+        "(7, 4, 4)",
+        "(7, 10, 11)"
+      ]
+    }
+  ]
+}
