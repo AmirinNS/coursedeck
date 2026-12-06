@@ -9,36 +9,39 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from modules.catalog import (
-    CatalogError,
-    import_catalog,
-    import_if_changed,
-    load_catalog,
-)
-from sources.config import db
+from modules.catalog import CatalogError, import_catalog, import_if_changed
+from modules.content import discover
+from sources.config import CONTENT_ROOT, db
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--catalog", required=True, help="Path to catalog.json")
+    parser.add_argument(
+        "--content-root",
+        default=CONTENT_ROOT,
+        help="Path to the content directory",
+    )
     parser.add_argument(
         "--if-changed",
         action="store_true",
-        help="Skip the import when the catalog hash has not changed.",
+        help="Skip the import when the content-tree hash has not changed.",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Import regardless of the saved content hash.",
     )
     args = parser.parse_args()
-    catalog_path = Path(args.catalog)
     try:
-        if args.if_changed:
-            counts = import_if_changed(db, catalog_path)
+        if args.if_changed or args.force:
+            counts = import_if_changed(db, args.content_root, force=args.force)
         else:
-            catalog = load_catalog(catalog_path)
-            counts = import_catalog(db, catalog, catalog_path.resolve().parent)
+            counts = import_catalog(db, discover(args.content_root), args.content_root)
     except (CatalogError, OSError) as exc:
         print(f"Import failed: {exc}", file=sys.stderr)
         return 1
     if counts is None:
-        print("catalog unchanged; import skipped")
+        print("content unchanged; import skipped")
         return 0
     print(
         f"created: {counts['created']}, "

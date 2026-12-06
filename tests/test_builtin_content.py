@@ -1,0 +1,45 @@
+from pathlib import Path
+
+from modules import quiz
+from modules.catalog import import_catalog
+from modules.content import discover
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_builtin_catalog_renders_all_lessons_quizzes_and_videos(
+    db, client, monkeypatch,
+):
+    root = ROOT / "content"
+    catalog = discover(root)
+    assert import_catalog(db, catalog, root) == {
+        "created": 16, "updated": 0, "unchanged": 0,
+    }
+    monkeypatch.setattr("coursedeck.config.CONTENT_ROOT", str(root))
+    monkeypatch.setattr(
+        "modules.reelhost.embed_url",
+        lambda db, video_id: f"https://video.example/embed/{video_id}",
+    )
+    quizzes = 0
+    for lesson in catalog["lessons"]:
+        response = client.get(f"/lessons/{lesson['slug']}")
+        assert response.status_code == 200
+        page = response.get_data(as_text=True)
+        assert lesson["title"] in page
+        assert lesson["reelhost_video_id"] in page
+        stored = db.lessons.find_one({"slug": lesson["slug"]})
+        assert stored["html"] and stored["html"] in page
+        quiz_doc = quiz.load_quiz(lesson["slug"], lesson["notebook"], root)
+        if quiz_doc is None:
+            assert lesson["slug"] == "term1-project-eda"
+            continue
+        quizzes += 1
+        assert f'action="/lessons/{lesson["slug"]}/quiz"' in page
+        answers = {
+            f"answer_{index}": question["answer"]
+            for index, question in enumerate(quiz_doc["questions"])
+        }
+        result = client.post(f"/lessons/{lesson['slug']}/quiz", data=answers)
+        assert result.status_code == 200
+        assert f"{len(answers)} / {len(answers)} correct" in result.get_data(as_text=True)
+    assert quizzes == 15

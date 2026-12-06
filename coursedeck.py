@@ -1,4 +1,5 @@
 # Standard library
+import mimetypes
 from datetime import UTC, datetime
 from urllib.parse import urlparse
 
@@ -24,7 +25,9 @@ from pymongo.errors import DuplicateKeyError
 from waitress import serve
 
 # Local
-from modules import pages, progress, quiz, reelhost, users
+from modules import pages, progress, quiz, reelhost, site, users
+from modules.catalog import CatalogError
+from modules.content import resolve_inside
 from sources import config, seo
 from sources.auth import User, init_login
 from sources.config import APP_ENV, DEBUG, IS_PRODUCTION, PORT, SECRET_KEY, SITE_URL, db
@@ -32,7 +35,7 @@ from sources.errors import init_errors
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
-init_errors(app)   # themed error pages for every HTTP status
+init_errors(app)  # themed error pages for every HTTP status
 
 # CSRF protection for every POST form and rate limits on the auth endpoints.
 csrf = CSRFProtect(app)
@@ -65,8 +68,10 @@ def inject_globals():
     ctx = {
         "current_year": datetime.now(UTC).year,
         "registration_open": config.REGISTRATION_OPEN,
+        "site": site.load_site(pages.content_root()),
     }
     ctx.update(seo.default_meta())
+    ctx["site_name"] = ctx["site"]["name"]
     return ctx
 
 
@@ -79,7 +84,9 @@ def index():
         for item in courses
     }
     return render_template(
-        "index.html", courses=courses, course_progress=course_progress,
+        "index.html",
+        courses=courses,
+        course_progress=course_progress,
         resume=progress.resume_lesson(db, user_id) if user_id else None,
     )
 
@@ -90,10 +97,14 @@ def courses():
     user_id = current_user.doc["_id"] if current_user.is_authenticated else None
     course_progress = {
         course["slug"]: pages.progress_context(db, user_id, course["slug"])
-        for term in terms for course in term["courses"] if term["published"]
+        for term in terms
+        for course in term["courses"]
+        if term["published"]
     }
     return render_template(
-        "courses.html", terms=terms, course_progress=course_progress,
+        "courses.html",
+        terms=terms,
+        course_progress=course_progress,
     )
 
 
@@ -105,11 +116,16 @@ def course(course_slug):
     course_doc, term, lessons = page
     done = (
         pages.done_slugs(db, current_user.doc["_id"])
-        if current_user.is_authenticated else set()
+        if current_user.is_authenticated
+        else set()
     )
     user_id = current_user.doc["_id"] if current_user.is_authenticated else None
     return render_template(
-        "course.html", course=course_doc, term=term, lessons=lessons, done=done,
+        "course.html",
+        course=course_doc,
+        term=term,
+        lessons=lessons,
+        done=done,
         progress=pages.progress_context(db, user_id, course_slug),
         quiz_scores=pages.quiz_scores(db, user_id, course_slug),
     )
@@ -135,7 +151,9 @@ def _render_lesson(slug, quiz_result=None):
     done = pages.done_slugs(db, user_id)
     video = reelhost.embed_url(db, lesson_doc.get("reelhost_video_id"))
     try:
-        quiz_doc = quiz.load_quiz(slug)
+        quiz_doc = quiz.load_quiz(
+            slug, lesson_doc["notebook_path"], pages.content_root()
+        )
     except quiz.QuizError:
         app.logger.exception("Invalid quiz for lesson %s", slug)
         abort(503)
@@ -144,11 +162,21 @@ def _render_lesson(slug, quiz_result=None):
         saved = db.quiz_results.find_one({"user_id": user_id, "lesson_slug": slug})
         best = saved["best"] if saved else None
     return render_template(
-        "lesson.html", lesson=lesson_doc, course=course_doc, term=term,
-        lessons=lessons, done=done, previous=previous, following=following,
-        video_url=video, colab_url=pages.colab_url(lesson_doc),
-        meta_description=lesson_doc["title"], quiz=quiz_doc, best=best,
-        result=quiz_result, progress=pages.progress_context(db, user_id, course_doc["slug"]),
+        "lesson.html",
+        lesson=lesson_doc,
+        course=course_doc,
+        term=term,
+        lessons=lessons,
+        done=done,
+        previous=previous,
+        following=following,
+        video_url=video,
+        colab_url=pages.colab_url(lesson_doc, site.load_site(pages.content_root())),
+        meta_description=lesson_doc["title"],
+        quiz=quiz_doc,
+        best=best,
+        result=quiz_result,
+        progress=pages.progress_context(db, user_id, course_doc["slug"]),
     )
 
 
@@ -164,8 +192,12 @@ def _lesson_progress(slug):
 def mark_done(slug):
     lesson_doc = _lesson_progress(slug)
     progress.mark_done(db, current_user.doc["_id"], slug)
-    counts = progress.course_progress(db, current_user.doc["_id"], lesson_doc["course_slug"])
-    return jsonify({"done": True, "done_count": counts["done"], "total": counts["total"]})
+    counts = progress.course_progress(
+        db, current_user.doc["_id"], lesson_doc["course_slug"]
+    )
+    return jsonify(
+        {"done": True, "done_count": counts["done"], "total": counts["total"]}
+    )
 
 
 @app.route("/lessons/<slug>/undone", methods=["POST"])
@@ -173,25 +205,35 @@ def mark_done(slug):
 def unmark_done(slug):
     lesson_doc = _lesson_progress(slug)
     progress.unmark(db, current_user.doc["_id"], slug)
-    counts = progress.course_progress(db, current_user.doc["_id"], lesson_doc["course_slug"])
-    return jsonify({"done": False, "done_count": counts["done"], "total": counts["total"]})
+    counts = progress.course_progress(
+        db, current_user.doc["_id"], lesson_doc["course_slug"]
+    )
+    return jsonify(
+        {"done": False, "done_count": counts["done"], "total": counts["total"]}
+    )
 
 
 @app.route("/lessons/<slug>/quiz", methods=["POST"])
 def submit_quiz(slug):
-    _lesson_progress(slug)
+    lesson_doc = _lesson_progress(slug)
     try:
-        quiz_doc = quiz.load_quiz(slug)
+        quiz_doc = quiz.load_quiz(
+            slug, lesson_doc["notebook_path"], pages.content_root()
+        )
     except quiz.QuizError:
         app.logger.exception("Invalid quiz for lesson %s", slug)
         abort(503)
     if quiz_doc is None:
         abort(404)
-    answers = [request.form.get(f"answer_{index}", type=int)
-               for index in range(len(quiz_doc["questions"]))]
+    answers = [
+        request.form.get(f"answer_{index}", type=int)
+        for index in range(len(quiz_doc["questions"]))
+    ]
     result = quiz.grade(quiz_doc, answers)
     if current_user.is_authenticated:
-        quiz.save_result(db, current_user.doc["_id"], slug, result["score"], result["total"])
+        quiz.save_result(
+            db, current_user.doc["_id"], slug, result["score"], result["total"]
+        )
     response = app.make_response(_render_lesson(slug, result))
     response.headers["X-Quiz-Score"] = str(result["score"])
     return response
@@ -205,8 +247,85 @@ def download_notebook(slug):
     path = pages.notebook_file(pages.content_root(), lesson_doc)
     if path is None:
         abort(404)
-    return send_file(path, mimetype="application/x-ipynb+json", as_attachment=True,
-                     download_name=f"{slug}.ipynb")
+    return send_file(
+        path,
+        mimetype="application/x-ipynb+json",
+        as_attachment=True,
+        download_name=f"{slug}.ipynb",
+    )
+
+
+def _serve_course_file(course_slug, bucket, relative):
+    course_doc = db.courses.find_one({"slug": course_slug, "published": True})
+    term = (
+        db.terms.find_one({"slug": course_doc.get("term"), "published": True})
+        if course_doc
+        else None
+    )
+    if course_doc is None or term is None:
+        abort(404)
+    path = pages.course_file(pages.content_root(), course_slug, bucket, relative)
+    if path is None:
+        abort(404)
+    image = bucket == "assets" and path.suffix.lower() in {
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".webp",
+        ".svg",
+    }
+    response = send_file(
+        path,
+        mimetype=mimetypes.guess_type(path.name)[0],
+        as_attachment=not image,
+        download_name=None if image else path.name,
+    )
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    if path.suffix.lower() == ".svg":
+        response.headers["Content-Security-Policy"] = (
+            "sandbox; default-src 'none'; style-src 'unsafe-inline'"
+        )
+    return response
+
+
+@app.route("/courses/<course_slug>/assets/<path:relative>", methods=["GET"])
+def course_asset(course_slug, relative):
+    return _serve_course_file(course_slug, "assets", relative)
+
+
+@app.route("/courses/<course_slug>/data/<path:relative>", methods=["GET"])
+def course_data(course_slug, relative):
+    return _serve_course_file(course_slug, "data", relative)
+
+
+@app.route("/site-assets/<path:relative>", methods=["GET"])
+def site_logo(relative):
+    try:
+        configured = site.load_site(pages.content_root()).get("logo")
+        path = resolve_inside(pages.content_root(), relative, "Site logo")
+    except (CatalogError, OSError, RuntimeError, ValueError):
+        abort(404)
+    if (
+        relative != configured
+        or not path.is_file()
+        or path.suffix.lower()
+        not in {
+            ".png",
+            ".jpg",
+            ".jpeg",
+            ".gif",
+            ".webp",
+            ".svg",
+        }
+    ):
+        abort(404)
+    response = send_file(path, mimetype=mimetypes.guess_type(path.name)[0])
+    response.headers["Content-Security-Policy"] = (
+        "sandbox; default-src 'none'; style-src 'unsafe-inline'"
+    )
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 @app.route("/register", methods=["GET", "POST"])
@@ -272,11 +391,16 @@ def favicon():
 
 @app.route("/robots.txt")
 def robots_txt():
-    body = "\n".join([
-        "User-agent: *",
-        "Allow: /",
-        "Sitemap: " + SITE_URL + "/sitemap.xml",
-    ]) + "\n"
+    body = (
+        "\n".join(
+            [
+                "User-agent: *",
+                "Allow: /",
+                "Sitemap: " + SITE_URL + "/sitemap.xml",
+            ]
+        )
+        + "\n"
+    )
     return Response(body, mimetype="text/plain")
 
 

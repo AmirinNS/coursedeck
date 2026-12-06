@@ -1,121 +1,14 @@
-# Catalog validation and one-time notebook rendering. Direct PyMongo, no ORM.
+"""Catalog import and deterministic notebook rendering. Direct PyMongo, no ORM."""
+
 import hashlib
-import json
+import re
 from pathlib import Path
+from urllib.parse import quote
 
 import nbformat
 from nbconvert import HTMLExporter
 
-
-class CatalogError(Exception):
-    """A content problem with a plain message for the importer."""
-
-
-def _text(value, label):
-    if not isinstance(value, str) or not value.strip():
-        raise CatalogError(f"{label} must be a non-empty string.")
-    return value.strip()
-
-
-def _notebook_path(content_root, notebook):
-    relative = Path(_text(notebook, "Lesson notebook"))
-    if relative.is_absolute():
-        raise CatalogError(f"Notebook path {notebook!r} must stay inside the content directory.")
-    path = (content_root / relative).resolve()
-    if not path.is_relative_to(content_root.resolve()):
-        raise CatalogError(f"Notebook path {notebook!r} must stay inside the content directory.")
-    return path
-
-
-def load_catalog(path):
-    """Load and validate a catalog, raising CatalogError on the first problem."""
-    path = Path(path)
-    content_root = path.resolve().parent
-    try:
-        catalog = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        raise CatalogError("Catalog is not valid JSON.") from exc
-    except OSError as exc:
-        raise CatalogError(f"Could not read catalog: {exc.strerror or exc}") from exc
-
-    if not isinstance(catalog, dict):
-        raise CatalogError("Catalog must be a JSON object.")
-    courses = catalog.get("courses")
-    lessons = catalog.get("lessons")
-    if not isinstance(courses, list) or not isinstance(lessons, list):
-        raise CatalogError("Catalog must contain courses and lessons lists.")
-
-    terms = catalog.get("terms", [])
-    if not isinstance(terms, list):
-        raise CatalogError("Catalog terms must be a list.")
-    term_slugs = set()
-    for term in terms:
-        if not isinstance(term, dict):
-            raise CatalogError("Each term must be an object.")
-        slug = _text(term.get("slug"), "Term slug")
-        if slug in term_slugs:
-            raise CatalogError(f"Duplicate term slug {slug!r}.")
-        term_slugs.add(slug)
-        _text(term.get("title"), f"Term {slug!r} title")
-
-    course_slugs = set()
-    for course in courses:
-        if not isinstance(course, dict):
-            raise CatalogError("Each course must be an object.")
-        slug = _text(course.get("slug"), "Course slug")
-        _text(course.get("title"), f"Course {slug!r} title")
-        term = course.get("term")
-        if term_slugs and term not in term_slugs:
-            raise CatalogError(f"Unknown term {term!r} for course {slug!r}.")
-        if slug in course_slugs:
-            raise CatalogError(f"Duplicate course slug {slug!r}.")
-        course_slugs.add(slug)
-
-    lesson_slugs = set()
-    for lesson in lessons:
-        if not isinstance(lesson, dict):
-            raise CatalogError("Each lesson must be an object.")
-        slug = _text(lesson.get("slug"), "Lesson slug")
-        _text(lesson.get("title"), f"Lesson {slug!r} title")
-        if slug in lesson_slugs:
-            raise CatalogError(f"Duplicate slug {slug!r}.")
-        lesson_slugs.add(slug)
-        course_slug = _text(lesson.get("course"), f"Lesson {slug!r} course")
-        if course_slug not in course_slugs:
-            raise CatalogError(f"Unknown course {course_slug!r} for lesson {slug!r}.")
-        published = lesson.get("published")
-        if not isinstance(published, bool):
-            raise CatalogError(f"Lesson {slug!r} published must be true or false.")
-        # Syllabus-only lessons (later terms) have no notebook yet.
-        if published or lesson.get("notebook") is not None:
-            _text(lesson.get("notebook"), f"Lesson {slug!r} notebook")
-        if published and not _notebook_path(content_root, lesson["notebook"]).is_file():
-            raise CatalogError(f"Notebook not found for published lesson {slug!r}.")
-
-    return catalog
-
-
-def catalog_hash(path):
-    """Return the SHA-256 hash of a catalog file."""
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
-
-def import_if_changed(db, path):
-    """Import a catalog only when its hash differs from the last successful import."""
-    path = Path(path)
-    digest = catalog_hash(path)
-    previous = db.content_imports.find_one({"_id": "catalog"})
-    if previous and previous.get("catalog_hash") == digest:
-        return None
-
-    catalog = load_catalog(path)
-    counts = import_catalog(db, catalog, path.resolve().parent)
-    db.content_imports.replace_one(
-        {"_id": "catalog"},
-        {"_id": "catalog", "catalog_hash": digest},
-        upsert=True,
-    )
-    return counts
+from modules.content import CatalogError, discover, resolve_inside
 
 
 def _course_document(course, published_terms):
@@ -124,11 +17,21 @@ def _course_document(course, published_terms):
         "title": course["title"].strip(),
         "term": course.get("term"),
         "order": course.get("order", 0),
-        "published": bool(course.get("published", course.get("term") in published_terms)),
+        "published": bool(
+            course.get("published", course.get("term") in published_terms)
+        ),
     }
-    for key in ("summary", "description"):
-        if isinstance(course.get(key), str):
-            doc[key] = course[key].strip()
+    for key in (
+        "summary",
+        "description",
+        "level",
+        "hours",
+        "recommended_next",
+    ):
+        if key in course:
+            doc[key] = (
+                course[key].strip() if isinstance(course[key], str) else course[key]
+            )
     return doc
 
 
@@ -159,7 +62,8 @@ def _lesson_metadata(lesson):
     return doc
 
 
-def _render_notebook(path):
+def render_html(path, course_slug=None):
+    """Render a trusted notebook, rewriting relative assets for published lessons."""
     try:
         notebook = nbformat.read(path, as_version=4)
         nbformat.validate(notebook)
@@ -167,16 +71,65 @@ def _render_notebook(path):
         html, _ = exporter.from_notebook_node(notebook)
     except Exception as exc:
         raise CatalogError(f"Could not render notebook {path.name}: {exc}") from exc
+    if course_slug:
+        html = re.sub(
+            r"""(\bsrc=["'])assets/([^"'<>]+)(["'])""",
+            lambda match: (
+                f"{match.group(1)}/courses/{quote(course_slug, safe='')}"
+                f"/assets/{quote(match.group(2), safe='/%')}{match.group(3)}"
+            ),
+            html,
+        )
     return html
 
 
+def content_tree_hash(content_root):
+    """Hash sorted relative file paths and bytes, rejecting symlink escapes."""
+    root = Path(content_root).resolve()
+    digest = hashlib.sha256()
+    for path in sorted(
+        root.rglob("*"), key=lambda item: item.relative_to(root).as_posix()
+    ):
+        try:
+            resolved = path.resolve()
+        except (OSError, RuntimeError) as exc:
+            raise CatalogError(f"{path}: {exc}") from exc
+        if not resolved.is_relative_to(root):
+            raise CatalogError(f"{path}: path leaves the content directory.")
+        if not path.is_file():
+            continue
+        relative = path.relative_to(root).as_posix().encode("utf-8")
+        data = path.read_bytes()
+        digest.update(len(relative).to_bytes(8, "big"))
+        digest.update(relative)
+        digest.update(len(data).to_bytes(8, "big"))
+        digest.update(data)
+    return digest.hexdigest()
+
+
+def import_if_changed(db, content_root, force=False):
+    """Import only when the whole content tree differs from the last import."""
+    catalog = discover(content_root)
+    digest = content_tree_hash(content_root)
+    previous = db.content_imports.find_one({"_id": "catalog"})
+    if not force and previous and previous.get("content_hash") == digest:
+        return None
+    counts = import_catalog(db, catalog, content_root)
+    db.content_imports.replace_one(
+        {"_id": "catalog"},
+        {"_id": "catalog", "content_hash": digest},
+        upsert=True,
+    )
+    return counts
+
+
 def import_catalog(db, catalog, content_root):
-    """Upsert courses and lessons, rendering only changed published notebooks.
+    """Replace catalog documents, preserving unchanged notebook HTML and learner data.
 
     Returns created, updated and unchanged counts for published lessons.
-    Course and unpublished-lesson upserts are not included in the counts.
+    Missing courses and lessons are unpublished, never deleted.
     """
-    content_root = Path(content_root)
+    content_root = Path(content_root).resolve()
     counts = {"created": 0, "updated": 0, "unchanged": 0}
     db.courses.create_index("slug", unique=True)
     db.lessons.create_index("slug", unique=True)
@@ -187,50 +140,74 @@ def import_catalog(db, catalog, content_root):
         existing = db.terms.find_one({"slug": doc["slug"]})
         if existing is None:
             db.terms.insert_one(doc)
-        elif any(existing.get(key) != value for key, value in doc.items()):
-            db.terms.replace_one({"_id": existing["_id"]}, doc)
+        else:
+            previous = {key: value for key, value in existing.items() if key != "_id"}
+            if previous != doc:
+                db.terms.replace_one({"_id": existing["_id"]}, doc)
 
-    published_terms = {term["slug"] for term in catalog.get("terms", []) if term.get("published")}
+    published_terms = {
+        term["slug"] for term in catalog.get("terms", []) if term.get("published")
+    }
     for course in catalog["courses"]:
         doc = _course_document(course, published_terms)
         existing = db.courses.find_one({"slug": doc["slug"]})
         if existing is None:
             db.courses.insert_one(doc)
-        elif any(existing.get(key) != value for key, value in doc.items()):
-            db.courses.replace_one({"_id": existing["_id"]}, doc)
+        else:
+            previous = {key: value for key, value in existing.items() if key != "_id"}
+            if previous != doc:
+                db.courses.replace_one({"_id": existing["_id"]}, doc)
 
     for lesson in catalog["lessons"]:
         doc = _lesson_metadata(lesson)
         existing = db.lessons.find_one({"slug": doc["slug"]})
-        if doc["published"]:
-            path = _notebook_path(content_root, doc["notebook_path"])
-            content_hash = hashlib.sha256(path.read_bytes()).hexdigest()
-            doc["content_hash"] = content_hash
-            notebook_changed = (
-                existing is None or existing.get("content_hash") != content_hash
-            )
-            metadata_changed = existing is None or any(
-                existing.get(key) != value for key, value in doc.items()
-            )
-            if notebook_changed:
-                doc["html"] = _render_notebook(path)
-        else:
-            metadata_changed = existing is None or any(
-                existing.get(key) != value for key, value in doc.items()
-            )
-            if existing is None:
-                db.lessons.insert_one(doc)
-            elif metadata_changed:
-                db.lessons.replace_one({"_id": existing["_id"]}, doc)
-            continue
+        if doc["notebook_path"]:
+            path = resolve_inside(content_root, doc["notebook_path"], "Notebook")
+            if not path.is_file() and doc["published"]:
+                raise CatalogError(f"{path}: notebook not found.")
+            if path.is_file():
+                content_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+                unchanged = (
+                    existing is not None
+                    and existing.get("content_hash") == content_hash
+                )
+                doc["content_hash"] = content_hash
+                if unchanged and "html" in existing:
+                    doc["html"] = existing["html"]
+                    doc["content_hash"] = existing["content_hash"]
+                elif doc["published"]:
+                    doc["html"] = render_html(path, doc["course_slug"])
 
+        previous = (
+            {key: value for key, value in existing.items() if key != "_id"}
+            if existing is not None
+            else None
+        )
+        changed = previous != doc
         if existing is None:
             db.lessons.insert_one(doc)
-            counts["created"] += 1
-        elif metadata_changed:
+            if doc["published"]:
+                counts["created"] += 1
+        elif changed:
             db.lessons.replace_one({"_id": existing["_id"]}, doc)
-            counts["updated"] += 1
-        else:
+            if doc["published"]:
+                counts["updated"] += 1
+        elif doc["published"]:
             counts["unchanged"] += 1
 
+    course_slugs = {course["slug"] for course in catalog["courses"]}
+    lesson_slugs = {lesson["slug"] for lesson in catalog["lessons"]}
+    db.courses.update_many(
+        {"slug": {"$nin": list(course_slugs)}},
+        {"$set": {"published": False}},
+    )
+    db.lessons.update_many(
+        {"slug": {"$nin": list(lesson_slugs)}},
+        {"$set": {"published": False}},
+    )
+    for lesson in catalog["lessons"]:
+        if not lesson["published"]:
+            db.lessons.update_one(
+                {"slug": lesson["slug"]}, {"$set": {"published": False}}
+            )
     return counts

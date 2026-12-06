@@ -25,8 +25,7 @@ services:
       REELHOST_URL: ${REELHOST_URL:-https://reelhost.amirinns.site}
       REELHOST_API_KEY: ${REELHOST_API_KEY:-}
       CONTENT_ROOT: /app/content
-      QUIZ_DIR: /app/content/quizzes
-      SITE_NAME: ${SITE_NAME:-coursedeck}
+      SITE_NAME: ${SITE_NAME:-}
       SITE_URL: ${SITE_URL:-http://localhost:5080}
     depends_on:
       mongo:

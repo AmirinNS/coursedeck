@@ -46,7 +46,7 @@ Docker Compose starts two services, `mongo` and `web`. The web service runs wait
 
 3. Open `http://localhost:5080` and register an account.
 
-The `content/` directory is mounted read-only. On web startup, the catalog is imported only when its SHA-256 hash differs from the last successful import recorded in MongoDB. Notebooks that have not changed are not rendered again.
+The `content/` directory is mounted read-only. On web startup, the content tree is validated and imported only when its deterministic SHA-256 hash differs from the last successful import recorded in MongoDB. The hash covers sorted file paths and file bytes. Notebooks that have not changed are not rendered again.
 
 `REELHOST_URL` and `REELHOST_API_KEY` come from the environment. Both are optional for local use. Without an API key, lessons still render and show a plain video-unavailable notice.
 
@@ -57,7 +57,7 @@ Useful commands:
 docker compose logs -f web
 
 # Force a content import
-docker compose exec web python scripts/import_content.py --catalog content/catalog.json
+docker compose exec web python scripts/import_content.py --force
 
 # Stop the stack, keeping MongoDB data
 docker compose down
@@ -86,6 +86,7 @@ Run the checks:
 ```bash
 uv run pytest
 uv run ruff check .
+uv run python scripts/validate_content.py
 ```
 
 ## reelhost API
@@ -116,43 +117,189 @@ The expected response contains the signed URL:
 
 coursedeck caches the URL in MongoDB until 10 minutes before its two-hour expiry. A missing key, missing video ID, timeout, non-200 response or malformed response produces one warning log line and the lesson page continues without the video.
 
-## Content format
+## Content layout
 
-Course content is kept outside the application code under `content/`:
+Course content is data under `CONTENT_ROOT`. The engine discovers it without code changes.
+A second course site uses another content folder and its own `DB_NAME`.
 
 ```text
 content/
-  catalog.json
-  notebooks/
-    term1/
-      lesson.ipynb
-  quizzes/
-    lesson.json
+  site.json                      name, tagline, logo, accent, colab_repo
+  terms.json                     Phase-A term compatibility
+  courses/
+    <course-slug>/
+      course.json                title, summary, level, hours, recommended_next, published
+      final.json                 optional Phase-C final quiz, reserved in Phase A
+      data/                      datasets served as attachments
+      assets/                    images and other files served from the asset route
+      lessons/
+        <NN>-<lesson-slug>/
+          lesson.json            title, minutes, reelhost_video_id, published
+          lesson.ipynb
+          quiz.json              optional, 3 to 5 questions
 ```
 
-`catalog.json` contains `program`, `terms`, `courses` and `lessons`. Notebook paths are relative to the catalog's directory. Published lessons require an existing notebook. Unpublished syllabus lessons may set `notebook` to `null`.
+Every manifest is JSON. Paths are relative to the content root. The validator prints the
+file path for each problem and exits nonzero. Published lessons need a valid notebook.
+Unpublished lessons may omit the notebook while drafting.
 
-Each quiz file matches a lesson slug and contains 3 to 5 multiple-choice questions. The `answer` field is a zero-based choice index. Answers stay on the server until submission.
+### site.json
 
-See [docs/content.md](docs/content.md) for the full lesson and quiz authoring steps.
+The whole file is optional. Missing values use the built-in coursedeck brand.
+
+| Field | Meaning |
+|---|---|
+| `name` | Site name in the navbar, footer, page titles and SEO. `SITE_NAME` overrides it. |
+| `tagline` | Landing-page introduction. Omit it to use the built-in introduction. An explicit value must be non-empty. |
+| `logo` | Image path inside the content root, such as `logo.svg`. Omit or use `null` for the built-in mark. Only this file is served by `/site-assets/`. |
+| `accent` | Six-digit hex colour such as `#0f7b5f`. Overrides `--cd-accent`; other design tokens keep their defaults. |
+| `colab_repo` | Optional `owner/repo/branch`. Builds `/github/<owner>/<repo>/blob/<branch>/content/<notebook>`. Omit to hide the Colab action. |
+
+### terms.json
+
+Phase A keeps terms because the existing course routes require a published term. It is a
+JSON list. Each entry has `slug`, `title`, `number` (sort order), `focus` (display text) and
+`published` (boolean). Phase B removes terms with the route code that needs them.
+
+### course.json
+
+| Field | Meaning |
+|---|---|
+| `title` | Required non-empty display title. |
+| `summary` | Optional short description. |
+| `level` | Optional level label. |
+| `hours` | Optional non-negative finite number. |
+| `recommended_next` | Optional course slug. Unknown slugs fail validation. |
+| `published` | Boolean, defaults to `false`. Unpublished courses and their lessons cannot be served. |
+| `term` | Required when `terms.json` exists. Must name a term in that file. |
+| `order` | Optional integer. Courses sort by `order`, then slug. |
+
+The folder name is the course slug and must be unique. Each course needs a `lessons/`
+folder. `data/` and `assets/` hold files referenced by its lessons.
+
+### Lesson folders and lesson.json
+
+The folder name is `NN-<lesson-slug>`, where `NN` is at least two digits. The number sets the
+lesson order within its course. The slug is the folder name after `NN-` and must be unique
+across all courses. `lesson.ipynb` sits beside the manifest.
+
+| Field | Meaning |
+|---|---|
+| `title` | Required non-empty display title. |
+| `minutes` | Optional non-negative integer. Omit when the length is not known. |
+| `reelhost_video_id` | Optional reelhost video id. Without it the written lesson still works. |
+| `published` | Boolean, defaults to `false`. |
+| `code` | Optional short label such as `M1`. Defaults to the uppercase slug in the UI. |
+| `weeks` | Optional display text such as `"1–2"`, or a list of week numbers. |
+
+Relative notebook image links such as `assets/report%20chart.png` are rewritten to
+`/courses/<course>/assets/report%20chart.png`. Existing percent escapes are preserved.
+Notebook HTML remains trusted owner content.
+
+### quiz.json
+
+The file is optional and sits beside `lesson.ipynb`. It has no top-level `lesson` key.
+It contains 3 to 5 questions. Each question has `question`, `choices` (2 to 5 strings),
+`answer` (zero-based correct choice index) and `explanation`.
+
+```json
+{
+  "questions": [
+    {
+      "question": "What does this lesson cover?",
+      "choices": ["First option", "Second option", "Third option"],
+      "answer": 1,
+      "explanation": "The second option matches the lesson."
+    }
+  ]
+}
+```
+
+Visitors can submit quizzes. Only signed-in learners have best scores saved.
+
+## Add a course or lesson
+
+Run scaffolds from the repository root. Both create unpublished content by default.
+
+```bash
+uv run python scripts/new_course.py statistics "Statistics for Data"
+uv run python scripts/new_lesson.py statistics "Sampling and uncertainty"
+```
+
+When `terms.json` has a published term, the course scaffold copies the first published term
+in number order. In a standalone content folder without terms, it omits `term`.
+
+1. Write the notebook and optional quiz in the generated lesson folder.
+2. Fill in the course and lesson manifests. Set `reelhost_video_id` when a video exists.
+3. Put datasets in the course `data/` folder and images in `assets/`.
+4. Validate with `uv run python scripts/validate_content.py`. This command does not need MongoDB.
+5. Set `published: true` on the lesson and course, then validate again.
+6. Run `uv run python scripts/import_content.py`. No code change is needed.
+
+Content commits touch only `content/` and use `content(<course>): ...`. Code commits never
+touch `content/`.
 
 ## Importing content
 
 Run the importer from the repository root:
 
 ```bash
+uv run python scripts/import_content.py
+uv run python scripts/import_content.py --if-changed
+uv run python scripts/import_content.py --force
+```
+
+`--content-root <path>` selects another folder. `CONTENT_ROOT` supplies the default.
+The importer prints created, updated and unchanged published-lesson counts. Imports are
+idempotent. Unchanged notebooks keep their stored HTML. Removed courses and lessons are
+marked unpublished, never deleted, so learner records remain intact.
+
+Docker Compose validates and runs the same importer with `--if-changed` before waitress
+starts. `--force` re-imports regardless of the saved tree hash and records the new hash.
+
+### v1 upgrade and rollback note
+
+Phase A upgrades the v1 layout without changing lesson slugs, URLs, video ids or learner
+records. A rollback to v1 is different from a Phase A force import. The v1 CLI has no
+`--force`, and its explicit `--catalog` import drops stored HTML when moved notebook paths
+have unchanged v1 content hashes.
+
+After checking out the v1 tag, invalidate `content_hash` only for the 16 migrated lessons,
+then run the v1 explicit import. Do not unset hashes for unrelated lessons and do not
+modify `progress` or `quiz_results`.
+
+```javascript
+// mongosh, against the intended database only
+db.lessons.updateMany(
+   {slug: {$in: [
+     "m1-vectors-and-matrices", "m2-matrix-operations", "m3-derivatives-and-gradients",
+     "m4-probability-and-bayes-theorem", "m5-random-variables-and-distributions",
+     "p1-numpy-arrays", "p2-pandas-basics", "p3-loading-and-cleaning-data",
+     "p4-groupby-merge-and-reshape", "p5-visualization",
+     "s1-relational-model-and-select", "s2-filtering-and-aggregation", "s3-joins",
+     "s4-ctes-and-window-functions", "s5-mongodb-aggregation-and-python",
+     "term1-project-eda"
+   ]}},
+   {$unset: {content_hash: ""}}
+ )
+```
+
+```bash
 uv run python scripts/import_content.py --catalog content/catalog.json
 ```
 
-It prints created, updated and unchanged lesson counts. Imports are idempotent. Unchanged notebooks keep their stored HTML, while changed notebooks are rendered again.
-
-Docker Compose runs the same importer with `--if-changed` before waitress starts.
+This scoped recovery re-renders the old notebook paths without touching learner data.
+When reapplying Phase A after this rollback, run `uv run python scripts/import_content.py --force`
+to restore the migrated notebook paths. The v1 explicit import leaves the saved Phase A tree
+digest in MongoDB, so a digest-based import can skip this step.
 
 ## Security
 
 - Quiz answers are graded on the server. Correct answer indexes are not sent to the browser before submission.
 - `REELHOST_API_KEY` stays on the server. Learners receive only short-lived signed embed links.
 - Notebook downloads resolve stored lesson slugs and reject paths outside the content directory.
+- Course assets and data resolve inside both the selected bucket and course directory. Traversal, symlink aliases and symlink loops return 404. Inline SVG responses use a CSP sandbox.
+- The branding route serves only the logo configured in `site.json`.
 - State-changing forms use CSRF protection. Passwords are hashed and session cookies are HTTP-only.
 - Lesson notebooks are trusted owner content rendered without escaping and imported only by the owner's CLI.
 - Use a strong `SECRET_KEY`, HTTPS, restricted MongoDB access and a reelhost API key scoped to the intended videos in production.
@@ -184,4 +331,6 @@ shows the notice a lesson falls back to when reelhost is down.
 - `sources/` holds configuration and shared helpers.
 - `templates/` and `static/` hold the Jinja templates, CSS and JavaScript.
 - `scripts/import_content.py` is the owner-run content importer.
+- `scripts/validate_content.py` validates manifests, quizzes and notebooks without MongoDB.
+- `scripts/new_course.py` and `scripts/new_lesson.py` scaffold unpublished content.
 - `tests/` contains unit and integration tests with a real local MongoDB test database.

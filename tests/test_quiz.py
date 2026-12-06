@@ -5,12 +5,13 @@ import pytest
 
 from modules.quiz import QuizError, grade, load_quiz, save_result
 
-QUIZ_DIR = Path(__file__).parent / "fixtures" / "quizzes"
+FIXTURES = Path(__file__).parent / "fixtures"
+FIRST_NOTEBOOK = "courses/term1/lessons/01-first/lesson.ipynb"
 
 
 @pytest.fixture
 def quiz():
-    return load_quiz("first", QUIZ_DIR)
+    return load_quiz("first", FIRST_NOTEBOOK, FIXTURES)
 
 
 def test_load_quiz_and_grade(quiz):
@@ -28,19 +29,43 @@ def test_missing_and_out_of_range_answers_are_wrong(quiz):
     assert result["results"][2]["correct_answer"] == 2
 
 
-@pytest.mark.parametrize("change", [
-    {"lesson": "wrong"},
-    {"questions": []},
-    {"questions": [{"question": "Q", "choices": ["one"], "answer": 0, "explanation": "No"}]},
-])
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"questions": []},
+        {
+            "questions": [
+                {"question": "Q", "choices": ["one"], "answer": 0, "explanation": "No"}
+            ]
+        },
+    ],
+)
 def test_load_quiz_rejects_invalid_files(tmp_path, change):
-    data = {"lesson": "first", "questions": [
-        {"question": "Q", "choices": ["one", "two"], "answer": 0, "explanation": "Yes"},
-    ]}
+    folder = tmp_path / "courses/term1/lessons/01-first"
+    folder.mkdir(parents=True)
+    notebook = folder / "lesson.ipynb"
+    notebook.write_text("{}", encoding="utf-8")
+    data = {
+        "questions": [
+            {
+                "question": "Q",
+                "choices": ["one", "two"],
+                "answer": 0,
+                "explanation": "Yes",
+            },
+        ]
+    }
     data.update(change)
-    (tmp_path / "first.json").write_text(json.dumps(data))
+    (folder / "quiz.json").write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(QuizError):
-        load_quiz("first", tmp_path)
+        load_quiz("first", str(notebook.relative_to(tmp_path)), tmp_path)
+
+
+def test_missing_quiz_returns_none():
+    assert (
+        load_quiz("second", "courses/term1/lessons/02-second/lesson.ipynb", FIXTURES)
+        is None
+    )
 
 
 def test_best_score_keeps_max_and_counts_attempts(db):

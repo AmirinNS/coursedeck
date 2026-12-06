@@ -20,7 +20,7 @@ def canonical_url():
 def default_meta():
     """Baseline SEO context injected into every template."""
     return {
-        "site_name": SITE_NAME,
+        "site_name": SITE_NAME or "coursedeck",
         "meta_description": META_DESCRIPTION,
         "meta_image": META_IMAGE,
         "canonical_url": canonical_url(),

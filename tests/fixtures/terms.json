@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "foundations",
+    "number": 1,
+    "title": "Foundations",
+    "focus": "Maths and data foundations",
+    "published": true
+  },
+  {
+    "slug": "analytics",
+    "number": 2,
+    "title": "Data Analytics",
+    "focus": "Statistics and wrangling",
+    "published": false
+  }
+]

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_macros.html" import lesson_code, weeks_label %}
 {% from "_progress.html" import progress_bar %}
-{% block title %}{{ lesson.title }} · coursedeck{% endblock %}
+{% block title %}{{ lesson.title }} · {{ site.name }}{% endblock %}
 {% block meta_description %}{{ lesson.title }}{% endblock %}
 {% block stylesheets %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pygments.css') }}">
@@ -41,7 +41,7 @@
             <a class="btn btn-line" href="{{ url_for('login', next=request.full_path) }}">Sign in to track progress</a>
             {% endif %}
             <a class="btn btn-line" href="{{ url_for('download_notebook', slug=lesson.slug) }}">Download notebook</a>
-            <a class="btn btn-line" href="{{ colab_url }}" target="_blank" rel="noopener">Open in Colab<span class="visually-hidden"> (opens in a new tab)</span></a>
+            {% if colab_url %}<a class="btn btn-line" href="{{ colab_url }}" target="_blank" rel="noopener">Open in Colab<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}
         </div>
 
         {% if video_url %}

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_macros.html" import done_tick, lesson_code, weeks_label %}
 {% from "_progress.html" import continue_card, progress_bar %}
-{% block title %}{{ course.title }} · coursedeck{% endblock %}
+{% block title %}{{ course.title }} · {{ site.name }}{% endblock %}
 {% block meta_description %}{{ course.get('summary') or course.get('description') or course.title }}{% endblock %}
 {% block content %}
 <div class="cd-container course-page">

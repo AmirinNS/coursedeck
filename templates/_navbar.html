@@ -1,6 +1,13 @@
 <nav class="navbar navbar-expand-lg cd-nav" aria-label="Main">
     <div class="container">
-        <a class="navbar-brand d-inline-flex align-items-center" href="{{ url_for('index') }}"><img class="me-2" src="{{ url_for('static', filename='img/mark.svg') }}" alt="" width="24" height="24" aria-hidden="true">course<span>deck</span></a>
+        <a class="navbar-brand d-inline-flex align-items-center" href="{{ url_for('index') }}">
+        {% if site.logo %}
+        <img class="me-2" src="{{ url_for('site_logo', relative=site.logo) }}" alt="{{ site.name }}" width="120" height="24">
+        {% else %}
+        <img class="me-2" src="{{ url_for('static', filename='img/mark.svg') }}" alt="" width="24" height="24" aria-hidden="true">
+        {% if site.name == 'coursedeck' %}course<span>deck</span>{% else %}{{ site.name }}{% endif %}
+        {% endif %}
+        </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>

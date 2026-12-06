@@ -1,18 +1,24 @@
+import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
 from coursedeck import app
-from modules.catalog import import_catalog, load_catalog
+from modules import pages
+from modules.catalog import import_catalog
+from modules.content import discover
 from modules.pages import done_slugs
+from modules.progress import course_progress, mark_done, record_visit, resume_lesson
+from modules.site import load_site
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
 @pytest.fixture
-def content_db(db):
-    import_catalog(db, load_catalog(FIXTURES / "catalog.json"), FIXTURES)
+def content_db(db, monkeypatch):
+    import_catalog(db, discover(FIXTURES), FIXTURES)
+    monkeypatch.setattr("coursedeck.config.CONTENT_ROOT", str(FIXTURES))
     return db
 
 
@@ -20,19 +26,20 @@ def test_landing_shows_open_course_and_links(client, content_db):
     response = client.get("/")
     assert response.status_code == 200
     page = response.get_data(as_text=True)
-    assert "Math for Data Science" in page
+    assert "Second Course Site" in page
     assert "github.com/AmirinNS/coursedeck" in page
     assert "reelhost.amirinns.site" in page
     assert "Data Wrangling" not in page
 
 
-def test_catalog_shows_terms_and_syllabus(client, content_db):
+def test_catalog_shows_terms_without_archival_courses(client, content_db):
     page = client.get("/courses").get_data(as_text=True)
     assert client.get("/courses").status_code == 200
     assert "Data Science Curriculum" in page
     assert "Foundations" in page
     assert "Data Analytics" in page
-    assert "Later lesson" in page
+    assert "Data Wrangling" not in page
+    assert "Later lesson" not in page
     assert "Coming later" in page
 
 
@@ -59,7 +66,7 @@ def test_lesson_shows_notebook_actions_and_navigation(client, content_db, monkey
     assert "$x^2$" in page
     assert "The lesson video is unavailable" in page
     assert 'href="/lessons/first/notebook.ipynb"' in page
-    assert "https://colab.research.google.com/github/AmirinNS/coursedeck/blob/main/content/notebooks/first.ipynb" in page
+    assert "https://colab.research.google.com" not in page
     assert 'href="/lessons/second"' in page
     assert "Sign in to track progress" in page
     assert "Mark as done" not in page
@@ -68,7 +75,8 @@ def test_lesson_shows_notebook_actions_and_navigation(client, content_db, monkey
 
 def test_lesson_embeds_video_when_available(client, content_db, monkeypatch):
     monkeypatch.setattr(
-        "modules.reelhost.embed_url", lambda *args: "https://video.example/embed/first",
+        "modules.reelhost.embed_url",
+        lambda *args: "https://video.example/embed/first",
     )
     page = client.get("/lessons/first").get_data(as_text=True)
     assert '<iframe src="https://video.example/embed/first"' in page
@@ -83,7 +91,6 @@ def test_unpublished_or_unknown_lesson_returns_404(client, content_db):
 def test_download_refuses_unknown_or_unpublished_lessons(client, content_db):
     assert client.get("/lessons/missing/notebook.ipynb").status_code == 404
     assert client.get("/lessons/later/notebook.ipynb").status_code == 404
-    assert client.get("/lessons/first/notebook.ipynb").status_code == 404
 
 
 def test_download_serves_notebook_from_content_root(client, content_db, monkeypatch):
@@ -91,25 +98,36 @@ def test_download_serves_notebook_from_content_root(client, content_db, monkeypa
     response = client.get("/lessons/first/notebook.ipynb")
     assert response.status_code == 200
     assert response.mimetype == "application/x-ipynb+json"
-    assert response.data == (FIXTURES / "notebooks/first.ipynb").read_bytes()
+    assert (
+        response.data
+        == (FIXTURES / "courses/term1/lessons/01-first/lesson.ipynb").read_bytes()
+    )
 
 
 def test_download_refuses_stored_path_traversal(client, content_db):
     content_db.lessons.update_one(
-        {"slug": "first"}, {"$set": {"notebook_path": "../catalog.json"}},
+        {"slug": "first"},
+        {"$set": {"notebook_path": "../catalog.json"}},
     )
     assert client.get("/lessons/first/notebook.ipynb").status_code == 404
 
 
 def test_signed_in_course_shows_done_ticks(content_db, logged_in_client):
-    content_db.progress.insert_one({
-        "user_id": content_db.users.find_one()["_id"],
-        "lesson_slug": "first", "done_at": datetime.now(UTC),
-    })
+    content_db.progress.insert_one(
+        {
+            "user_id": content_db.users.find_one()["_id"],
+            "lesson_slug": "first",
+            "done_at": datetime.now(UTC),
+        }
+    )
     assert "user@example.com" in logged_in_client.get("/").get_data(as_text=True)
     assert done_slugs(content_db, content_db.users.find_one()["_id"]) == {"first"}
     page = logged_in_client.get("/courses/term1").get_data(as_text=True)
-    tick_lines = [line.strip() for line in page.splitlines() if "tick" in line or "lessons done" in line]
+    tick_lines = [
+        line.strip()
+        for line in page.splitlines()
+        if "tick" in line or "lessons done" in line
+    ]
     assert 'aria-label="Done"' in page, tick_lines
     assert "1 of 2 lessons done" in page
 
@@ -122,7 +140,6 @@ def test_progress_routes_require_login(client, content_db):
 
 def test_done_visit_progress_and_resume(logged_in_client, content_db, monkeypatch):
     monkeypatch.setattr("modules.reelhost.embed_url", lambda *args: None)
-    monkeypatch.setattr("coursedeck.config.QUIZ_DIR", str(FIXTURES / "quizzes"))
     user_id = content_db.users.find_one()["_id"]
     assert logged_in_client.get("/lessons/second").status_code == 200
     assert done_slugs(content_db, user_id) == set()
@@ -132,7 +149,7 @@ def test_done_visit_progress_and_resume(logged_in_client, content_db, monkeypatc
     page = logged_in_client.get("/courses/term1").get_data(as_text=True)
     assert "1 of 2 lessons done" in page
     assert "Continue: Second lesson" in page
-    assert "aria-valuenow=\"50\"" in page
+    assert 'aria-valuenow="50"' in page
     revisit = logged_in_client.get("/lessons/second").get_data(as_text=True)
     assert 'action="/lessons/second/undone"' in revisit
     assert 'aria-pressed="true"' in revisit
@@ -146,27 +163,33 @@ def test_progress_post_rejects_unknown_lesson(logged_in_client, content_db):
     assert logged_in_client.post("/lessons/missing/done").status_code == 404
 
 
-def test_quiz_answers_hidden_then_graded_and_best_kept(client, logged_in_client, content_db, monkeypatch):
+def test_quiz_answers_hidden_then_graded_and_best_kept(
+    client, logged_in_client, content_db, monkeypatch
+):
     monkeypatch.setattr("modules.reelhost.embed_url", lambda *args: None)
-    monkeypatch.setattr("coursedeck.config.QUIZ_DIR", str(FIXTURES / "quizzes"))
     before = client.get("/lessons/first").get_data(as_text=True)
     assert "Check your understanding" in before
     assert "Squaring multiplies x by itself" not in before
     assert '"answer"' not in before
     answers = {"answer_0": "1", "answer_1": "0", "answer_2": "2"}
-    result = logged_in_client.post("/lessons/first/quiz", data=answers).get_data(as_text=True)
+    result = logged_in_client.post("/lessons/first/quiz", data=answers).get_data(
+        as_text=True
+    )
     assert "3 / 3" in result
     assert "Squaring multiplies x by itself" in result
-    result = logged_in_client.post("/lessons/first/quiz", data={"answer_0": "99"}).get_data(as_text=True)
+    result = logged_in_client.post(
+        "/lessons/first/quiz", data={"answer_0": "99"}
+    ).get_data(as_text=True)
     assert "0 / 3" in result
     saved = content_db.quiz_results.find_one({"lesson_slug": "first"})
     assert saved["best"] == 3
     assert saved["attempts"] == 2
-    assert "Check your understanding" not in client.get("/lessons/second").get_data(as_text=True)
+    assert "Check your understanding" not in client.get("/lessons/second").get_data(
+        as_text=True
+    )
 
 
 def test_visitor_can_submit_quiz_without_saving(client, content_db, monkeypatch):
-    monkeypatch.setattr("coursedeck.config.QUIZ_DIR", str(FIXTURES / "quizzes"))
     page = client.post(
         "/lessons/first/quiz",
         data={"answer_0": "1", "answer_1": "0", "answer_2": "2"},
@@ -185,3 +208,195 @@ def test_progress_post_requires_csrf(db, content_db):
             assert csrf_client.post("/lessons/first/done").status_code == 400
     finally:
         app.config["WTF_CSRF_ENABLED"] = False
+
+
+def test_assets_and_data_use_bucket_rules(client, content_db):
+    image = client.get("/courses/term1/assets/diagram.png")
+    assert image.status_code == 200
+    assert image.mimetype == "image/png"
+    assert "attachment" not in image.headers["Content-Disposition"]
+    text = client.get("/courses/term1/assets/notes.txt")
+    assert text.status_code == 200
+    assert "attachment" in text.headers["Content-Disposition"]
+    data = client.get("/courses/term1/data/sample.csv")
+    assert data.status_code == 200
+    assert "attachment" in data.headers["Content-Disposition"]
+    assert b"value" in data.data
+    assert client.get("/courses/analytics/data/sample.csv").status_code == 404
+    assert client.get("/courses/missing/data/sample.csv").status_code == 404
+
+
+def test_asset_routes_reject_traversal_and_absolute_paths(client, content_db):
+    assert client.get("/courses/term1/assets/..%2Fdata%2Fsample.csv").status_code == 404
+    assert (
+        client.get(
+            "/courses/term1/assets/%2Fetc%2Fpasswd",
+            follow_redirects=True,
+        ).status_code
+        == 404
+    )
+    assert (
+        client.get("/courses/term1/data/..%2Fassets%2Fdiagram.png").status_code == 404
+    )
+
+
+def test_asset_file_symlink_escape_is_rejected(client, content_db, tmp_path):
+    outside = tmp_path / "outside.png"
+    outside.write_bytes(b"outside")
+    link = FIXTURES / "courses/term1/assets/escape.png"
+    link.symlink_to(outside)
+    try:
+        assert client.get("/courses/term1/assets/escape.png").status_code == 404
+    finally:
+        link.unlink()
+
+
+def test_bucket_symlink_to_another_course_is_rejected(
+    client,
+    content_db,
+    tmp_path,
+    monkeypatch,
+):
+    content = tmp_path / "content"
+    shutil.copytree(FIXTURES, content)
+    shutil.rmtree(content / "courses/term1/data")
+    (content / "courses/term1/data").symlink_to(
+        content / "courses/analytics/assets", target_is_directory=True
+    )
+    (content / "courses/analytics/assets").mkdir()
+    shutil.copy(
+        FIXTURES / "courses/term1/assets/diagram.png",
+        content / "courses/analytics/assets/other.png",
+    )
+    import_catalog(content_db, discover(content), content)
+    monkeypatch.setattr("coursedeck.config.CONTENT_ROOT", str(content))
+    assert client.get("/courses/term1/data/other.png").status_code == 404
+
+
+def test_course_root_symlink_escape_is_rejected(
+    client,
+    content_db,
+    tmp_path,
+    monkeypatch,
+):
+    content = tmp_path / "content"
+    shutil.copytree(FIXTURES, content)
+    outside = tmp_path / "outside"
+    shutil.copytree(content / "courses/term1", outside)
+    shutil.rmtree(content / "courses/term1")
+    (content / "courses/term1").symlink_to(outside, target_is_directory=True)
+    monkeypatch.setattr("coursedeck.config.CONTENT_ROOT", str(content))
+    assert client.get("/courses/term1/assets/diagram.png").status_code == 404
+    assert client.get("/courses/term1/data/sample.csv").status_code == 404
+
+
+def test_site_logo_and_accent_render(client, content_db):
+    page = client.get("/").get_data(as_text=True)
+    assert 'src="/site-assets/logo.svg"' in page
+    assert page.index("--cd-accent: #8a5300") > page.index("/static/css/theme.css")
+    assert client.get("/site-assets/logo.svg").status_code == 200
+    assert client.get("/site-assets/..%2Fcourse.json").status_code == 404
+
+
+def test_navbar_shows_site_name_when_no_logo_is_configured(client, tmp_path, monkeypatch):
+    monkeypatch.setattr("coursedeck.config.CONTENT_ROOT", str(tmp_path))
+    monkeypatch.setattr("coursedeck.config.SITE_NAME", "Learning Lab")
+    page = client.get("/").get_data(as_text=True)
+    navbar = page.split('aria-label="Main">', 1)[1].split("</nav>", 1)[0]
+    assert "Learning Lab" in navbar
+
+
+def test_unpublished_course_hides_published_lesson_and_all_post_routes(
+    logged_in_client,
+    content_db,
+    monkeypatch,
+):
+    content_db.terms.update_one({"slug": "analytics"}, {"$set": {"published": True}})
+    content_db.lessons.update_one(
+        {"slug": "later"},
+        {"$set": {"published": True, "notebook_path": None}},
+    )
+    user_id = content_db.users.find_one()["_id"]
+    record_visit(content_db, user_id, "later")
+    mark_done(content_db, user_id, "later")
+    monkeypatch.setattr("modules.reelhost.embed_url", lambda *args: None)
+    assert logged_in_client.get("/lessons/later").status_code == 404
+    assert logged_in_client.post("/lessons/later/done").status_code == 404
+    assert logged_in_client.post("/lessons/later/undone").status_code == 404
+    assert logged_in_client.post("/lessons/later/quiz", data={}).status_code == 404
+    assert content_db.quiz_results.count_documents({}) == 0
+    for path in ("/", "/courses"):
+        page = logged_in_client.get(path).get_data(as_text=True)
+        assert "/courses/analytics" not in page
+        assert "/lessons/later" not in page
+    assert pages.open_courses(content_db) == [
+        content_db.courses.find_one({"slug": "term1"}),
+    ]
+    assert resume_lesson(content_db, user_id)["slug"] == "first"
+    assert course_progress(content_db, user_id, "analytics") == {"done": 0, "total": 0}
+
+
+def test_builtin_colab_url_matches_the_relocated_path():
+    root = Path(__file__).resolve().parent.parent / "content"
+    lesson = discover(root)["lessons"][0]
+    persisted_lesson = {**lesson, "notebook_path": lesson["notebook"]}
+    assert pages.colab_url(persisted_lesson, load_site(root)) == (
+        "https://colab.research.google.com/github/AmirinNS/coursedeck/blob/main/"
+        "content/courses/term1-math/lessons/01-m1-vectors-and-matrices/lesson.ipynb"
+    )
+
+
+def test_branding_route_serves_only_the_configured_logo_with_sandbox(
+    client, content_db
+):
+    assert (
+        client.get("/site-assets/courses/term1/assets/diagram.png").status_code == 404
+    )
+    response = client.get("/site-assets/logo.svg")
+    assert response.status_code == 200
+    assert response.headers["Content-Security-Policy"].startswith("sandbox;")
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+
+
+@pytest.mark.parametrize("alias", ["courses", "course", "assets", "data", "loop"])
+def test_structural_symlink_aliases_and_loops_are_not_served(
+    client,
+    content_db,
+    tmp_path,
+    monkeypatch,
+    alias,
+):
+    content = tmp_path / "content"
+    shutil.copytree(FIXTURES, content)
+    course = content / "courses/term1"
+    target = None
+    if alias == "courses":
+        target = content / "alternate-courses"
+        (content / "courses").rename(target)
+        (content / "courses").symlink_to(target, target_is_directory=True)
+        relative = "assets/diagram.png"
+    elif alias == "course":
+        target = content / "alternate-course"
+        course.rename(target)
+        course.symlink_to(target, target_is_directory=True)
+        relative = "assets/diagram.png"
+    elif alias == "assets":
+        shutil.rmtree(course / "assets")
+        (course / "assets").symlink_to(course / "data", target_is_directory=True)
+        relative = "assets/sample.csv"
+    elif alias == "data":
+        shutil.rmtree(course / "data")
+        (course / "data").symlink_to(course / "assets", target_is_directory=True)
+        relative = "data/diagram.png"
+    else:
+        shutil.rmtree(course / "assets")
+        (course / "assets").symlink_to(course / "assets", target_is_directory=True)
+        relative = "assets/diagram.png"
+    monkeypatch.setattr("coursedeck.config.CONTENT_ROOT", str(content))
+    assert client.get(f"/courses/term1/{relative}").status_code == 404
+
+
+def test_inline_course_svg_is_sandboxed(client, content_db):
+    response = client.get("/courses/term1/assets/diagram.svg")
+    assert response.status_code == 200
+    assert response.headers["Content-Security-Policy"].startswith("sandbox;")
