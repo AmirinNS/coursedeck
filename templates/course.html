@@ -53,7 +53,18 @@
     <section class="quiz final-panel" aria-labelledby="course-final-title">
         <h2 id="course-final-title">{{ final_quiz.title }}</h2>
         <p class="final-meta mono mb-0">{{ final_quiz.questions_per_attempt }} {{ 'question' if final_quiz.questions_per_attempt == 1 else 'questions' }} · {{ final_quiz.pass_percent }}% to pass</p>
-        <div><a class="btn btn-line" href="{{ url_for('final_intro', course_slug=course.slug) }}">View final quiz <span aria-hidden="true">→</span></a></div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-line" href="{{ url_for('final_intro', course_slug=course.slug) }}">View final quiz <span aria-hidden="true">→</span></a>
+            {% if certificate %}<a class="btn btn-cd" href="{{ url_for('public_certificate', certificate_id=certificate.id) }}">View certificate</a>
+            {% elif can_claim %}{% include "_claim_certificate.html" %}{% endif %}
+        </div>
+    </section>
+    {% endif %}
+    {% if not final_quiz and (certificate or can_claim) %}
+    <section class="course-next mt-4" aria-labelledby="certificate-title">
+        <h2 id="certificate-title">Course certificate</h2>
+        {% if certificate %}<a class="btn btn-cd" href="{{ url_for('public_certificate', certificate_id=certificate.id) }}">View certificate</a>
+        {% else %}{% include "_claim_certificate.html" %}{% endif %}
     </section>
     {% endif %}
     {% if recommended_next %}

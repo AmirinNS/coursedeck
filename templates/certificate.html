@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Certificate of completion · {{ certificate.course_title }} · {{ site.name }}{% endblock %}
+{% block meta_description %}{{ certificate.display_name }} completed {{ certificate.course_title }}.{% endblock %}
+{% block meta_robots %}noindex{% endblock %}
+{% block body_class %}certificate-page{% endblock %}
+{% block main_class %}certificate-shell{% endblock %}
+{% block head_extra %}<script type="module" src="{{ url_for('static', filename='js/certificate.js') }}"></script>{% endblock %}
+{% block content %}
+<div class="certificate-page-inner">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('courses') }}">Courses</a><span aria-hidden="true">/</span><span>{{ certificate.course_title }}</span></nav>
+    <header class="page-heading">
+        <h1 class="page">Course certificate</h1>
+        <p class="lede">Print or save as PDF. Anyone with the public link can view this certificate and the name on it.</p>
+    </header>
+    <article class="certificate" aria-labelledby="certificate-heading">
+        <div class="certificate-inner">
+            <p class="cert-brand">{{ site.name }}</p>
+            <h2 id="certificate-heading">Certificate of completion</h2>
+            <div class="certificate-recipient">
+                <p class="cert-name">{{ certificate.display_name }}</p>
+                <p>completed <strong>{{ certificate.course_title }}</strong></p>
+            </div>
+            <p class="cert-meta mono"><time datetime="{{ certificate.issued_at.date().isoformat() }}\">{{ certificate.issued_at.strftime('%-d %B %Y') }}</time> · {{ certificate.lesson_count }} {{ 'lesson' if certificate.lesson_count == 1 else 'lessons' }}{% if certificate.final_result %} · Final quiz passed, {{ certificate.final_result.score }} of {{ certificate.final_result.total }} correct{% endif %}</p>
+            <p class="cert-url mono">{{ canonical_url }}</p>
+        </div>
+    </article>
+    <div class="actions certificate-tools">
+        <button class="btn btn-cd" type="button" data-print-certificate>Print or save PDF</button>
+        <button class="btn btn-line" type="button" data-copy-certificate>Copy link</button>
+        <span class="muted" role="status" data-copy-status></span>
+    </div>
+</div>
+{% endblock %}

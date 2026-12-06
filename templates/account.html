@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Account · {{ site.name }}{% endblock %}
+{% block meta_description %}Manage the name shown on your course certificates.{% endblock %}
+{% block meta_robots %}noindex,follow{% endblock %}
+{% block content %}
+<div class="cd-container account-page">
+    <header class="page-heading">
+        <h1 class="page">Account</h1>
+        <p class="lede">Set the name printed on your course certificates.</p>
+    </header>
+    <section class="quiz" aria-labelledby="display-name-title">
+        <h2 id="display-name-title">Display name</h2>
+        <p>Anyone with a public certificate URL can see this name. Use the name you want printed on your certificates.</p>
+        <form method="post" action="{{ url_for('account') }}" class="account-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <label for="display_name">Display name</label>
+            <input class="form-control" id="display_name" name="display_name" value="{{ display_name }}" minlength="1" maxlength="80" required autocomplete="name" aria-describedby="display-name-help">
+            <p class="muted mt-2 mb-3" id="display-name-help">1 to 80 characters. Spaces at the start and end are removed.</p>
+            <button class="btn btn-cd" type="submit">Save name</button>
+            <a class="btn btn-line" href="{{ url_for('account_certificates') }}">My certificates</a>
+        </form>
+    </section>
+</div>
+{% endblock %}

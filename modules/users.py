@@ -18,6 +18,15 @@ def get_by_email(db, email):
     return db.users.find_one({"email": email.strip().lower()})
 
 
+def set_display_name(db, user_id, display_name):
+    """Save a trimmed public name, or return an error for an invalid length."""
+    name = display_name.strip()
+    if not 1 <= len(name) <= 80:
+        return "Display name must be between 1 and 80 characters."
+    db.users.update_one({"_id": user_id}, {"$set": {"display_name": name}})
+    return None
+
+
 def verify_password(user_doc, password):
     if not user_doc:
         return False

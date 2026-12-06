@@ -10,6 +10,7 @@ from flask import (
     abort,
     flash,
     jsonify,
+    make_response,
     redirect,
     render_template,
     request,
@@ -25,7 +26,17 @@ from pymongo.errors import DuplicateKeyError
 from waitress import serve
 
 # Local
-from modules import final, pages, progress, quiz, reelhost, site, users
+from modules import (
+    certificate,
+    completion,
+    final,
+    pages,
+    progress,
+    quiz,
+    reelhost,
+    site,
+    users,
+)
 from modules.catalog import CatalogError
 from modules.content import resolve_inside
 from sources import config, seo
@@ -51,6 +62,8 @@ init_login(app)
 db.progress.create_index([("user_id", 1), ("lesson_slug", 1)], unique=True)
 db.quiz_results.create_index([("user_id", 1), ("lesson_slug", 1)], unique=True)
 db.final_attempts.create_index([("user_id", 1), ("final_slug", 1), ("started_at", 1)])
+db.certificates.create_index("id", unique=True)
+db.certificates.create_index([("user_id", 1), ("course_slug", 1)], unique=True)
 
 MIN_PASSWORD_LEN = 8
 
@@ -123,6 +136,8 @@ def course(course_slug):
         progress=pages.progress_context(db, user_id, course_slug),
         quiz_scores=pages.quiz_scores(db, user_id, course_slug),
         final_quiz=final.summary(db, course_slug),
+        can_claim=completion.course_complete(db, user_id, course_slug),
+        certificate=certificate.for_course(db, user_id, course_slug),
     )
 
 
@@ -141,6 +156,8 @@ def final_intro(course_slug):
             final_quiz["pass_percent"], final_quiz["questions_per_attempt"]
         ),
         best=final.best_result(db, user_id, course_slug),
+        can_claim=completion.course_complete(db, user_id, course_slug),
+        certificate=certificate.for_course(db, user_id, course_slug),
     )
 
 
@@ -180,10 +197,16 @@ def final_attempt(course_slug, attempt_id):
             ],
         )
         if None not in answers:
-            if final.submit_attempt(db, user_id, course_slug, attempt_id, answers) is None:
+            if (
+                final.submit_attempt(db, user_id, course_slug, attempt_id, answers)
+                is None
+            ):
                 abort(409)
+            certificate.issue(db, user_id, course_slug)
             return redirect(
-                url_for("final_attempt", course_slug=course_slug, attempt_id=attempt_id),
+                url_for(
+                    "final_attempt", course_slug=course_slug, attempt_id=attempt_id
+                ),
                 303,
             )
 
@@ -201,7 +224,10 @@ def final_attempt(course_slug, attempt_id):
                 answers=answers,
                 incomplete=submitting,
                 remaining=remaining,
-                can_retry=result is not None and final.summary(db, course_slug) is not None,
+                can_retry=result is not None
+                and final.summary(db, course_slug) is not None,
+                can_claim=result is not None and result["passed"] and remaining == 0,
+                certificate=certificate.for_course(db, user_id, course_slug),
             ),
             400 if submitting else 200,
         )
@@ -270,6 +296,7 @@ def _lesson_progress(slug):
 def mark_done(slug):
     lesson_doc = _lesson_progress(slug)
     progress.mark_done(db, current_user.doc["_id"], slug)
+    certificate.issue(db, current_user.doc["_id"], lesson_doc["course_slug"])
     counts = progress.course_progress(
         db, current_user.doc["_id"], lesson_doc["course_slug"]
     )
@@ -441,6 +468,67 @@ def login():
             return redirect(_safe_next(request.args.get("next")) or url_for("index"))
         flash("Invalid email or password.", "danger")
     return render_template("login.html")
+
+
+@app.route("/account", methods=["GET", "POST"])
+@login_required
+def account():
+    user_id = current_user.doc["_id"]
+    if request.method == "POST":
+        error = users.set_display_name(
+            db, user_id, request.form.get("display_name", "")
+        )
+        if error:
+            flash(error, "danger")
+        else:
+            return redirect(_safe_next(request.form.get("next")) or url_for("account"))
+    return render_template(
+        "account.html",
+        display_name=current_user.doc.get("display_name", ""),
+        next=_safe_next(request.args.get("next")),
+    )
+
+
+@app.route("/account/certificates")
+@login_required
+def account_certificates():
+    return render_template(
+        "certificates.html",
+        certificates=certificate.for_user(db, current_user.doc["_id"]),
+    )
+
+
+@app.route("/courses/<course_slug>/certificate", methods=["POST"])
+@login_required
+def claim_certificate(course_slug):
+    if final.published_course(db, course_slug) is None:
+        abort(404)
+    user_id = current_user.doc["_id"]
+    existing = certificate.for_course(db, user_id, course_slug)
+    if existing is not None:
+        return redirect(url_for("public_certificate", certificate_id=existing["id"]))
+    if not current_user.doc.get("display_name", "").strip():
+        return redirect(
+            url_for(
+                "account",
+                # Back to the course page, whose button POSTs the claim with CSRF.
+                next=url_for("course", course_slug=course_slug),
+            )
+        )
+    issued = certificate.issue(db, user_id, course_slug)
+    if issued is None:
+        abort(404)
+    return redirect(url_for("public_certificate", certificate_id=issued["id"]))
+
+
+@app.route("/certificates/<certificate_id>")
+def public_certificate(certificate_id):
+    issued = certificate.find(db, certificate_id)
+    if issued is None:
+        abort(404)
+    response = make_response(render_template("certificate.html", certificate=issued))
+    response.headers["X-Robots-Tag"] = "noindex"
+    return response
 
 
 @app.route("/logout")

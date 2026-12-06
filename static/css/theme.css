@@ -285,6 +285,42 @@ h1.page { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin: 4px
 .final-passed { border-left-color: var(--cd-accent-strong); }
 .final-passed h2 { color: var(--cd-accent-strong); }
 
+/* Account and certificates */
+.account-page { max-width: 780px; }
+.account-form { display: grid; justify-items: start; gap: 12px; }
+.account-form label { font-weight: 600; }
+.account-form .form-control { width: 100%; max-width: 480px; min-height: 44px; }
+.certificate-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.certificate-list h2 { font-size: 19px; font-weight: 600; margin: 0 0 8px; overflow-wrap: anywhere; }
+.certificate-list .course-card { margin: 0; }
+
+/* Printable certificate */
+.certificate-page-inner { width: 100%; }
+.certificate-shell { width: 100%; padding: 16px; }
+.certificate {
+    --cd-surface: #ffffff;
+    --cd-text: #0f172a;
+    --cd-muted: #5b6678;
+    --cd-control: #7b8698;
+    --cd-accent: #0f7b5f;
+    --cd-accent-strong: #0b5f49;
+    color: var(--cd-text);
+    background: var(--cd-surface);
+    border: 1px solid var(--cd-control);
+    border-radius: var(--cd-r);
+    padding: 8px;
+}
+.certificate-inner { display: grid; gap: 16px; justify-items: center; align-content: center; min-height: 400px; padding: 24px 12px; border: 1px solid var(--cd-accent); text-align: center; }
+.cert-brand { margin: 0; font: 500 18px/1.4 var(--cd-mono); color: var(--cd-accent-strong); overflow-wrap: anywhere; max-width: 100%; }
+.certificate h2 { font-size: 28px; font-weight: 600; margin: 0; }
+.certificate-recipient { display: grid; gap: 4px; max-width: 100%; }
+.certificate-recipient p { margin: 0; overflow-wrap: anywhere; max-width: 100%; }
+.cert-name { font-size: 28px; font-weight: 600; line-height: 1.25; }
+.cert-meta, .cert-url { color: var(--cd-muted); font-size: 13px; margin: 0; overflow-wrap: anywhere; max-width: 100%; }
+.cert-url { font-size: 12px; }
+.certificate-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; }
+.certificate-tools [role="status"] { flex-basis: 100%; }
+
 /* Rendered notebook */
 .notebook { margin-top: 24px; min-width: 0; max-width: 70ch; color: var(--cd-text2); }
 .notebook .cell { margin: 14px 0; }
@@ -356,6 +392,8 @@ h1.page { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin: 4px
     .continue { align-items: center; }
     .continue .btn { width: auto; }
     .quiz { padding: 20px; }
+    .certificate-shell { padding: 32px 24px; }
+    .certificate-inner { aspect-ratio: 297 / 210; min-height: 0; padding: 32px; }
     .input_area pre { font-size: 14px; }
     .resume-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
 }
@@ -383,6 +421,15 @@ h1.page { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin: 4px
     .outline-overview { display: none; }
     .lesson-main .video { max-height: 320px; }
     .outline-sheet .progress-track { margin-top: 8px; }
+}
+@page { size: A4 landscape; margin: 10mm; }
+@media print {
+    .certificate-page { background: #fff; }
+    .certificate-page > :not(main) { display: none !important; }
+    .certificate-page main :is(.breadcrumb, .page-heading, .certificate-tools) { display: none !important; }
+    .certificate-shell { max-width: none; padding: 0; }
+    .certificate { break-inside: avoid; border-radius: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .certificate-inner { aspect-ratio: auto; min-height: 178mm; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

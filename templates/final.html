@@ -33,6 +33,8 @@
         <div class="d-flex flex-wrap gap-2">
             {% if remaining %}<a class="btn btn-cd" href="{{ url_for('course', course_slug=course.slug) }}">Continue course</a>{% endif %}
             {% if can_retry %}{{ start_button('Try again', not remaining) }}{% endif %}
+            {% if certificate %}<a class="btn btn-line" href="{{ url_for('public_certificate', certificate_id=certificate.id) }}">View certificate</a>
+            {% elif can_claim %}{% include "_claim_certificate.html" %}{% endif %}
             {% if not remaining %}<a class="btn btn-line" href="{{ url_for('course', course_slug=course.slug) }}">{{ 'Back to course' if result.passed else 'Review lessons' }}</a>{% endif %}
         </div>
     </section>
@@ -69,6 +71,8 @@
         <div>
             {% if current_user.is_authenticated %}
             {{ start_button('Start final quiz') }}
+            {% if certificate %}<a class="btn btn-line" href="{{ url_for('public_certificate', certificate_id=certificate.id) }}">View certificate</a>
+            {% elif can_claim %}{% include "_claim_certificate.html" %}{% endif %}
             {% else %}
             <a class="btn btn-cd" href="{{ url_for('login', next=url_for('final_intro', course_slug=course.slug)) }}">Sign in to start</a>
             {% endif %}

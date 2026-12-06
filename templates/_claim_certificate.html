@@ -1,0 +1,4 @@
+<form method="post" action="{{ url_for('claim_certificate', course_slug=course.slug) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-cd" type="submit">Claim certificate</button>
+</form>
