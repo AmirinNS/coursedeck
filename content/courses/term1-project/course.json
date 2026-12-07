@@ -4,5 +4,6 @@
   "level": "Intermediate",
   "hours": 27.5,
   "order": 4,
+  "recommended_next": "statistics-inference",
   "published": true
 }
