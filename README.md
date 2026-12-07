@@ -319,23 +319,24 @@ digest in MongoDB, so a digest-based import can skip this step.
 
 ## Screenshots
 
-The lesson page and phone shots are from the live site, with the intro video streaming from
-reelhost. The others are from a local Docker run without a reelhost key, so their video box
-shows the notice a lesson falls back to when reelhost is down.
-
-![Demo: catalog, course, lesson, quiz and mark as done](docs/screenshots/demo.gif)
-
-| Lesson page | Notebook with KaTeX maths |
-|---|---|
-| ![Lesson page with course outline](docs/screenshots/lesson.png) | ![Rendered notebook](docs/screenshots/lesson-notebook.png) |
+The public pages and phone shot come from the live site, with lesson video streamed from
+reelhost. The final quiz and certificate shots come from a local run using test data.
 
 | Catalog | Course |
 |---|---|
-| ![Six-term catalog](docs/screenshots/catalog.png) | ![Course page with lesson list](docs/screenshots/course.png) |
+| ![Course catalog showing four available courses](docs/screenshots/catalog.png) | ![Math for Data Science course page with five lessons](docs/screenshots/course.png) |
 
-| Quiz after submit | Phone (390 px) |
+| Lesson | Notebook maths |
 |---|---|
-| ![Graded quiz with explanations](docs/screenshots/quiz-result.png) | ![Lesson on a phone](docs/screenshots/lesson-phone.png) |
+| ![Vectors and matrices lesson with reelhost video and course outline](docs/screenshots/lesson.png) | ![Notebook section with rendered KaTeX vector equations](docs/screenshots/lesson-notebook.png) |
+
+| Final quiz | Certificate |
+|---|---|
+| ![Sample final quiz with three answers selected](docs/screenshots/final-quiz.png) | ![Course certificate for Nur Aisyah binti Abdul Rahman](docs/screenshots/certificate.png) |
+
+| Phone (390 px) | |
+|---|---|
+| ![Vectors and matrices lesson on a phone](docs/screenshots/lesson-phone.png) | |
 
 ## Layout
 
