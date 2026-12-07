@@ -1,0 +1,257 @@
+{
+  "title": "Statistics and Inference final quiz",
+  "pass_percent": 70,
+  "questions_per_attempt": 12,
+  "questions": [
+    {
+      "id": "stat-f01",
+      "question": "A theater records five entry waits of 4, 4, 6, 8 and 40 minutes. The 40-minute wait was real. Use NumPy's linear percentiles and ddof=1 for the sample SD. Which center and spread best describe a typical wait and the middle half of these observations?",
+      "choices": [
+        "Mean 12.4 minutes and standard deviation 15.52 minutes",
+        "Median 6 minutes and IQR 4 minutes",
+        "Median 6 minutes and IQR 36 minutes",
+        "Mean 12.4 minutes and IQR 4 minutes"
+      ]
+    },
+    {
+      "id": "stat-f02",
+      "question": "Site A has five repair times of 2, 3, 4, 5 and 16 hours. Site B's mean is 5 hours and stays unchanged. Use the 1.5 times IQR fences for Site A with NumPy's linear quartiles. How does A's mean compare with B's before and after setting aside any flagged times from A as a sensitivity check?",
+      "choices": [
+        "A is faster before and after, with a mean of 4 hours both times.",
+        "A is slower before and after, with a mean of 6 hours both times.",
+        "A is slower before and faster after, with mean times of 6 and 4 hours.",
+        "A is slower before and faster after, with mean times of 6 and 3.5 hours."
+      ]
+    },
+    {
+      "id": "stat-f03",
+      "question": "Most restocking trips are clustered between 10 and 18 minutes, the given Q1 and Q3. One trip took 34 minutes during a real delay. Under the 1.5 times IQR rule, what would you flag and which summaries would you use for a typical trip and its spread?",
+      "choices": [
+        "Flag 34 minutes and use the median and IQR on the full data.",
+        "Flag 34 minutes and use the mean and standard deviation on the full data.",
+        "Leave 34 minutes unflagged and use the median and IQR on the full data.",
+        "Leave 34 minutes unflagged and use the mean and standard deviation on the full data."
+      ]
+    },
+    {
+      "id": "stat-f04",
+      "question": "A small route list has trip lengths of 2, 4, 9 and 13 km. Each unordered pair is equally likely in a simple random sample of two trips without replacement. The first pair drawn is 2 and 4 km. What are the expected sample mean over all possible draws and the sample mean in this draw, in that order?",
+      "choices": [
+        "3 km and 3 km",
+        "7 km and 7 km",
+        "7 km and 3 km",
+        "5 km and 3 km"
+      ]
+    },
+    {
+      "id": "stat-f05",
+      "question": "A collection has 60 catalogued books averaging 12 days on loan and 40 uncatalogued books averaging 7 days. An analyst takes a simple random sample without replacement from the catalogue only. If the analyst expands the sample until it includes all 60 catalogued books, how far is the resulting mean from the mean for all 100 books?",
+      "choices": [
+        "0 days, because the sample includes the full catalogue.",
+        "2 days too high.",
+        "2 days too low.",
+        "5 days too high."
+      ]
+    },
+    {
+      "id": "stat-f06",
+      "question": "Two samples contain 16 and 64 independently measured sheet thicknesses from the same normal population. Each sample has mean 50 and sample SD 8, computed with ddof=1. Use two-sided 95% Student t intervals with df = n − 1. What is the interval for n = 64, rounded to two decimals, and how does its width compare with the interval for n = 16?",
+      "choices": [
+        "[48.00, 52.00], about one quarter as wide",
+        "[49.00, 51.00], about half as wide",
+        "[48.00, 52.00], about half as wide",
+        "[45.74, 54.26], about the same width"
+      ]
+    },
+    {
+      "id": "stat-f07",
+      "question": "Nine independently sampled jars have a mean fill of 42 g and a sample SD (ddof=1) of 6 g. Assume fills are normal with unknown variance. Which two-sided 95% Student t interval for the population mean and interpretation are correct? Round to two decimals.",
+      "choices": [
+        "[37.39, 46.61] g. Over repeated samples of nine jars, 95% of intervals made this way contain the fixed mean in the long run.",
+        "[38.08, 45.92] g. Over repeated samples of nine jars, 95% of intervals made this way contain the fixed mean in the long run.",
+        "[37.39, 46.61] g. The fixed mean now has a 95% chance of being in these two limits.",
+        "[38.08, 45.92] g. The fixed mean now has a 95% chance of being in these two limits."
+      ]
+    },
+    {
+      "id": "stat-f08",
+      "question": "For 80 independent ticket prices, a script tries to make a two-sided percentile bootstrap interval for the median. Each trial shuffles all 80 prices without replacement and takes their median. Which fix gives a valid resampling scheme and the right change from 95% to 90% confidence using the same corrected trials?",
+      "choices": [
+        "Draw 80 with replacement each time, then move both percentile cutoffs outward for 90%.",
+        "Keep shuffling without replacement, then move both percentile cutoffs inward for 90%.",
+        "Keep shuffling without replacement, then move both percentile cutoffs outward for 90%.",
+        "Draw 80 with replacement each time, then move both percentile cutoffs inward for 90%."
+      ]
+    },
+    {
+      "id": "stat-f09",
+      "question": "Eight independent test runs took 4, 5, 7, 9, 11, 15, 19 and 33 minutes. A program uses NumPy's default_rng(39).choice on that sample with size=(5000, 8) and replace=True. What is the two-sided 95% percentile bootstrap interval for the median using linear percentiles?",
+      "choices": [
+        "[7.50, 19.75] minutes",
+        "[5.00, 19.00] minutes",
+        "[4.18, 30.55] minutes",
+        "[10.00, 10.00] minutes"
+      ]
+    },
+    {
+      "id": "stat-f10",
+      "question": "Suppose 1,000 simulated studies each use 10 independent draws from a highly right-skewed population with a known mean. A two-sided 95% Student t interval covers the mean 870 times and a two-sided 95% percentile bootstrap interval for the mean covers it 900 times. What can you report?",
+      "choices": [
+        "The two procedures must reach exactly 95% if you run more simulations at the same sample size.",
+        "The population mean changes across studies, so the coverage fractions are incomparable.",
+        "The observed coverages are 87% and 90%. Both procedures can under-cover at this sample size.",
+        "The two intervals from the last study now have 87% and 90% probabilities of containing the mean."
+      ]
+    },
+    {
+      "id": "stat-f11",
+      "question": "Five runners each complete a timed sprint before and after practice. Their before times are 11, 9, 13, 10 and 12 seconds. Their after times in the same order are 12, 11, 16, 14 and 17. Assume independent runners and normal within-runner differences. For a two-sided t-test of zero mean after minus before, which method, t, p and 95% t interval match? Round p to four decimals and other values to two.",
+      "choices": [
+        "Welch's independent t-test, t = 2.24, p = 0.0622, [−0.20, 6.20] s",
+        "Paired t-test, t = −4.24, p = 0.0132, [−4.96, −1.04] s",
+        "Paired t-test, t = 4.24, p = 0.0066, [1.04, 4.96] s",
+        "Paired t-test, t = 4.24, p = 0.0132, [1.04, 4.96] s"
+      ]
+    },
+    {
+      "id": "stat-f12",
+      "question": "Fifteen independent batteries have roughly normal lifetimes and unknown population variance. The specification is a fixed 10 hours, and an engineer wants to detect departures in either direction. Suppose the appropriate t-test returns p = 0.04. Which test and interpretation fit?",
+      "choices": [
+        "Use a one-sample t-test against 10 hours. There is a 4% chance that the mean is 10 hours.",
+        "Use a one-sample t-test against 10 hours. If the mean is 10 hours and the assumptions hold, a t statistic at least this extreme occurs 4% of the time.",
+        "Use Welch's independent two-sample t-test with a second group of fifteen 10-hour values. Under equal means and the test assumptions, a t statistic at least this extreme occurs 4% of the time.",
+        "Use Welch's independent two-sample t-test with a second group of fifteen 10-hour values. There is a 4% chance that the mean is 10 hours."
+      ]
+    },
+    {
+      "id": "stat-f13",
+      "question": "Two conveyor settings have independent, approximately normal timing samples. Setting B has n = 36, mean 5.20 and sample SD 0.50 seconds. Setting A has n = 25, mean 5.00 and sample SD 0.30. The SDs use ddof=1. Use two-sided Welch inference for B minus A at α = 0.05. A delay of 0.50 seconds or more matters in practice. Which p-value and reading of the 95% Welch t interval fit?",
+      "choices": [
+        "p ≈ 0.056, and the interval includes both zero and a delay of 0.50 seconds.",
+        "p ≈ 0.028, and the interval excludes zero but includes a delay of 0.50 seconds.",
+        "p ≈ 0.056, and the interval includes zero but its upper end is below 0.50 seconds.",
+        "p ≈ 0.028, and the interval excludes both zero and a delay of 0.50 seconds."
+      ]
+    },
+    {
+      "id": "stat-f14",
+      "question": "In 600 independent simulations of a two-sided Welch test, the true mean lift is +2 points and each arm's population SD is fixed across simulations. Each study has 40 independent, normal observations per arm. At α = 0.05, 450 tests reject zero lift. What are the estimated power and Type II error rate for this lift, in that order?",
+      "choices": [
+        "75% and 25%",
+        "25% and 75%",
+        "95% and 5%",
+        "75% and 5%"
+      ]
+    },
+    {
+      "id": "stat-f15",
+      "question": "A reading pilot compares mean scores under a new routine minus the usual one. The independent groups of 18 and 20 learners have approximately normal scores with unequal variances. A two-sided Welch test gives p = 0.28 at α = 0.05, and the 95% Welch t interval is −1.5 to +5.0 points. A gain of +4 matters to the school. What does the decision imply?",
+      "choices": [
+        "The gain is zero because the test failed to reject.",
+        "The gain must be below +4 because the test failed to reject.",
+        "If the true gain is +4, failing to reject zero is a Type I error.",
+        "The data leave both zero and +4 plausible. If +4 is the true gain, failing to reject zero is a Type II error."
+      ]
+    },
+    {
+      "id": "stat-f16",
+      "question": "In a pilot, 60 of 1,000 control users and 90 of 1,000 variant users sign up. Each independently randomized user has one binary outcome. Use a two-sided pooled z-test. Plan a fresh trial with equal allocation, two-sided α = 0.05, 80% power, a 6% baseline and a 9% target. Use normal cutoffs, pooled variance under the null and separate arm variances under the alternative. What are the pilot p-value to four decimals and the required sample per arm, rounded up?",
+      "choices": [
+        "0.0109 and 1,209",
+        "0.0109 and 2,418",
+        "0.0054 and 1,209",
+        "0.0054 and 2,418"
+      ]
+    },
+    {
+      "id": "stat-f17",
+      "question": "In an A/B test, 40 of 200 control users and 90 of 300 variant users return during the study. Each independently randomized user contributes one binary outcome. Use Pearson's 2×2 chi-square test without continuity correction and a two-sided 95% unpooled Wald interval for variant minus control. What is the smallest expected cell count under independence and does the interval include zero?",
+      "choices": [
+        "40 expected and the interval stays above zero.",
+        "52 expected and the interval includes zero.",
+        "52 expected and the interval stays above zero.",
+        "40 expected and the interval includes zero."
+      ]
+    },
+    {
+      "id": "stat-f18",
+      "question": "A team plans a two-sided A/B test at α = 0.05 for 3,000 independently randomized users per arm, with one signup outcome per user. No sequential adjustment was planned. Before seeing any outcomes, it considers new rules. Which rule preserves the stated test's fixed-horizon false-positive interpretation?",
+      "choices": [
+        "Use the same 0.05 cutoff at 1,500 and 3,000 per arm and claim a result if either test rejects.",
+        "Treat the planned 3,000 per arm as the sole decision point and make no interim significance decisions.",
+        "Check p-values at 1,500 per arm. End early if p is below 0.05 and otherwise report the planned test.",
+        "Record in advance that every weekly p-value below 0.05 will count as a result."
+      ]
+    },
+    {
+      "id": "stat-f19",
+      "question": "Three ovens each run 30 independent batches. The counts of defective batches are 1, 2 and 0. Each batch also has one continuous temperature reading, roughly normal with equal population variance across ovens. At α = 0.05, which plan addresses both defect status by oven and any differences in mean temperature?",
+      "choices": [
+        "Use the usual chi-square approximation for defects and use Tukey HSD as the omnibus temperature test.",
+        "Use the usual chi-square approximation for defects and use one-way ANOVA for temperatures, followed by Tukey HSD for pairwise comparisons.",
+        "Use a permutation test of independence for defects and use three unadjusted t-tests for temperatures to control family-wise error.",
+        "Use a permutation test of independence for defects and use one-way ANOVA for temperatures, followed by Tukey HSD if comparing pairs."
+      ]
+    },
+    {
+      "id": "stat-f20",
+      "question": "Independent groups of six panels had strength readings A (11, 12, 10, 13, 12, 14), B (12, 13, 11, 14, 13, 15) and C (14, 15, 13, 16, 15, 17). Assume normal readings with equal population variances. At α = 0.05, what does one-way ANOVA conclude, and which pairs differ using Tukey HSD at family-wise α = 0.05?",
+      "choices": [
+        "ANOVA rejects equal means. Only A and C differ by Tukey HSD.",
+        "ANOVA rejects equal means. A and C as well as B and C differ by Tukey HSD.",
+        "ANOVA rejects equal means. All three pairs differ by Tukey HSD.",
+        "ANOVA fails to reject equal means. No pair differs by Tukey HSD."
+      ]
+    },
+    {
+      "id": "stat-f21",
+      "question": "A sensor records exposure times of 1, 2, 3, 4 and 5 hours with signals of 1, 2, 4, 8 and 16 units in order. Fit a simple least-squares line with an intercept. Which correlations, fitted slope and R² describe these data? Round to two decimals.",
+      "choices": [
+        "Pearson 1.00 and Spearman 0.93. Slope 3.60 units per hour and R² = 0.87.",
+        "Pearson 0.93 and Spearman 1.00. Slope 3.60 units per hour and R² = 0.87.",
+        "Pearson 0.93 and Spearman 1.00. Slope 3.75 units per hour and R² = 0.93.",
+        "Pearson 1.00 and Spearman 0.93. Slope 3.75 units per hour and R² = 0.93."
+      ]
+    },
+    {
+      "id": "stat-f22",
+      "question": "A gauge has settings of −2, −1, 0, 1 and 2 relative to its center. The recorded errors, in that order, are 4, 1, 0, 1 and 4. Average tied ranks in Spearman correlation. Which pair of correlations and interpretation fit these five observations?",
+      "choices": [
+        "Pearson 0 and Spearman 1. Error rises with every increase in setting.",
+        "Pearson 1 and Spearman 0. Error changes linearly with the setting.",
+        "Pearson 0 and Spearman 0. The settings tell us nothing about error in these observations.",
+        "Pearson 0 and Spearman 0. Error is lowest at the center and rises with distance from it."
+      ]
+    },
+    {
+      "id": "stat-f23",
+      "question": "A simple least-squares model gives fitted courier time in minutes = 6 + 3 × distance in km. Observed distances run from 2 to 12 km. Residuals versus fitted times stay centered near zero, with a narrow band at short trips and a much wider band at long trips. How should you read the intercept and the plot?",
+      "choices": [
+        "The line gives 6 minutes at zero km, outside the observed range. The plot suggests nonconstant variance.",
+        "The line gives 6 minutes at zero km, outside the observed range. The plot suggests curvature in the mean.",
+        "The data support 6 minutes for a trip of zero km. The plot suggests nonconstant variance.",
+        "The data support 6 minutes for a trip of zero km. The plot suggests curvature in the mean."
+      ]
+    },
+    {
+      "id": "stat-f24",
+      "question": "A model for printed sheets uses an intercept, run time in minutes and a double-sided indicator, with single-sided as the reference and no interaction. Single-sided runs yield 10, 9 and 14 sheets in 1, 2 and 3 minutes. Double-sided runs yield 7, 6 and 11 sheets at the same times. Fit by least squares. What is the fitted double-sided minus single-sided contrast at the same run time, and what is ordinary R² to two decimals?",
+      "choices": [
+        "+3 sheets and 0.71",
+        "−3 sheets and 0.29",
+        "−3 sheets and 0.71",
+        "+3 sheets and 0.29"
+      ]
+    },
+    {
+      "id": "stat-f25",
+      "question": "A multiple regression with an intercept predicts panel output from area and a premium indicator using fitted output = 10 + 2 × area + 4 × premium. Standard is the reference. A premium panel with area 3 produced 24 units and stands above the main residual band. Removing it moves the fitted area coefficient from 2.00 to 2.01. What are its residual and the evidence from this refit about the area slope?",
+      "choices": [
+        "−4 units. The area slope changed very little.",
+        "+4 units. The area slope changed very little.",
+        "+4 units. The point drives the area slope.",
+        "+8 units. The point drives the area slope."
+      ]
+    }
+  ]
+}

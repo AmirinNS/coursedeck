@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "A lab compares the mean concentration in 24 independent, normally distributed samples with a target using a two-sided one-sample t-test. The target is the null mean, the variance is estimated with ddof=1 and p = 0.08. What does 0.08 measure?",
+      "choices": [
+        "Under the target mean and the test assumptions, the chance of getting a t statistic at least as far from zero as the observed one.",
+        "Given the observed t statistic, the chance that the target really is the population mean.",
+        "Under the target mean, the chance of getting exactly the observed t statistic.",
+        "The chance a repeat study will reject the target mean at α = 0.05."
+      ],
+      "answer": 0,
+      "explanation": "The two-sided p-value counts both tails of the null t distribution beyond the observed absolute t statistic, assuming the model holds."
+    },
+    {
+      "question": "Study 1 measures each of 18 machines before and after maintenance. The differences are approximately normal and independent across machines. Study 2 compares 20 machines at one site with 26 different machines at another. Those readings are independent and approximately normal with unequal variances. Which two-sided t-tests compare mean readings?",
+      "choices": [
+        "Paired for both studies.",
+        "Welch's independent two-sample for both studies.",
+        "Welch's independent two-sample for Study 1 and paired for Study 2.",
+        "Paired for Study 1 and Welch's independent two-sample for Study 2."
+      ],
+      "answer": 3,
+      "explanation": "The first study compares paired readings on the same machines. The second has separate machines and Welch's test allows unequal population variances."
+    },
+    {
+      "question": "A maintenance team runs a two-sided test at α = 0.05. Its null says a new filter leaves mean airflow unchanged. It flags a change only if it rejects that null. Which pair describes a Type I error followed by a Type II error?",
+      "choices": [
+        "Overlooking a real airflow change, then flagging a change when there is none.",
+        "Flagging a change when there is none, then overlooking a real airflow change.",
+        "Flagging a real airflow change, then correctly keeping the no-change decision.",
+        "Flagging a change when there is none, then correctly flagging a real change."
+      ],
+      "answer": 1,
+      "explanation": "A Type I error rejects a true null. A Type II error fails to reject when the null is false."
+    },
+    {
+      "question": "A two-sided Welch t-test uses 300 independent runs per setting, allowing unequal population variances. It gives p = 0.01 and a 95% Welch t interval of 0.06 to 0.44 seconds for the mean speedup. Assume the test conditions hold. At α = 0.05 the team requires a speedup of at least 1 second. What does the result support?",
+      "choices": [
+        "The effect is statistically inconclusive because the speedup is below 1 second.",
+        "The effect meets the practical target because the p-value is below 0.05.",
+        "There is evidence of a speedup, and the whole interval falls short of the practical target.",
+        "The new setting is slower because the interval falls short of 1 second."
+      ],
+      "answer": 2,
+      "explanation": "The p-value and interval support a positive speedup. Even the upper interval endpoint, 0.44 seconds, falls below the required 1 second."
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "A lab reports a two-sided 95% Student t confidence interval for mean drying time from 40 independent observations. Assume normal drying times and unknown population variance. What does the 95% describe?",
+      "choices": [
+        "The chance that the fixed mean lies in the interval the lab just reported.",
+        "The fraction of all drying times in the interval the lab just reported.",
+        "The fraction of fresh samples whose means equal the population mean.",
+        "The long-run fraction of intervals that contain the fixed mean when the lab repeats the same procedure."
+      ],
+      "answer": 3,
+      "explanation": "Each new sample makes a new interval. Under these assumptions, 95% of those intervals contain the same fixed population mean in the long run."
+    },
+    {
+      "question": "A two-sided 95% Student t interval for average cutting time has a width of 12 seconds at n = 100. A new independent sample has n = 400 and the same sample standard deviation, computed with ddof=1. Assume both samples contain independent, normally distributed times. About how wide is the new interval?",
+      "choices": [
+        "3 seconds, because the width scales with 1/n.",
+        "6 seconds, because the standard error scales with 1/√n.",
+        "12 seconds, because the confidence level stays fixed.",
+        "24 seconds, because more observations make the band wider."
+      ],
+      "answer": 1,
+      "explanation": "Doubling √n halves the standard error. The t critical value also falls slightly as the degrees of freedom increase, so the width is close to 6 seconds."
+    },
+    {
+      "question": "A gardener builds two-sided Student t intervals for mean stem length from the same 28 independent plants. Assume normally distributed lengths with unknown variance and positive sample SD. What changes when confidence rises from 95% to 99%?",
+      "choices": [
+        "Both endpoints move farther from the sample mean because the t cutoff increases.",
+        "Both endpoints move toward the sample mean because the standard error falls.",
+        "Only the upper endpoint moves because there is more confidence in large values.",
+        "The interval keeps the same width because the sample is the same."
+      ],
+      "answer": 0,
+      "explanation": "The sample mean, standard error and degrees of freedom stay fixed. Higher confidence uses a larger t cutoff on both sides."
+    },
+    {
+      "question": "A clinic records 12 independent wait times with a long right tail and wants a two-sided 95% percentile bootstrap interval for the median. Which reason for using it also describes its main limitation here?",
+      "choices": [
+        "It fills in unseen long waits, so the interval has exact coverage despite the small sample.",
+        "It works by finding a t standard error for the median, which is exact on skewed data.",
+        "It avoids a separate formula for the median's standard error, and the interval can still cover less often than 95%.",
+        "It estimates coverage by drawing from a normal population fitted to the 12 waits."
+      ],
+      "answer": 2,
+      "explanation": "Resampling observed waits with replacement gives a distribution of sample medians. A small skewed sample can represent the population poorly enough that the interval misses too often."
+    }
+  ]
+}

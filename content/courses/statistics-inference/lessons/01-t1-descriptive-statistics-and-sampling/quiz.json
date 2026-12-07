@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "Most kennel stays last a few days, but a handful last much longer. The mean stay is above the median. Which feature best explains the gap?",
+      "choices": [
+        "The shortest stays have more effect on the mean than the longest ones.",
+        "The median gives the longest stays extra weight.",
+        "The long right tail raises the mean more than it raises the median.",
+        "The mean leaves out stays near the middle."
+      ],
+      "answer": 2,
+      "explanation": "The mean uses the size of every stay. A few very long stays can pull it up while moving the middle position far less."
+    },
+    {
+      "question": "Three readings are 2, 4 and 6. One analyst treats them as a sample and another treats them as the complete population. Which NumPy or pandas settings and standard deviations apply? Round to two decimals.",
+      "choices": [
+        "Sample ddof=1 gives 2.00. Population ddof=0 gives 1.63.",
+        "Sample ddof=0 gives 1.63. Population ddof=1 gives 2.00.",
+        "Use ddof=1 for both. Both give 2.00.",
+        "Use ddof=0 for both. Both give 1.63."
+      ],
+      "answer": 0,
+      "explanation": "The squared deviations sum to 8. The sample divides by 3 minus 1 before taking the square root. The complete population divides by 3."
+    },
+    {
+      "question": "At a workshop, Q1 for repair time is 14 minutes and Q3 is 22 minutes. What is the upper fence under the 1.5 times IQR rule?",
+      "choices": [
+        "12 minutes",
+        "26 minutes",
+        "30 minutes",
+        "34 minutes"
+      ],
+      "answer": 3,
+      "explanation": "The IQR is 22 minus 14, or 8 minutes. Add 1.5 times 8 to Q3 to get 34 minutes."
+    },
+    {
+      "question": "An after-school club wants to estimate the mean travel time of all members. It randomly surveys from a roster that omits members who walk. What happens if the club draws more distinct names from that same roster?",
+      "choices": [
+        "The average moves toward the mean for all members because the roster is random.",
+        "The estimate can get more precise for members on the roster while the walkers remain excluded.",
+        "The missing walkers matter less because each new response corrects a missing one.",
+        "The estimate becomes unbiased for all members once the club surveys the entire roster."
+      ],
+      "answer": 1,
+      "explanation": "Sampling more listed members can reduce variation between samples. The design still targets the mean of the roster, which leaves out every walker."
+    }
+  ]
+}

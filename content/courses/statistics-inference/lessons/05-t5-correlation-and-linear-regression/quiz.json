@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "A plot of machine vibration against speed falls steadily to a minimum and then rises. The two halves of the curve are roughly symmetric. Which interpretation of Pearson and Spearman correlation fits?",
+      "choices": [
+        "Spearman must be near +1 because strong curves preserve ranks.",
+        "Pearson must be near −1 because vibration falls at low speeds.",
+        "Both can be near zero because the pattern is neither linear nor monotone.",
+        "Both near zero would rule out a useful relationship."
+      ],
+      "answer": 2,
+      "explanation": "The direction reverses across the curve. Pearson measures linear association and Spearman measures rank association, so the two sides can cancel for both."
+    },
+    {
+      "question": "A fitted model predicts oven energy use in kWh from run time in hours and oven type, with standard as the reference and no interaction. The run-time coefficient is +3 and the insulated indicator coefficient is −2. Within the observed range, how do you read them?",
+      "choices": [
+        "An extra hour predicts 3 more kWh at the same oven type. At the same run time, insulated predicts 2 fewer kWh than standard.",
+        "An extra hour predicts 3 more kWh at the same oven type. At the same run time, standard predicts 2 fewer kWh than insulated.",
+        "An extra hour predicts 2 fewer kWh. Insulated predicts 3 more kWh than standard at the same run time.",
+        "An extra hour predicts 3 more kWh only for a standard oven. The insulation gap grows by 2 kWh per hour."
+      ],
+      "answer": 0,
+      "explanation": "The slope compares run times within an oven type. The indicator changes the fitted level by −2 kWh relative to the standard oven at the same run time."
+    },
+    {
+      "question": "A simple observational regression with an intercept uses 8 independent store visits to link queue length to waiting time. Assume a linear mean and independent, normal errors with constant variance. The fitted output has rvalue = 0.80 and a two-sided slope p-value of about 0.02. What does it show at α = 0.05?",
+      "choices": [
+        "The fit explains 80% of the sample variation and gives evidence against a zero slope.",
+        "The fit explains 64% of the sample variation and the test proves queue length causes waiting time to change.",
+        "The fit explains 80% of the sample variation and p is the probability of a zero slope.",
+        "The fit explains 64% of the sample variation and gives evidence against a zero slope. The observational design leaves causation open."
+      ],
+      "answer": 3,
+      "explanation": "For simple regression with an intercept, R² is 0.80 squared, or 0.64. The p-value tests the zero-slope hypothesis under the regression assumptions. The observational design can leave other explanations."
+    },
+    {
+      "question": "In a regression of print weight on settings, the residuals form a roughly even band around zero, with one point far above it. What should an analyst infer from that point alone?",
+      "choices": [
+        "The point establishes increasing residual variance across the range.",
+        "The point has a large positive residual. Check leverage or refit before judging its influence.",
+        "The point establishes a curved population mean.",
+        "The point must have high leverage because its vertical distance is large."
+      ],
+      "answer": 1,
+      "explanation": "A point far above zero has a much larger observed value than fitted. Its residual size alone gives too little information about how much it changes the fit."
+    }
+  ]
+}

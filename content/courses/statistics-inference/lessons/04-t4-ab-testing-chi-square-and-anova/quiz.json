@@ -1,0 +1,59 @@
+{
+  "questions": [
+    {
+      "question": "A library independently randomizes 600 patrons to each of two reminder messages. Each patron either renews once or does not renew. All expected counts are above 5. Which test compares the renewal proportions in either direction and gives the same p-value as the Pearson 2×2 chi-square test without continuity correction?",
+      "choices": [
+        "A two-sided paired t-test.",
+        "A two-sided pooled two-proportion z-test.",
+        "A two-sided z-test that uses separate proportions to estimate the null standard error.",
+        "A one-sided pooled two-proportion z-test."
+      ],
+      "answer": 1,
+      "explanation": "Equal renewal rates under the null give one pooled proportion. Squaring the pooled z statistic gives the uncorrected Pearson chi-square statistic with one degree of freedom."
+    },
+    {
+      "question": "A team plans a two-sided test of independent binary signup outcomes with equal allocation, a 12% baseline, α = 0.05 and 80% power. It uses the normal-approximation formula with the target rate set to the baseline plus the minimum detectable effect. What happens to the required sample per arm when it switches from a 3-percentage-point minimum effect to a 1-percentage-point effect?",
+      "choices": [
+        "It drops because the target rate is closer to the baseline.",
+        "It stays fixed because power stays fixed.",
+        "It stays fixed because the baseline stays fixed.",
+        "It grows because the smaller lift must be separated from sampling noise."
+      ],
+      "answer": 3,
+      "explanation": "The squared target difference is in the denominator of the planning formula. Here the smaller difference requires many more observations despite the small change in the variance terms."
+    },
+    {
+      "question": "In an A/B experiment, a team checks an ordinary two-sided test at α = 0.05 every Friday. It stops and claims a result on the first p-value below 0.05, with zero adjustment for multiple looks. The true lift is zero. Why can the false-positive rate exceed 5%?",
+      "choices": [
+        "Each look offers another chance to cross the cutoff by noise, and any crossing counts as a win.",
+        "An ordinary test reduces its cutoff each week as the sample grows.",
+        "Every Friday adds an independent duplicate of every earlier participant.",
+        "A true zero lift forces the p-value below 0.05 as more users arrive."
+      ],
+      "answer": 0,
+      "explanation": "The rule can reject on any Friday. A chance crossing on an early look can count even when the final look would have missed the cutoff."
+    },
+    {
+      "question": "A lab compares results from four materials with 24 independent specimens per material. Results are approximately normal with similar population variances. It wants to test whether any mean differs, then learn which pairs differ while controlling the chance of any false pairwise finding at 5%. Which plan fits?",
+      "choices": [
+        "Run six unadjusted two-sided t-tests at 0.05 and report all significant pairs.",
+        "Run a one-way ANOVA at 0.05 and declare every pair different if it rejects.",
+        "Run a one-way ANOVA for the overall question and use Tukey HSD for the six pairwise comparisons.",
+        "Use ANOVA for the six pairs and Tukey HSD for the overall question."
+      ],
+      "answer": 2,
+      "explanation": "One-way ANOVA tests equal means across all four materials. Tukey HSD covers the six pairs while controlling the family-wise error rate."
+    },
+    {
+      "question": "Four packing methods had 20 independent trials each, with roughly normal times and comparable population variances. The Tukey HSD adjusted p-values are A−B = 0.5831, A−C = 0.0272, A−D = 0.2330, B−C = 0.0005, B−D = 0.0112 and C−D = 0.7755. Which pairs differ at family-wise α = 0.05?",
+      "choices": [
+        "A−C, B−C and B−D",
+        "A−C and B−C",
+        "A−C, A−D, B−C and B−D",
+        "B−C only"
+      ],
+      "answer": 0,
+      "explanation": "The Tukey p-values already account for testing all six pairs. Only 0.0272, 0.0005 and 0.0112 are below 0.05."
+    }
+  ]
+}
