@@ -31,9 +31,16 @@ def test_load_site_reads_manifest_and_environment_wins(tmp_path, monkeypatch):
         "logo": "logo.svg",
         "accent": "#123abc",
         "colab_repo": "owner/repo/main",
+        "timezone": "UTC",
     }
     monkeypatch.setattr(config, "SITE_NAME", "Environment Site")
     assert load_site(tmp_path)["name"] == "Environment Site"
+
+
+def test_load_site_reads_iana_timezone(tmp_path, monkeypatch):
+    write_site(tmp_path, timezone="Asia/Kuala_Lumpur")
+    monkeypatch.setattr(config, "SITE_NAME", None)
+    assert load_site(tmp_path)["timezone"] == "Asia/Kuala_Lumpur"
 
 
 def test_missing_site_uses_brand_defaults(tmp_path, monkeypatch):
@@ -43,6 +50,7 @@ def test_missing_site_uses_brand_defaults(tmp_path, monkeypatch):
     assert site["accent"] == "#0f7b5f"
     assert site["logo"] is None
     assert site["colab_repo"] is None
+    assert site["timezone"] == "UTC"
 
 
 @pytest.mark.parametrize(
@@ -52,6 +60,9 @@ def test_missing_site_uses_brand_defaults(tmp_path, monkeypatch):
         {"logo": "../outside.svg"},
         {"colab_repo": "owner/repo"},
         {"name": ""},
+        {"timezone": "Not/A_Zone"},
+        {"timezone": None},
+        {"timezone": 123},
     ],
 )
 def test_invalid_site_values_name_the_manifest(tmp_path, monkeypatch, changes):

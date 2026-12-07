@@ -182,7 +182,6 @@ h1.page { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin: 4px
 .lesson-row strong { font-weight: 600; display: block; overflow-wrap: anywhere; }
 .lesson-row small { color: var(--cd-muted); }
 .lesson-code { font-size: 13px; color: var(--cd-muted); }
-.lesson-minutes { display: none; font-size: 13px; white-space: nowrap; }
 .tick { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--cd-control); display: inline-grid; place-items: center; flex-shrink: 0; }
 .tick.done { background: var(--cd-ok); border-color: var(--cd-ok); }
 .tick.done::after { content: ""; width: 8px; height: 5px; border: 2px solid var(--cd-on-accent); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
@@ -720,8 +719,7 @@ h1.page { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin: 4px
     .lesson-pagination { flex-direction: row; justify-content: space-between; gap: 16px; }
     .lesson-pagination a { max-width: 48%; }
     .lesson-pagination .next { text-align: right; }
-    .lesson-row { grid-template-columns: 24px 52px minmax(0, 1fr) auto; gap: 12px; padding: 14px 16px; }
-    .lesson-minutes { display: inline; }
+    .lesson-row { grid-template-columns: 24px 52px minmax(0, 1fr); gap: 12px; padding: 14px 16px; }
     .continue { align-items: center; }
     .continue .btn { width: auto; }
     .quiz { padding: 20px; }

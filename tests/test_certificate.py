@@ -1,3 +1,4 @@
+import json
 import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -280,6 +281,51 @@ def test_mark_done_and_final_pass_issue_once_without_changing_json(
     assert db.certificates.count_documents({"course_slug": COURSE}) == 1
     protected_client.post(f"{COURSE_URL}/certificate")
     assert db.certificates.count_documents({"course_slug": COURSE}) == 1
+
+
+@pytest.mark.parametrize(
+    ("timezone", "expected_date", "expected_iso"),
+    [
+        (None, "6 December 2026", "2026-12-06"),
+        ("Asia/Kuala_Lumpur", "7 December 2026", "2026-12-07"),
+    ],
+)
+def test_certificate_issue_date_uses_site_timezone(
+    client,
+    complete_catalog,
+    tmp_path,
+    monkeypatch,
+    timezone,
+    expected_date,
+    expected_iso,
+):
+    db, user_id = complete_catalog
+    client.post(
+        "/login",
+        data={"email": "learner@example.com", "password": "password123"},
+    )
+    db.courses.update_one({"slug": "analytics"}, {"$set": {"published": True}})
+    db.lessons.update_one({"slug": "later"}, {"$set": {"published": True}})
+    progress.mark_done(db, user_id, "later")
+    issued = certificate.issue(db, user_id, "analytics")
+    db.certificates.update_one(
+        {"_id": issued["_id"]},
+        {"$set": {"issued_at": datetime(2026, 12, 6, 23, 30)}},
+    )
+    data = {"name": "Test Site", "tagline": "Learn by doing"}
+    if timezone is not None:
+        data["timezone"] = timezone
+    (tmp_path / "site.json").write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr("coursedeck.config.CONTENT_ROOT", str(tmp_path))
+
+    public = client.get(f"/certificates/{issued['id']}").get_data(as_text=True)
+    account = client.get("/account/certificates").get_data(as_text=True)
+    for page in (public, account):
+        assert f">{expected_date}</time>" in page
+        assert f'<time datetime="{expected_iso}">' in page
+    assert db.certificates.find_one({"_id": issued["_id"]})["issued_at"] == datetime(
+        2026, 12, 6, 23, 30
+    )
 
 
 def test_public_certificate_renders_framed_markup_and_optional_final(

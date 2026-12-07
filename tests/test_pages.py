@@ -124,8 +124,37 @@ def test_course_lists_published_lessons_in_order(client, content_db):
     assert response.status_code == 200
     page = response.get_data(as_text=True)
     assert page.index("First lesson") < page.index("Second lesson")
-    assert "Weeks 1–2" in page
+    assert "20 min" in page
+    assert "25 min" in page
+    assert "Weeks" not in page
+    assert "Week" not in page
     assert "Later lesson" not in page
+
+
+def test_course_lesson_minutes_are_optional_and_keep_quiz_best(
+    logged_in_client, content_db
+):
+    content_db.lessons.update_one({"slug": "first"}, {"$unset": {"minutes": ""}})
+    page = logged_in_client.get("/courses/term1").get_data(as_text=True)
+    first_row = page.split('href="/lessons/first"', 1)[1].split("</a>", 1)[0]
+    assert "min" not in first_row
+    assert "Weeks" not in first_row
+
+    user_id = content_db.users.find_one()["_id"]
+    content_db.quiz_results.insert_one(
+        {"user_id": user_id, "lesson_slug": "first", "best": 2}
+    )
+    page = logged_in_client.get("/courses/term1").get_data(as_text=True)
+    assert "· quiz best 2" in page
+
+
+def test_lesson_breadcrumb_has_courses_and_course_only(client, content_db):
+    page = client.get("/lessons/first").get_data(as_text=True)
+    breadcrumb = page.split('aria-label="Breadcrumb"', 1)[1].split("</nav>", 1)[0]
+    assert breadcrumb.count("<a ") == 2
+    assert "Courses" in breadcrumb
+    assert "Math for Data Science" in breadcrumb
+    assert "Week" not in breadcrumb
 
 
 def test_unknown_course_and_later_course_return_404(client, content_db):

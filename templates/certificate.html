@@ -9,6 +9,7 @@
 <script type="module" src="{{ url_for('static', filename='js/certificate.js') }}"></script>
 {% endblock %}
 {% block content %}
+{% set issued_at = local_date(certificate.issued_at, site.timezone) %}
 <div class="certificate-page-inner">
     {% include "_certificate_ornament.html" %}
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('courses') }}">Courses</a><span aria-hidden="true">/</span><span>{{ certificate.course_title }}</span></nav>
@@ -92,7 +93,7 @@
                                 <span>Final quiz passed, {{ certificate.final_result.score }} of {{ certificate.final_result.total }} correct</span>
                                 {%- endif -%}
                                 <span class="cert-meta-sep" aria-hidden="true">·</span>
-                                <time datetime="{{ certificate.issued_at.date().isoformat() }}">{{ certificate.issued_at.strftime('%-d %B %Y') }}</time>
+                                <time datetime="{{ issued_at.date().isoformat() }}">{{ issued_at.strftime('%-d %B %Y') }}</time>
                             </p>
                         </section>
 

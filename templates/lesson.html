@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import lesson_code, weeks_label %}
+{% from "_macros.html" import lesson_code %}
 {% block title %}{{ lesson.title }} · {{ site.name }}{% endblock %}
 {% block meta_description %}{{ lesson.title }}{% endblock %}
 {% block stylesheets %}
@@ -18,8 +18,7 @@
     <div class="lesson-main" id="lesson-content">
         <nav class="breadcrumb" aria-label="Breadcrumb">
             <a href="{{ url_for('courses') }}">Courses</a><span aria-hidden="true">/</span>
-            <a href="{{ url_for('course', course_slug=course.slug) }}">{{ course.title }}</a><span aria-hidden="true">/</span>
-            <span>{{ weeks_label(lesson.weeks) }}</span>
+            <a href="{{ url_for('course', course_slug=course.slug) }}">{{ course.title }}</a>
         </nav>
         <header class="reader-head">
             <h1 class="page" id="lesson-title" tabindex="-1">{{ lesson.title }}</h1>

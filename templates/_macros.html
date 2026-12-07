@@ -1,11 +1,3 @@
-{% macro weeks_label(weeks) -%}
-    {%- if weeks is string -%}
-        Weeks {{ weeks }}
-    {%- elif weeks -%}
-        Week{% if weeks | length != 1 %}s{% endif %} {{ weeks | join(', ') }}
-    {%- endif -%}
-{%- endmacro %}
-
 {% macro lesson_code(lesson) -%}
     {{ lesson.get('code') or lesson.slug | upper }}
 {%- endmacro %}

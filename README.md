@@ -124,7 +124,7 @@ A second course site uses another content folder and its own `DB_NAME`.
 
 ```text
 content/
-  site.json                      name, tagline, logo, accent, colab_repo
+  site.json                      name, tagline, logo, accent, colab_repo, timezone
   courses/
     <course-slug>/
       course.json                title, summary, level, hours, recommended_next, published
@@ -153,6 +153,7 @@ The whole file is optional. Missing values use the built-in coursedeck brand.
 | `logo` | Image path inside the content root, such as `logo.svg`. Omit or use `null` for the built-in mark. Only this file is served by `/site-assets/`. |
 | `accent` | Six-digit hex colour such as `#0f7b5f`. Overrides `--cd-accent`; other design tokens keep their defaults. |
 | `colab_repo` | Optional `owner/repo/branch`. Builds `/github/<owner>/<repo>/blob/<branch>/content/<notebook>`. Omit to hide the Colab action. |
+| `timezone` | Optional IANA name such as `Asia/Kuala_Lumpur`. Certificate issue dates use this zone. Defaults to `UTC`. |
 
 ### course.json
 

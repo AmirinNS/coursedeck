@@ -43,6 +43,7 @@ from sources import config, seo
 from sources.auth import User, init_login
 from sources.config import APP_ENV, DEBUG, IS_PRODUCTION, PORT, SECRET_KEY, SITE_URL, db
 from sources.errors import init_errors
+from sources.functions import local_date
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
@@ -83,6 +84,7 @@ def inject_globals():
         "current_year": datetime.now(UTC).year,
         "registration_open": config.REGISTRATION_OPEN,
         "site": site.load_site(pages.content_root()),
+        "local_date": local_date,
     }
     ctx.update(seo.default_meta())
     ctx["site_name"] = ctx["site"]["name"]

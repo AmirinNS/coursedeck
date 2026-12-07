@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import done_tick, lesson_code, weeks_label %}
+{% from "_macros.html" import done_tick, lesson_code %}
 {% from "_progress.html" import continue_card, progress_bar %}
 {% block title %}{{ course.title }} · {{ site.name }}{% endblock %}
 {% block meta_description %}{{ course.get('summary') or course.get('description') or course.title }}{% endblock %}
@@ -39,9 +39,10 @@
                 <span class="mono lesson-code">{{ lesson_code(item) }}</span>
                 <span class="lesson-row-title">
                     <strong>{{ item.title }}</strong>
-                    <small>{{ weeks_label(item.weeks) }}{% if item.slug in quiz_scores %} · quiz best {{ quiz_scores[item.slug] }}{% endif %}</small>
+                    {% if item.minutes is not none or item.slug in quiz_scores %}
+                    <small>{% if item.minutes is not none %}{{ item.minutes }} min{% endif %}{% if item.slug in quiz_scores %}{% if item.minutes is not none %} · {% endif %}quiz best {{ quiz_scores[item.slug] }}{% endif %}</small>
+                    {% endif %}
                 </span>
-                {% if item.minutes %}<span class="muted lesson-minutes">{{ item.minutes }} min</span>{% endif %}
             </a>
         </li>
         {% endfor %}

@@ -11,10 +11,11 @@
     {% if certificates %}
     <ul class="certificate-list">
         {% for item in certificates %}
+        {% set issued_at = local_date(item.issued_at, site.timezone) %}
         <li class="course-card">
             <div>
                 <h2>{{ item.course_title }}</h2>
-                <p class="course-meta">Issued <time datetime="{{ item.issued_at.date().isoformat() }}">{{ item.issued_at.strftime('%-d %B %Y') }}</time> · {{ item.lesson_count }} {{ 'lesson' if item.lesson_count == 1 else 'lessons' }}</p>
+                <p class="course-meta">Issued <time datetime="{{ issued_at.date().isoformat() }}">{{ issued_at.strftime('%-d %B %Y') }}</time> · {{ item.lesson_count }} {{ 'lesson' if item.lesson_count == 1 else 'lessons' }}</p>
             </div>
             <div class="course-card-footer">
                 <a class="btn btn-cd" href="{{ url_for('public_certificate', certificate_id=item.id) }}">View certificate</a>
