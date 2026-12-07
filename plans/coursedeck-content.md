@@ -156,3 +156,5 @@ Data Science (`recommended_next` of that course points to it) and is outlined fr
 | Answer checking | Independent derivation by Claude (run code, redo maths) | Match against the notebook | Codex review found two existing quiz errors that matched their notebooks |
 | Sizing | Timed Statistics pilot replaces the one-day estimate | Fixed estimate | Codex review: the estimate was untested |
 | First new course | Statistics and inference | Data wrangling; Visualization and storytelling; others in the backlog | User preference 2026-12-06 |
+| Recommended path | Linear: Python, SQL, Math, EDA project, Statistics; Math recommends the EDA project | Math recommends Statistics directly (earlier sentence in this plan) | 2026-12-07, owner delegated approval to Codex and agy reviews: a linear chain leaves no course unrecommended; the EDA project links to Statistics once that course exists |
+| Catalog hours | Include lesson quizzes and the final; the EDA project is Intermediate at 27.5 hours from its own 24 to 30 hour budget | Reading and exercise time only; 2 hours for the project | 2026-12-07, Codex and agy reviews |
