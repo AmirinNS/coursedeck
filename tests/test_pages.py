@@ -442,7 +442,11 @@ def test_unpublished_course_hides_published_lesson_and_all_post_routes(
 
 def test_builtin_colab_url_matches_the_relocated_path():
     root = Path(__file__).resolve().parent.parent / "content"
-    lesson = discover(root)["lessons"][0]
+    lesson = next(
+        lesson
+        for lesson in discover(root)["lessons"]
+        if lesson["slug"] == "m1-vectors-and-matrices"
+    )
     persisted_lesson = {**lesson, "notebook_path": lesson["notebook"]}
     assert pages.colab_url(persisted_lesson, load_site(root)) == (
         "https://colab.research.google.com/github/AmirinNS/coursedeck/blob/main/"
