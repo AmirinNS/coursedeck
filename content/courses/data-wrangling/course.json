@@ -1,0 +1,8 @@
+{
+  "title": "Data Wrangling",
+  "summary": "Reshape messy tables, clean time series and text, flatten paginated JSON, and build validated cleaning pipelines with data quality reports in Python.",
+  "level": "Intermediate",
+  "hours": 5.5,
+  "order": 6,
+  "published": false
+}
