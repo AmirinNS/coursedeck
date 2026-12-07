@@ -1,5 +1,9 @@
 {
   "title": "SQL and Data Management",
-  "order": 3,
+  "summary": "Query data with SQL. SELECT, filters and aggregates, joins, CTEs and window functions, then MongoDB aggregation from Python.",
+  "level": "Beginner",
+  "hours": 3,
+  "order": 2,
+  "recommended_next": "term1-math",
   "published": true
 }

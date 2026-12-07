@@ -1,5 +1,8 @@
 {
-  "title": "Term 1 Project",
+  "title": "Exploratory Data Analysis Project",
+  "summary": "Query a public dataset from a database, clean and explore it in pandas, and publish a notebook and README with charts and findings you can defend.",
+  "level": "Intermediate",
+  "hours": 27.5,
   "order": 4,
   "published": true
 }

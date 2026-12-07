@@ -1,5 +1,9 @@
 {
   "title": "Python for Data",
-  "order": 2,
+  "summary": "Work with data in Python. NumPy arrays, pandas tables, cleaning messy files, groupby and merges, and clear charts.",
+  "level": "Beginner",
+  "hours": 3,
+  "order": 1,
+  "recommended_next": "term1-sql",
   "published": true
 }

@@ -2,5 +2,6 @@
   "name": "coursedeck",
   "tagline": "Read notebook lessons, run the Python, watch a short intro and keep your place as you go.",
   "accent": "#0f7b5f",
-  "colab_repo": "AmirinNS/coursedeck/main"
+  "colab_repo": "AmirinNS/coursedeck/main",
+  "timezone": "Asia/Kuala_Lumpur"
 }

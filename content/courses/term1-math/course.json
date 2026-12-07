@@ -1,5 +1,9 @@
 {
   "title": "Math for Data Science",
-  "order": 1,
+  "summary": "The math behind data work. Vectors and matrices, derivatives and gradients, probability, Bayes' theorem and distributions, all in code.",
+  "level": "Beginner",
+  "hours": 3,
+  "order": 3,
+  "recommended_next": "term1-project",
   "published": true
 }
