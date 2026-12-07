@@ -280,3 +280,42 @@ def test_mark_done_and_final_pass_issue_once_without_changing_json(
     assert db.certificates.count_documents({"course_slug": COURSE}) == 1
     protected_client.post(f"{COURSE_URL}/certificate")
     assert db.certificates.count_documents({"course_slug": COURSE}) == 1
+
+
+def test_public_certificate_renders_framed_markup_and_optional_final(
+    protected_client, complete_catalog
+):
+    db, user_id = complete_catalog
+    pass_final(db, user_id)
+    with_final = certificate.issue(db, user_id, COURSE)
+    response = protected_client.get(f"/certificates/{with_final['id']}")
+    html = response.data.decode("utf-8")
+    assert response.status_code == 200
+    assert "family=EB+Garamond:ital,wght@0,500;0,600;1,400;1,500" in html
+    assert '<h2 id="certificate-heading" class="cert-title">Certificate of completion</h2>' in html
+    assert f'>{with_final["id"][:8]}</p>' in html
+    assert "Issued by " in html
+    assert "<span>2 lessons</span>" in html
+    assert "<span>Final quiz passed, 3 of 3 correct</span>" in html
+    assert html.count('class="cert-meta-sep"') == 2
+    assert f'<time datetime="{with_final["issued_at"].date().isoformat()}">' in html
+    assert "certificates/</span><wbr>" in html
+    cert_section = html.split('<div class="certificate-page-inner">', 1)[1].split(
+        "</main>", 1
+    )[0]
+    svgs = re.findall(r"<svg\b[^>]*>", cert_section)
+    assert len(svgs) >= 8
+    for tag in svgs:
+        assert 'aria-hidden="true"' in tag
+        assert 'focusable="false"' in tag
+
+    db.courses.update_one({"slug": "analytics"}, {"$set": {"published": True}})
+    db.lessons.update_one({"slug": "later"}, {"$set": {"published": True}})
+    progress.mark_done(db, user_id, "later")
+    without_final = certificate.issue(db, user_id, "analytics")
+    plain = protected_client.get(f"/certificates/{without_final['id']}").data.decode(
+        "utf-8"
+    )
+    assert "<span>1 lesson</span>" in plain
+    assert "Final quiz passed" not in plain
+    assert plain.count('class="cert-meta-sep"') == 1
