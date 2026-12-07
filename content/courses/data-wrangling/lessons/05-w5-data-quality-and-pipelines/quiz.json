@@ -1,0 +1,59 @@
+{
+  "questions": [
+    {
+      "question": "In pandas 3.1.2 with its usual warning settings, df has one numeric row labeled 0. A cleaner passed to pipe writes df['kg'][0] = 4.0. Which diagnosis and rewrite let the cleaner return an edited result while preserving the input?",
+      "choices": [
+        "It raises a ChainedAssignmentError exception. Catch it and then set df.loc[0, 'kg'] = 4.0.",
+        "It emits a ChainedAssignmentError warning and leaves df unchanged. Copy df, set the value with out.loc[0, 'kg'] = 4.0 and return out.",
+        "It emits a warning and changes df. Use the same chained assignment on a copy to change just the copy.",
+        "It leaves df unchanged without a warning. Set df.loc[0, 'kg'] = 4.0 and return df."
+      ],
+      "answer": 1,
+      "explanation": "The chained write warns because it targets an intermediate Series. A single loc write on a separate DataFrame edits the result without touching the input."
+    },
+    {
+      "question": "In pandas 3.1.2, an export lists three revisions of the same claim in this order. Their parsed updated_at dates are July 6, July 3 and July 4. After sorting updated_at ascending, which drop_duplicates settings leave only the July 6 revision?",
+      "choices": [
+        "subset=['claim_id'], keep='first'",
+        "subset=['updated_at'], keep='last'",
+        "subset=['claim_id'], keep='last'",
+        "subset=['claim_id'], keep=False"
+      ],
+      "answer": 2,
+      "explanation": "Ascending sort puts July 6 last within this claim. Deduplicating by claim_id with keep='last' keeps that latest revision."
+    },
+    {
+      "question": "A parcel row reports 750 g, a pickup on May 9 and delivery on May 8 of the same year. The source can confirm the unit but cannot confirm either date. Which result preserves the meaning of the source values and protects transit-time reports?",
+      "choices": [
+        "Convert to 0.75 kg and swap the two dates.",
+        "Convert to 0.75 kg and release the row with the dates as recorded.",
+        "Keep 750 as kilograms and quarantine the row for a date inversion.",
+        "Convert to 0.75 kg and quarantine the row with a date inversion reason."
+      ],
+      "answer": 3,
+      "explanation": "There are 1,000 grams per kilogram. Delivery before pickup violates the date rule, and a tagged quarantine preserves the row for follow-up."
+    },
+    {
+      "question": "A clean-batch contract requires every reading to have ended_at at or after started_at. A single bad row reaches the final validator. Which behavior makes this invariant testable?",
+      "choices": [
+        "Raise ValueError naming the failed timestamp rule, and test the validator with a copied batch containing a deliberately reversed pair.",
+        "Drop any bad rows in the validator and return the remaining batch.",
+        "Print both fields and return the batch so the report can proceed.",
+        "Swap the fields when the end comes earlier and return the altered batch."
+      ],
+      "answer": 0,
+      "explanation": "A validator that raises a clear error stops the invalid batch. A corrupted-copy test shows that the specific invariant is enforced."
+    },
+    {
+      "question": "A cleaned returns batch passes validation, but some rows with unknown depot IDs were quarantined. The report will support depot-level comparisons. Which draft gives a reader enough information to assess readiness?",
+      "choices": [
+        "List the repairs and total quarantine count. Present validation success as proof that every depot is represented.",
+        "Give the clean row count and the validation result. Include the unknown depots in the denominator of each depot's rate.",
+        "List raw, deduplicated, clean and quarantined counts, describe repairs and quarantine reasons, state the exclusion of unknown depots, and give a readiness decision for the comparison.",
+        "List raw and clean row counts and provide the cleaning code. Leave quarantine reasons and the intended use for a later report."
+      ],
+      "answer": 2,
+      "explanation": "Row accounting and the reasons for exclusions make the result traceable. The caveat and explicit decision tell readers what the cleaned data can support."
+    }
+  ]
+}

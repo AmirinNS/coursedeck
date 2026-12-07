@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "An endpoint returns JSON for both success and failure. Its successful pages may be short, and next_page is null only on the last page. Which HTTP loop handles a stalled connection, an unexpected server error and a short page correctly?",
+      "choices": [
+        "Request each page without a timeout. Call raise_for_status() and follow next_page until null.",
+        "Set a timeout, call raise_for_status() before parsing and follow next_page until it is null.",
+        "Set a timeout, call raise_for_status() and stop whenever fewer than the requested number of records arrive.",
+        "Set a timeout and follow next_page until null. Parse the JSON before checking the status and append any returned rows."
+      ],
+      "answer": 1,
+      "explanation": "The timeout bounds a stalled request, the status check catches HTTP failures before parsing, and the next-page marker identifies the terminal page."
+    },
+    {
+      "question": "In pandas 3.1.2, a JSON record has a nested place object, which has a zone object containing the code field. What column holds the zone dictionary after pd.json_normalize(..., sep='_', max_level=1)?",
+      "choices": [
+        "zone",
+        "place_zone_code",
+        "place",
+        "place_zone"
+      ],
+      "answer": 3,
+      "explanation": "One level of flattening expands place into its immediate fields. zone is retained as a dictionary under place_zone."
+    },
+    {
+      "question": "In pandas 3.1.2, every parcel has parcel_id and a scans array. Some parcels lack depot.code. Which json_normalize settings keep one row per scan, carry the parent ID and leave a missing depot_code where needed? Assume sep='_' and no prefix arguments.",
+      "choices": [
+        "record_path='scans', meta=['parcel_id', ['depot', 'code']], errors='ignore'",
+        "record_path='scans', meta=['parcel_id', ['depot', 'code']], errors='raise'",
+        "record_path='scans', meta=['parcel_id', 'depot_code'], errors='ignore'",
+        "record_path='scans', meta=[['depot', 'code']], errors='ignore'"
+      ],
+      "answer": 0,
+      "explanation": "record_path expands scans. meta copies parcel_id and follows the nested depot/code path. errors='ignore' permits missing metadata and keeps the child rows."
+    },
+    {
+      "question": "In pandas 3.1.2, page 1 has numeric depth values. Page 2 has numeric strings in depth and introduces an optional note column. Which response best preserves the records and catches both kinds of drift?",
+      "choices": [
+        "Concatenate the shared columns, reset the index and compare total rows with the API count.",
+        "Concatenate all columns with ignore_index=True and use the new row index to confirm every depth is numeric.",
+        "Compare each page's column names and value types, convert depth to numeric and audit any failed conversions, then concatenate with ignore_index=True and check the reported record count.",
+        "Keep only columns and dtypes found on the first page and set an empty note for every row."
+      ],
+      "answer": 2,
+      "explanation": "Per-page comparisons show where fields appeared and where value types changed. Conversion can be audited before concatenation, which aligns optional columns by name and resets row labels."
+    }
+  ]
+}

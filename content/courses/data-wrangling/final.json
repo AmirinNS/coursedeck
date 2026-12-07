@@ -1,0 +1,257 @@
+{
+  "title": "Data Wrangling final quiz",
+  "pass_percent": 70,
+  "questions_per_attempt": 12,
+  "questions": [
+    {
+      "id": "dw-f01",
+      "question": "In pandas 3.1.2, a water log has one row per site and headers May-litres, fee_June, June-litres and fee_May. You need one row per site-month with separate litres and fee columns. Which diagnosis and reshape fit these headers?",
+      "choices": [
+        "The months are separate variables. Melt all four columns into a single header column and stop there.",
+        "The months are values in the headers. Use wide_to_long directly with stubs litres and fee and sep='_'.",
+        "The months are values in the headers. Melt the four columns, extract metric and month from both header patterns, then pivot the metric into columns.",
+        "The months are values in the headers. Split the measurement cells on their delimiters and explode the resulting lists."
+      ]
+    },
+    {
+      "id": "dw-f02",
+      "question": "A plant log stores one row per specimen with a comma-separated list of distinct habitats. You need one row per specimen and habitat for habitat counts, plus a mass total over all specimens. Which diagnosis and plan satisfy both reports?",
+      "choices": [
+        "The habitat list packs multiple observations into a cell. Split and explode it beside mass, then sum mass over the exploded table.",
+        "The habitat list packs multiple observations into a cell. Split and explode it in a separate table of specimen IDs and habitats. Sum mass from the specimen table.",
+        "Each habitat list is a single habitat label. Group by the complete string and sum mass from the specimen table.",
+        "The habitat list packs multiple observations into a cell. Split and explode it, keep the first row per specimen and use that table for both reports."
+      ]
+    },
+    {
+      "id": "dw-f03",
+      "question": "In pandas 3.1.2, a stacked log records distance and duration separately for each trail. Trail A has distance 7, duration 4 and tags 'steep,shaded'. Trail B has distance 9, duration 5 and tag 'paved'. Each trail and metric pair is unique, and tags are constant per trail. After using pivot to get one row per trail, you split tags on ',' and explode alongside the metrics. What are A's duration after pivoting and the distance sum after exploding?",
+      "choices": [
+        "7 and 16",
+        "4 and 16",
+        "7 and 23",
+        "4 and 23"
+      ]
+    },
+    {
+      "id": "dw-f04",
+      "question": "A flat log repeats a pump's fixed installation year on every reading. Within the same pump ID, you discover two conflicting years with no reliable source of truth. Which check and recovery respect the intended table structure?",
+      "choices": [
+        "Drop exact duplicate pump records and use pump ID plus installation year as the entity key. Merge back on pump ID.",
+        "Extract the pump ID and year pairs, check that pump ID is unique, and resolve or isolate the conflict before a validated many-to-one merge from readings to pumps.",
+        "Keep the first year for each pump in the current row order and rely on a passing many-to-one merge to prove the year is correct.",
+        "Leave the years on individual readings and pass validate='one_to_one' when attaching pumps, even though a pump can have several readings."
+      ]
+    },
+    {
+      "id": "dw-f05",
+      "question": "A table can have several readings per meter. Its lookup can contain duplicate keys, omit meters with readings or list meters that have no readings. Which merge in pandas 3.1.2 preserves exactly the reading rows, shows missing lookup values and rejects duplicate keys on the lookup side?",
+      "choices": [
+        "Start from readings with how='left' and validate='many_to_one'.",
+        "Start from readings with how='left' and validate='one_to_many'.",
+        "Start from readings with how='inner' and validate='many_to_one'.",
+        "Start from readings with how='outer' and validate='many_to_one'."
+      ]
+    },
+    {
+      "id": "dw-f06",
+      "question": "A gauge reads 12 at 2025-06-02 08:00+08:00 and 24 at 2025-06-05 00:00+00:00. In pandas 3.1.2, parse with utc=True, sort, reindex on the UTC daily grid ('D') and interpolate with method='time'. Which June dates are filled, and with what readings?",
+      "choices": [
+        "June 2 and 3, with 16 and 20.",
+        "June 3 and 4, with 12 and 12.",
+        "June 3 and 4, with 16 and 20.",
+        "June 3 and 4, with 18 and 18."
+      ]
+    },
+    {
+      "id": "dw-f07",
+      "question": "Three call batches contain 4, 6 and 15 calls at 2025-01-01 22:00+00:00, 2025-01-02 07:00+08:00 and 2025-01-02 01:00+00:00, respectively. In pandas 3.1.2, parse with utc=True, sort, use resample('D').sum() in UTC, then apply pct_change(). What are the Jan 1 total and the Jan 2 percentage change?",
+      "choices": [
+        "10 calls and +150%",
+        "4 calls and +425%",
+        "10 calls and +50%",
+        "4 calls and +275%"
+      ]
+    },
+    {
+      "id": "dw-f08",
+      "question": "In pandas 3.1.2, a sorted daily counter records 12, 6 and 3 on April 1, 3 and 5 at midnight UTC. Absent dates mean zero events. On April 5, compare rolling(3).mean() on the raw rows with rolling('3D', closed='right', min_periods=1).mean() after reindexing daily ('D') and filling absent days with zero. What are the two means?",
+      "choices": [
+        "7 and 4.5",
+        "7 and 5",
+        "3 and 7",
+        "7 and 3"
+      ]
+    },
+    {
+      "id": "dw-f09",
+      "question": "In pandas 3.1.2, a sorted UTC series logs counts of 9 on Jan 8, 11 on Jan 31, 14 on Feb 1 and 16 on Feb 28, all in 2025. Other dates contribute nothing. Sum by resample('ME'), then apply diff() and pct_change() to those totals. What are the February label, change in count and percentage change?",
+      "choices": [
+        "Feb 28, +10, +50%",
+        "Feb 28, +16, +114%",
+        "Feb 1, +10, +50%",
+        "Feb 28, +10, +33%"
+      ]
+    },
+    {
+      "id": "dw-f10",
+      "question": "In pandas 3.1.2, scans occur at 09:01 and 09:05 UTC on the same day. Service logs are at 09:02 and 09:06 UTC. Both tables are sorted ascending and have unique timestamps. With direction='backward', allow_exact_matches=True and no tolerance, which service time does merge_asof attach to each scan, respectively?",
+      "choices": [
+        "No match and 09:02",
+        "No match and 09:06",
+        "09:02 and 09:02",
+        "09:02 and 09:06"
+      ]
+    },
+    {
+      "id": "dw-f11",
+      "question": "In pandas 3.1.2, a default str Series contains 'valve=HOT', 'valve=hot', 'valve=COLD' and 'unlogged'. Extract with r'valve=(?P<state>[A-Za-z]+)', lowercase the result and fold nonmissing states seen fewer than twice into 'Other'. How many rows end up as hot, Other and missing, in that order?",
+      "choices": [
+        "1, 2, 1",
+        "0, 3, 1",
+        "2, 2, 0",
+        "2, 1, 1"
+      ]
+    },
+    {
+      "id": "dw-f12",
+      "question": "In pandas 3.1.2, a default str Series contains 'P1.ready', 'P1Xready', a missing value and 'P1.queued'. Their stages are ready, running, running and queued, respectively. Filter with str.contains('P1.', regex=False, na=False). Convert stage to an ordered categorical with levels queued, running, ready. What group sizes does groupby with observed=False and sort=True return in order?",
+      "choices": [
+        "queued 1, ready 1",
+        "queued 1, running 0, ready 1",
+        "queued 1, running 1, ready 1",
+        "ready 1, running 0, queued 1"
+      ]
+    },
+    {
+      "id": "dw-f13",
+      "question": "In pandas 3.1.2, a str column repeats ' north ', 'NTH', 'south', 'NORTH' and missing values over many rows. The approved mapping sends nth to north after stripping and lowercasing. You need group counts under north and south, missing values preserved, and a categorical column to save memory. Which order of steps meets all three goals?",
+      "choices": [
+        "Cast directly to a categorical with levels north and south, then apply the string cleanup and mapping.",
+        "Strip and lowercase, then cast to a categorical with levels north and south. Leave nth unmapped.",
+        "Strip, lowercase and map nth to north, preserving missing values. Then cast to an unordered categorical with levels north and south.",
+        "Strip, lowercase and map nth to north, fill missing values with south, then cast to an unordered categorical."
+      ]
+    },
+    {
+      "id": "dw-f14",
+      "question": "In pandas 3.1.2, use pd.cut with edges [0, 10, 30], right=True and include_lowest=True, and labels 'short' and 'long' in that order. What are the results for values 0, 10 and 31, respectively?",
+      "choices": [
+        "Missing, short, missing",
+        "Short, long, missing",
+        "Short, short, long",
+        "Short, short, missing"
+      ]
+    },
+    {
+      "id": "dw-f15",
+      "question": "In pandas 3.1.2, apply pd.qcut with q=4 and duplicates='drop' to [2, 2, 2, 2, 6, 9, 12, 20], using the default interval labels. How many bands are produced, and how many values are in the lowest band?",
+      "choices": [
+        "4 bands, 2 values",
+        "3 bands, 4 values",
+        "3 bands, 2 values",
+        "4 bands, 4 values"
+      ]
+    },
+    {
+      "id": "dw-f16",
+      "question": "An API that accepts a cursor query parameter responds to cursor c7 with HTTP 429 and Retry-After of 3 seconds. A successful retry is final (next_cursor is null) and contains records with nested site.zone.name. In pandas 3.1.2, you flatten those records with sep='_' and max_level=2. What should you do on 429, and which column holds the name?",
+      "choices": [
+        "Wait 3 seconds and retry c7. Read the name from site_zone_name.",
+        "Wait 3 seconds and retry c7. Read the name from the dictionary in site_zone.",
+        "Wait 3 seconds and restart with the initial cursor. Read the name from site_zone_name.",
+        "Stop on 429 and use the results already collected. Read the name from site_zone_name."
+      ]
+    },
+    {
+      "id": "dw-f17",
+      "question": "An API requested with limit=50 returns a successful page with 8 rows and a non-null next_cursor. Only the first page has been processed so far. Its cost field is numeric; a preview of the next page shows strings such as '12.50' in cost. What can you do to produce a complete numeric cost column with an auditable record count?",
+      "choices": [
+        "Treat the short page as final, coerce its costs and compare its count against total_records.",
+        "Fetch every page until next_cursor is null. Use concat(ignore_index=True) to convert cost strings to numbers, then compare the row count.",
+        "Follow next_cursor until it is null. Audit cost types by page, convert and flag parse failures, then concatenate and check total rows against total_records.",
+        "Follow next_cursor until it is null. Drop records where cost is a string and compare the remaining row count with the request limit."
+      ]
+    },
+    {
+      "id": "dw-f18",
+      "question": "In pandas 3.1.2, two permit records have distinct permit_id values and present checks arrays containing two and one child dictionaries, respectively. Only the first permit has office.region. The parent table uses json_normalize with sep='_' and max_level=1. How is region represented in the parent, and how many child rows result with record_path='checks', meta=['permit_id', ['office', 'region']], sep='_' and errors='ignore'?",
+      "choices": [
+        "office stays a dictionary, 3 child rows",
+        "office_region is missing for the second permit, 2 child rows",
+        "office stays a dictionary, 2 child rows",
+        "office_region is missing for the second permit, 3 child rows"
+      ]
+    },
+    {
+      "id": "dw-f19",
+      "question": "In pandas 3.1.2, job J1 has two task objects with minutes 4 and 6 and header total 10. Job J2 has one task with minutes 3 and header total 3, but lacks the optional crew.code metadata. With record_path='tasks', meta=['job_id', ['crew', 'code']], sep='_' and errors='ignore', what does grouping child minutes by job_id and checking both header totals show?",
+      "choices": [
+        "J1 sums to 10, but J2 has no child row.",
+        "J1 sums to 10 and J2 sums to 3. Both reconcile.",
+        "J1 sums to 6 and J2 sums to 3. Only J2 reconciles.",
+        "J1 sums to 10 and J2 sums to 0 because crew.code is missing."
+      ]
+    },
+    {
+      "id": "dw-f20",
+      "question": "In pandas 3.1.2, page A has two records with numeric amount and no memo key. Page B has two records with memo strings and amounts '7.5' and 'bad'. The API reports four records. After concatenation with ignore_index=True and coercing amount with pd.to_numeric(errors='coerce'), what does the audit find?",
+      "choices": [
+        "4 rows, 2 missing memos and 1 failed amount parse.",
+        "2 rows, 0 missing memos and 1 failed amount parse.",
+        "4 rows, 0 missing memos and 2 failed amount parses.",
+        "4 rows, 2 missing memos and 2 failed amount parses."
+      ]
+    },
+    {
+      "id": "dw-f21",
+      "question": "In pandas 3.1.2, the raw table for one parcel shows two revisions in this order. With parsed updated_at dates, the June 8 row has 600 g and the June 5 row has 400 g. A pipe step uses assign to add kg by dividing grams by 1,000, then sorts updated_at ascending and applies drop_duplicates(subset=['parcel_id'], keep='last'). What is returned, and what happens to raw?",
+      "choices": [
+        "0.4 kg and raw still has both rows with no kg column.",
+        "0.6 kg and raw gains a kg column.",
+        "0.4 kg and raw gains a kg column.",
+        "0.6 kg and raw still has both rows with no kg column."
+      ]
+    },
+    {
+      "id": "dw-f22",
+      "question": "In pandas 3.1.2, a cleaning pipeline must preserve its input and finish by returning a clean DataFrame. Its contract requires a numeric weight_kg column and no negative weights. Which structure both preserves the input and stops the pipeline on a violation?",
+      "choices": [
+        "Use loc to add weight_kg directly on the input. In the last pipe step, raise ValueError for a bad weight column and return the frame if it passes.",
+        "Use assign to create the result. Print a diagnostic in the last pipe step and always return the frame.",
+        "Use assign to create the result. End with a pipe step that checks weight_kg, raises ValueError on failure and returns the checked frame on success.",
+        "Use assign to create the result. End with a pipe step that raises ValueError on failure and returns True on success."
+      ]
+    },
+    {
+      "id": "dw-f23",
+      "question": "A batch has 15 raw rows. Removing 3 older revisions leaves one row per job. Of those jobs, 2 have warehouse codes absent from the reference table and 2 have arrival dates before departure. Exactly 1 job fails both checks. There are no other defects and the report uses deduplicated jobs as its denominator. Which quarantine and report result is correct?",
+      "choices": [
+        "Quarantine 3 jobs, release 9 and report 25% of deduplicated jobs quarantined.",
+        "Quarantine 4 jobs, release 8 and report 33⅓% of deduplicated jobs quarantined.",
+        "Quarantine 3 jobs, release 9 and report 20% of deduplicated jobs quarantined.",
+        "Quarantine 1 job, release 11 and report about 8.3% of deduplicated jobs quarantined."
+      ]
+    },
+    {
+      "id": "dw-f24",
+      "question": "In pandas 3.1.2, a validator must reject string-typed weights and duplicate parcel IDs with distinct ValueError messages. What test setup shows that both checks work after a valid batch has passed?",
+      "choices": [
+        "Put both defects into one copied batch and verify that it raises one of the expected errors.",
+        "Use two copies, introducing only string-typed weights in one and only a duplicate parcel ID in the other. Require the matching error for each.",
+        "Use two copies, but coerce weights and drop duplicate IDs before sending either copy to the validator.",
+        "Pass another untouched copy and check that its return value equals the first valid result."
+      ]
+    },
+    {
+      "id": "dw-f25",
+      "question": "A batch passes validation after quarantine. The held rows are all from a night shift with missing finish times. The reporting policy allows counts of released rows but requires complete shift coverage to compare average duration across shifts. What should the Data Quality Report say?",
+      "choices": [
+        "Release both reports because the clean rows pass every validation rule.",
+        "Release both reports and treat missing durations as zero in the shift averages.",
+        "Include row counts and the quarantine reason. Release counts labeled as released rows only, describe the missing night-shift coverage and hold the duration comparison.",
+        "Hold both reports until every missing finish time is recovered, and report only that validation passed."
+      ]
+    }
+  ]
+}

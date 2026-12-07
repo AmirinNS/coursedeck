@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "In pandas 3.1.2, s uses the default str dtype and contains 'ref AB-42', 'ref CD-7' and a missing value. With s.str.contains('AB-', na=False) as a filter, what does applying str.extract(r'(?P<code>[A-Z]+)-(?P<num>\\d+)') to the selected rows return?",
+      "choices": [
+        "One row with column code equal to 'AB' and column num equal to the text '42'.",
+        "One row with column code equal to AB and column num equal to the integer 42.",
+        "Two rows with code values AB and CD.",
+        "Two rows, one with the AB match and one with missing values."
+      ],
+      "answer": 0,
+      "explanation": "The mask selects just the AB row. The named groups form the columns code and num, and extraction returns text even for a group of digits."
+    },
+    {
+      "question": "In pandas 3.1.2, s is a str Series of already standardized labels and keep holds the labels that meet the frequency cutoff. Which expression labels the remaining nonmissing values 'Other' and leaves missing values missing?",
+      "choices": [
+        "s.where(s.isin(keep), 'Other')",
+        "s.where(s.isna(), 'Other')",
+        "s.where(s.isin(keep) | s.isna(), 'Other')",
+        "s.where(s.notna(), 'Other')"
+      ],
+      "answer": 2,
+      "explanation": "The where condition keeps a value if it is frequent or missing. Only rare, nonmissing values are replaced."
+    },
+    {
+      "question": "In pandas 3.1.2, an ordered categorical column has levels bronze, silver and gold in that order. The rows contain gold, bronze and gold. What does groupby on this column with observed=False and sort=True report for group sizes, in order?",
+      "choices": [
+        "gold 2, bronze 1, silver 0",
+        "bronze 1, gold 2",
+        "bronze 1, gold 2, silver 0",
+        "bronze 1, silver 0, gold 2"
+      ],
+      "answer": 3,
+      "explanation": "sort=True follows the declared category order. observed=False includes unused levels, so silver has size zero."
+    },
+    {
+      "question": "A response-time series is right-skewed and many values tie at the minimum. In pandas 3.1.2, you want fixed service thresholds in one report and groups based on sample percentiles in another. Which setup matches those goals?",
+      "choices": [
+        "Use qcut for the service thresholds and cut with equal widths for the percentiles.",
+        "Use cut with the service edges, right=True and include_lowest=True to include the first edge and put shared edges in the lower band. Use qcut with q=4 and duplicates='drop' for the percentiles, with fewer bands possible.",
+        "Use cut with the service edges, right=False and include_lowest=True to put shared edges in the lower band. Use qcut with q=4 and duplicates='drop' for the percentiles.",
+        "Use cut with the service edges, right=True and include_lowest=True. Use qcut with q=4 and duplicates='drop' to guarantee four groups of the same size."
+      ],
+      "answer": 1,
+      "explanation": "cut uses the supplied edges. With right=True, a shared edge belongs to the lower band, and include_lowest=True also admits the first edge. qcut uses quantiles, which can yield fewer distinct edges when values tie."
+    }
+  ]
+}

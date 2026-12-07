@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "In pandas 3.1.2, two readings have ISO timestamps 2025-06-01 08:00+08:00 and 2025-06-01 00:00+00:00. Parse both together with pd.to_datetime(..., utc=True). What do the parsed timestamps represent?",
+      "choices": [
+        "Two instants eight hours apart, with the +08:00 reading later.",
+        "Two instants eight hours apart, with the +08:00 reading earlier.",
+        "The same instant at 00:00 UTC on June 1.",
+        "The same instant at 08:00 UTC on June 1."
+      ],
+      "answer": 2,
+      "explanation": "08:00 at UTC+08:00 is midnight UTC. Parsing with utc=True expresses both timestamps in the same time zone."
+    },
+    {
+      "question": "An instrument measures a steady change in water level between two known readings. Missing hours mean the instrument was offline. In pandas 3.1.2, which method estimates the levels for those hours using the elapsed time?",
+      "choices": [
+        "Fill missing values with zero after making an hourly index.",
+        "Reindex on a complete h (hourly) grid, then use interpolate(method='time') between known readings.",
+        "Forward-fill from the earlier reading after making an hourly index.",
+        "Interpolate the original readings without adding any missing timestamps."
+      ],
+      "answer": 1,
+      "explanation": "The hourly index creates a row for each absent hour. Time interpolation uses its distance from the known readings and fits the stated steady-change assumption."
+    },
+    {
+      "question": "In pandas 3.1.2, a sorted Series has values 60, 12 and 6 on May 1, 6 and 7 at midnight in UTC. Compare rolling(3) with rolling('3D', closed='right'), both with min_periods=1. What are their means on May 7, in that order?",
+      "choices": [
+        "9 and 9",
+        "9 and 26",
+        "26 and 26",
+        "26 and 9"
+      ],
+      "answer": 3,
+      "explanation": "The row window includes all three readings, with a mean of 26. The time window includes only May 6 and 7, with a mean of 9."
+    },
+    {
+      "question": "In pandas 3.1.2, readings and maintenance logs already use UTC. You need monthly totals labeled at month end and, for each reading, the last maintenance time at or before it. Which setup meets both needs?",
+      "choices": [
+        "Resample readings with 'ME' and sum. Sort both tables ascending by timestamp and use merge_asof with direction='backward' on that key.",
+        "Resample readings with 'ME' and sum. Sort both tables ascending by timestamp and use merge_asof with direction='forward' on that key.",
+        "Resample readings with 'MS' and sum. Sort both tables ascending by timestamp and use merge_asof with direction='backward' on that key.",
+        "Resample readings with 'ME' and sum. Use a left merge on exact timestamp matches."
+      ],
+      "answer": 0,
+      "explanation": "The pandas 3 month-end alias is ME. A backward as-of join on sorted timestamps selects the most recent right-side timestamp at or before each reading."
+    }
+  ]
+}

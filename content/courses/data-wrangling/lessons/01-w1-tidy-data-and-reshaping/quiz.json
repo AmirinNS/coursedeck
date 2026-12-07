@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "A tree survey has one row per tree visit. It repeats each tree's species on every visit, and the species is fixed. Which tidy-data rule does the repeated species reveal, and how should you fix the layout?",
+      "choices": [
+        "One observation per row. Keep only the most recent visit for each tree.",
+        "One observational unit per table. Store species once per tree and keep visits in a separate table linked by tree ID.",
+        "One variable per column. Widen visit dates into separate columns and keep species beside them.",
+        "One observational unit per table. Store species in a separate table with one row per tree visit."
+      ],
+      "answer": 1,
+      "explanation": "Species describes a tree, while visit measurements describe a visit. The tree table has one row per tree ID and the visits table can contain that ID many times."
+    },
+    {
+      "question": "In pandas 3.1.2, each stall has a unique stall_id and four measurement columns named cups_may, cash_may, cups_jun and cash_jun. Which reshape gives one row per stall and month with separate cups and cash columns?",
+      "choices": [
+        "Melt all four columns into a header and a value column, and use the result as-is.",
+        "Melt cups and cash into separate rows after splitting the headers, and keep them stacked in one value column.",
+        "Use pd.wide_to_long with stubs may and jun and suffix='(?:cups|cash)'.",
+        "Use pd.wide_to_long with stubs cups and cash, i='stall_id', j='month', sep='_' and suffix='(?:may|jun)'."
+      ],
+      "answer": 3,
+      "explanation": "The two stubs identify the measurement columns. The suffix identifies the month and becomes a value in the month index level."
+    },
+    {
+      "question": "In pandas 3.1.2, an inspection log has columns gate_id, metric and value. Two records have the same gate_id and metric. What happens when you use pivot with those keys, compared with pivot_table on the same keys with aggfunc='mean'?",
+      "choices": [
+        "pivot raises ValueError, and pivot_table returns the mean for the duplicate pair.",
+        "pivot averages the values, and pivot_table raises ValueError.",
+        "Both return both records in separate rows under the same gate ID.",
+        "Both raise ValueError unless the duplicate values are identical."
+      ],
+      "answer": 0,
+      "explanation": "A strict pivot needs a single value for each gate and metric pair. The aggregation supplied to pivot_table combines the duplicate values into a single mean."
+    },
+    {
+      "question": "In pandas 3.1.2, one workshop earns 40 and lists two distinct comma-separated topics. A second workshop earns 90 and lists one topic. After splitting topics on ',' and exploding the topic lists, what is the sum of the earnings column?",
+      "choices": [
+        "130",
+        "210",
+        "170",
+        "260"
+      ],
+      "answer": 2,
+      "explanation": "Explode repeats the 40 for the workshop with two topics and includes the 90 once. The exploded total is 170, while the workshop total is 130."
+    }
+  ]
+}
