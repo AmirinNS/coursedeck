@@ -1,0 +1,8 @@
+{
+  "title": "Statistics and Inference",
+  "summary": "Learn descriptive statistics, confidence intervals, hypothesis tests, A/B testing, ANOVA and linear regression in Python using NumPy, pandas and SciPy.",
+  "level": "Intermediate",
+  "hours": 5.5,
+  "order": 5,
+  "published": false
+}
