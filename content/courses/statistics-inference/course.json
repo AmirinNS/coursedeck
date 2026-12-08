@@ -4,5 +4,6 @@
   "level": "Intermediate",
   "hours": 5.5,
   "order": 5,
+  "recommended_next": "data-wrangling",
   "published": true
 }
