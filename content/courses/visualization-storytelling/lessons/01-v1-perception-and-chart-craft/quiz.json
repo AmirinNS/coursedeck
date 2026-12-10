@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "Five warehouses have nearly equal shares of weekly shipments. A planner needs to rank them by share. Which chart gives the clearest basis for comparing the small gaps?",
+      "choices": [
+        "A pie with warehouse shares shown as slices",
+        "A dot plot with every share on the same percent scale",
+        "A bubble chart with warehouse shares shown as areas",
+        "A heat strip with warehouse shares shown as shades"
+      ],
+      "answer": 1,
+      "explanation": "Aligned dot positions share a scale, which makes small differences easier to judge than differences in angle, area, or shade."
+    },
+    {
+      "question": "A horizontal bar chart on a phone already uses a zero baseline. The reader needs to find the busiest site and read its exact count without looking at a separate key. Which edit best serves that task?",
+      "choices": [
+        "Keep sites alphabetical, add more gridlines, and put the counts in a boxed key",
+        "Put the largest bar at the top, keep the full border, and show counts only on the axis",
+        "Keep sites alphabetical, remove extra spines, and list site colours in a key",
+        "Put the largest bar at the top, label the bar ends, and remove extra spines and heavy gridlines"
+      ],
+      "answer": 3,
+      "explanation": "Sorting brings the busiest site to the top. Labels next to the bars give exact counts. Removing decorative elements leaves more space for the data."
+    },
+    {
+      "question": "Two delivery routes appear as solid red and green lines. The chart has a legend and descriptive alt text. What change lets a sighted reader with red-green colour deficiency trace each route through the plot?",
+      "choices": [
+        "Give each route a distinct dash pattern and label each line at its end",
+        "Replace red and green with two Okabe-Ito colours and keep both lines solid",
+        "Place the same colour legend above the plot and enlarge it",
+        "Add the route names to the alt text and leave the chart as drawn"
+      ],
+      "answer": 0,
+      "explanation": "Dash patterns and end labels connect each route name to its line without depending on hue. Alt text serves readers who use a screen reader."
+    },
+    {
+      "question": "A chart overlays weekly parcel counts and damage rates on separate y-axes. The crossing moves when the rate axis bounds change. One week has no records. The reader needs to compare timing and retain both original units. Which repair fits?",
+      "choices": [
+        "Keep both y-axes and tune their bounds until the peaks line up",
+        "Put both series on one base-100 scale and label the missing week",
+        "Stack count and rate panels on a shared week axis and mark the missing week",
+        "Stack the panels but enter zero for the missing week"
+      ],
+      "answer": 2,
+      "explanation": "Separate panels retain each unit while aligning the weeks on a shared x-axis. A marked gap keeps missing data distinct from zero."
+    }
+  ]
+}

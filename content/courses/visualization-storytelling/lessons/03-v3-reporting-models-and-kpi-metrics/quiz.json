@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "In pandas 3.1.2, a sales table has one row per receipt line. A budget table has one row per store and month. Some store-months have several sales lines. Every store-month is present in both tables. The dashboard must retain one budget per store-month. Which merge plan achieves that and checks the intended grain?",
+      "choices": [
+        "Merge the raw lines with validate='many_to_one', then sum the joined budget",
+        "Sum sales by store, then merge on store with validate='one_to_many'",
+        "Repeat the monthly budget on every receipt line, then sum both columns separately",
+        "Sum sales by store and month, then merge on both keys with validate='one_to_one'"
+      ],
+      "answer": 3,
+      "explanation": "Summing sales at the budget grain puts both sides at one row per store-month. The one-to-one check then rejects duplicate merge keys on either side."
+    },
+    {
+      "question": "A two-branch slice has one row per branch. Birch has $400 in net sales and $240 in gross profit. Maple has $1,600 in net sales and $320 in gross profit. The slice margin is total gross profit divided by total net sales. What is it?",
+      "choices": [
+        "20%",
+        "28%",
+        "60%",
+        "40%"
+      ],
+      "answer": 1,
+      "explanation": "The slice has $560 in gross profit and $2,000 in net sales, so its margin is 28%. Giving each branch's percentage equal weight would give 40%."
+    },
+    {
+      "question": "A pandas 3.1.2 report should keep all transaction lines and all branch-month budget rows for the selected quarter. Every branch has a valid region. Which check most directly catches a lost or repeated contribution to reported sales or budgets?",
+      "choices": [
+        "Assert the report has one row per region",
+        "Check that all reported region names exist in the branch lookup",
+        "Compare summed reported sales and budgets separately with their respective quarter source totals",
+        "Compare the number of distinct branches before and after the join"
+      ],
+      "answer": 2,
+      "explanation": "Reconcile each additive measure against its own filtered source. Region labels, final row counts and margin percentages can all look valid even when dollars are lost or repeated."
+    },
+    {
+      "question": "A finance lead wants a horizontal variance chart that shows which desks missed budget even on a black-and-white printout. Variance means actual minus budget. Use the course colours, blue #0072B2 for beats and vermilion #D55E00 for misses. Which design also encodes direction without colour?",
+      "choices": [
+        "Draw signed bars from zero and place a signed value at each bar end",
+        "Draw absolute gaps to the right of zero and place an unsigned value at each bar end",
+        "Draw all actuals from zero and show budget status only with bar colour",
+        "Draw all gaps to the right of zero and identify beats and misses with a colour key"
+      ],
+      "answer": 0,
+      "explanation": "A shared zero line puts negative bars left and positive bars right. Direct signs make the same distinction in print."
+    }
+  ]
+}

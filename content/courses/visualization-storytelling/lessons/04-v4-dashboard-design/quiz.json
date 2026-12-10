@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "Each morning a claims supervisor decides whether to add reviewers to clear old claims. The team has a daily ceiling for the share of open claims older than two days. Which top card best supports that decision?",
+      "choices": [
+        "Share of open claims older than two days and its signed gap from the ceiling",
+        "Total claims ever handled and the number handled yesterday",
+        "Number of reviewers on the roster and number of dashboard users",
+        "This month's count of opened claims and the all-time highest count"
+      ],
+      "answer": 0,
+      "explanation": "A current measure against the agreed ceiling tells the supervisor whether the backlog warrants action. Lifetime activity and staffing counts lack that comparison."
+    },
+    {
+      "question": "A dispatch lead scans a single-column phone dashboard to learn whether missed pickups are above the limit, when the change began, and which depots need follow-up. Which order supports that scan?",
+      "choices": [
+        "Weekly rate versus limit, depots ranked by excess missed pickups, then current rate versus limit",
+        "Depots ranked by excess missed pickups, current rate versus limit, then weekly rate versus limit",
+        "Current rate versus limit, weekly rate versus limit, then depots ranked by excess missed pickups",
+        "Current rate versus limit, depots ranked by excess missed pickups, then weekly rate versus limit"
+      ],
+      "answer": 2,
+      "explanation": "Give the current exception first, time context second and ranked locations third so the reader can move from status to diagnosis."
+    },
+    {
+      "question": "In Matplotlib 3.11.2, four teams' weekly defect-rate lines overlap. A reviewer needs to compare peak heights across teams and keep a sense of the others in each panel. Which small-multiple design supports both jobs?",
+      "choices": [
+        "Share time but let each panel autoscale vertically and show muted ghost lines",
+        "Share both axes and draw all four teams' lines at the same visual weight in every panel",
+        "Share both axes and draw just the focal team in each panel",
+        "Use sharex=True, sharey=True and draw the other teams as muted #B8C0CC ghost lines in each panel"
+      ],
+      "answer": 3,
+      "explanation": "Shared axes keep time and equal rates aligned. Muted ghost lines provide comparison context without competing with the focal team's line."
+    },
+    {
+      "question": "A dashboard has enough width for just one chart per row on a 360 px phone. Its key uses blue #0072B2 for results within limit and vermilion #D55E00 for breaches. The bottom panels sit side by side and reverse that mapping. Which edit fixes both issues and keeps status readable without colour?",
+      "choices": [
+        "Stack the panels and keep their local colour mapping with separate keys",
+        "Stack the panels, keep the agreed colours throughout, and label status directly",
+        "Keep the panels side by side, restore the agreed mapping, and label status directly",
+        "Keep the panels side by side and replace coloured marks with a status key"
+      ],
+      "answer": 1,
+      "explanation": "Stacking the panels removes the width conflict. Keeping the same status colours and adding direct status labels makes the meaning consistent and accessible."
+    }
+  ]
+}

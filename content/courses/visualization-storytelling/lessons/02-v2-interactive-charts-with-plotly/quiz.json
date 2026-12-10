@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "In Plotly 7.2.0, a px.line chart compares two refrigeration systems across the same weeks. Blue #0072B2 and vermilion #D55E00 are the available Okabe-Ito colours. Which mapping makes system identity readable even when the lines are viewed in greyscale without hover?",
+      "choices": [
+        "Map color to system and use the same dash for both",
+        "Map line_dash to week and color to system",
+        "Map both color and line_dash to system",
+        "Map color to system and place the system name only in hover"
+      ],
+      "answer": 2,
+      "explanation": "Mapping both colour and line dash to system gives each system a second cue that survives greyscale."
+    },
+    {
+      "question": "In Plotly 7.2.0, a dropdown uses method='update' and supplies one visibility flag per trace. The traces were added in the order Requests, Breaches, Resolved. Breaches has custom_data=['site', 'shift']. Which button settings show only Breaches and display the shift in hover?",
+      "choices": [
+        "[False, True, False] and %{customdata[1]}",
+        "[False, True, False] and %{customdata[0]}",
+        "[False, False, True] and %{customdata[1]}",
+        "[False, False, True] and %{customdata[0]}"
+      ],
+      "answer": 0,
+      "explanation": "Trace flags follow insertion order, so only the second flag is true. The two custom fields use zero-based indexing, so shift is at index 1."
+    },
+    {
+      "question": "A Plotly 7.2.0 notebook chart must render in its own HTML output on a 360 px phone with 296 px available. The browser can reach the CDN. The saved output must stay light, swipes must scroll the page, and screen readers need a chart summary. Which setup meets all three needs?",
+      "choices": [
+        "Embed the full library in every fragment, add an aria-label, and disable drag and scroll zoom",
+        "Use a CDN fragment with an aria-label and leave drag zoom enabled",
+        "Use a CDN fragment and disable drag and scroll zoom, with the summary available only in hover",
+        "Use a CDN fragment in a responsive figure with an aria-label, and disable drag and scroll zoom"
+      ],
+      "answer": 3,
+      "explanation": "CDN mode references the library externally. Disabling chart drag and scroll zoom leaves those gestures for the page, and the named figure gives screen readers a summary."
+    },
+    {
+      "question": "A shift lead puts one confirmed finding into a printed handover sheet. The sheet must show where the overnight queue crossed its limit. Readers have no reason to look up individual timestamps. Which visual best fits the handover?",
+      "choices": [
+        "A scatter plot whose hover reveals whether a point is over the limit",
+        "A static line with a labelled threshold and a callout where the queue crosses it",
+        "A line chart whose dropdown switches between the trend and its limit",
+        "A screenshot of the trend with its threshold shown only in the interactive source"
+      ],
+      "answer": 1,
+      "explanation": "A static chart fixes the evidence and its callout on the page. Hover and dropdown interactions cannot convey required information on paper."
+    }
+  ]
+}

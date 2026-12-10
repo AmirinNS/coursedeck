@@ -1,0 +1,257 @@
+{
+  "title": "Visualization and Storytelling final quiz",
+  "pass_percent": 70,
+  "questions_per_attempt": 12,
+  "questions": [
+    {
+      "id": "vs-f01",
+      "question": "Six libraries have similar reservation counts. A manager wants to compare small gaps and read the exact totals on a narrow screen without a key. Which design meets both needs?",
+      "choices": [
+        "Use sorted horizontal bars from zero with counts in a boxed key",
+        "Use descending pie slices with counts printed beside the slices",
+        "Use sorted horizontal bars from zero with counts at the bar ends",
+        "Use descending pie slices with counts in a boxed key"
+      ]
+    },
+    {
+      "id": "vs-f02",
+      "question": "Two turbines report vibration on the same scale. A slide uses bars for their nearly equal median readings and must remain readable in greyscale by sight alone. Which revision gives an honest size comparison and makes each turbine identifiable?",
+      "choices": [
+        "Start both bars at zero and put the turbine name beside each bar",
+        "Start both bars at zero and identify the turbines only by fill colour",
+        "Start the bars just below the smaller median and put the turbine name beside each bar",
+        "Start the bars just below the smaller median and identify the turbines only by fill colour"
+      ]
+    },
+    {
+      "id": "vs-f03",
+      "question": "A phone chart compares median handling time across queues. The review asks you to remove non-data decoration, retain exact values on sight, and give screen reader users the main result. The bar-end labels are already legible. Which edit meets the full review?",
+      "choices": [
+        "Keep the end labels, remove the extra spines and heavy grid, and use metadata.alt to say 'bar chart'",
+        "Keep the end labels and heavy grid and use metadata.alt to name the slowest queue and its median",
+        "Keep the end labels and heavy grid and use metadata.alt to say 'bar chart'",
+        "Keep the end labels, remove the extra spines and heavy grid, and use metadata.alt to name the slowest queue and its median"
+      ]
+    },
+    {
+      "id": "vs-f04",
+      "question": "A port tracks monthly energy use in kWh and cargo volume in tonnes. Both series start with positive readings in January. May has no energy reading. The reader wants to compare relative growth from January on one y-axis. Which preparation fits?",
+      "choices": [
+        "Index each series to its own January value of 100 and set the missing May energy reading to zero",
+        "Index each series to its own January value of 100 and mark May as missing on the energy line",
+        "Put the original series on separate y-axes and mark the missing May energy reading",
+        "Convert both series to percent of their own annual totals and mark the missing May energy reading"
+      ]
+    },
+    {
+      "id": "vs-f05",
+      "question": "An engineer needs one dot plot to compare routine pump flow readings with much larger emergency flows. All readings are positive and span several orders of magnitude. The large readings have been confirmed, and the engineer cares about fold differences. Which plan fits?",
+      "choices": [
+        "Keep every reading on a linear axis and use a break with no scale labels near the largest flows",
+        "Clip readings at the routine maximum and show the clipped values on a linear axis",
+        "Keep every reading, use a labelled log flow axis, and label the highest flows directly",
+        "Average the emergency flows into one routine point and plot the result on a linear axis"
+      ]
+    },
+    {
+      "id": "vs-f06",
+      "question": "In Plotly 7.2.0, a px.scatter chart has one point per pump, color='model', and custom_data=['depot', 'pump_id']. A reader must distinguish models without colour or hover and see the pump ID on hover. Which changes do both?",
+      "choices": [
+        "Add symbol='model' and use %{customdata[0]}",
+        "Add symbol='model' and use %{customdata[1]}",
+        "Keep one symbol for all models and use %{customdata[1]}",
+        "Keep one symbol for all models and use %{customdata[0]}"
+      ]
+    },
+    {
+      "id": "vs-f07",
+      "question": "In Plotly 7.2.0, a px.line chart maps service tier to colour. Two tiers must remain identifiable in greyscale without hover. At the available 296 px width, the current right-side legend crowds the plot and both entries fit above it. Which edit handles both problems?",
+      "choices": [
+        "Map line_dash to tier and keep the right-side legend",
+        "Keep both lines solid and move the legend above the chart horizontally",
+        "Keep both lines solid and keep the right-side legend",
+        "Map line_dash to tier and move the legend above the chart horizontally"
+      ]
+    },
+    {
+      "id": "vs-f08",
+      "question": "Using Plotly 7.2.0, an analyst has wait times by service at four centers. Reviewers need separate center panels with matching y-axes in one HTML file that opens in a browser with CDN access and no notebook session. Which plan meets both requirements?",
+      "choices": [
+        "Use facet_col='center' with matched y-axes and fig.write_html(..., include_plotlyjs='cdn')",
+        "Use facet_col='center' with matched y-axes and export only the figure JSON",
+        "Overlay the centers in one panel and use fig.write_html(..., include_plotlyjs='cdn')",
+        "Overlay the centers in one panel and export only the figure JSON"
+      ]
+    },
+    {
+      "id": "vs-f09",
+      "question": "A static lesson exporter preserves text/html outputs but drops Plotly-specific JSON. In Plotly 7.2.0, a figure was displayed in the notebook with fig.show() using the plotly_mimetype renderer. The browser has CDN access. What should replace that call to keep the chart interactive in the lesson?",
+      "choices": [
+        "Keep fig.show() with the same renderer and set responsive sizing",
+        "Display the string from fig.to_json() with IPython HTML",
+        "Display a CDN-backed fig.to_html() fragment with IPython HTML",
+        "Display a fragment made with include_plotlyjs=False on the page with no other Plotly script"
+      ]
+    },
+    {
+      "id": "vs-f10",
+      "question": "During a live review, analysts need to identify individual valves among many points and compare readings. After the review, a printed memo must show exactly which valve was confirmed as the exception. Which pair of deliverables fits those jobs?",
+      "choices": [
+        "An interactive scatter with valve IDs in hover for the review, then a static chart with the confirmed valve marked for the memo",
+        "A static scatter with no point IDs for the review, then an interactive chart with the confirmed valve in hover for the memo",
+        "A static scatter with all valve IDs overlaid for the review, then a plot with the exception visible only on a dropdown setting for the memo",
+        "An interactive scatter with no valve IDs for the review, then a static chart with no annotation for the memo"
+      ]
+    },
+    {
+      "id": "vs-f11",
+      "question": "In pandas 3.1.2, a register has four sale lines for one branch-month, with net sales of $30, $20, $60, and $40. A budget table has a single matching branch-month row with a $125 target. Attainment means total net sales divided by total budget. Which plan reports the true attainment?",
+      "choices": [
+        "Use a many-to-one line-level merge and sum both columns afterward. Attainment is 120%.",
+        "Sum the lines first and use a one-to-one branch-month merge. Attainment is 30%.",
+        "Use a many-to-one line-level merge and sum both columns afterward. Attainment is 30%.",
+        "Sum the lines first and use a one-to-one branch-month merge. Attainment is 120%."
+      ]
+    },
+    {
+      "id": "vs-f12",
+      "question": "In pandas 3.1.2, sales and budget have already been combined into one row per branch-month. A shared lookup has one row per branch, and every branch-month has a matching lookup row. Some branches appear in several months. Which merge and check verify the intended grain and that both totals survive the regional rollup?",
+      "choices": [
+        "Merge by branch with validate='one_to_one' and reconcile both totals separately",
+        "Merge by branch with validate='many_to_one' and reconcile both totals separately",
+        "Merge by branch with validate='many_to_one' and compare only the number of regions",
+        "Merge by branch with validate='one_to_one' and compare only the number of regions"
+      ]
+    },
+    {
+      "id": "vs-f13",
+      "question": "In pandas 3.1.2, two branch-months have budgets of $150 and $50. Only the first has sales, of $120. Each table has unique branch-month keys, and a month with no sales row counts as zero sales. Attainment is total sales divided by total budget. Which answer gives the true attainment and a check that detects the inner join's error?",
+      "choices": [
+        "60% attainment. Compare the reported budget total with the source budget total.",
+        "80% attainment. Compare the reported budget total with the source budget total.",
+        "60% attainment. Compare the reported sales total with the source sales total.",
+        "80% attainment. Compare the reported sales total with the source sales total."
+      ]
+    },
+    {
+      "id": "vs-f14",
+      "question": "A supervisor asks for a horizontal bullet chart of actual output and target for each team. The same output units apply to all teams. Using the course colours, blue #0072B2 for beats and vermilion #D55E00 for shortfalls, how should one row show actual and target so a reader can compare them in greyscale?",
+      "choices": [
+        "Draw actual output as the bar and put the same tick at its end on every row",
+        "Draw a target bar and use its fill colour as the only indication of actual output",
+        "Draw an actual-output bar from zero and a target tick on the same scale",
+        "Draw a signed gap bar around zero and omit the actual and target positions"
+      ]
+    },
+    {
+      "id": "vs-f15",
+      "question": "In a horizontal diverging chart, variance is actual minus budget. Alder delivered $480 against a $500 budget, and Cedar delivered $510 against a $500 budget. Bars start at zero, the x-axis increases to the right, and the chart will be printed in greyscale. Which signed labels belong at the bar ends?",
+      "choices": [
+        "Alder right with +$20 and Cedar left with -$10",
+        "Alder left with -$20 and Cedar right with +$10",
+        "Alder left with $20 and Cedar right with $10",
+        "Alder right with -$20 and Cedar left with +$10"
+      ]
+    },
+    {
+      "id": "vs-f16",
+      "question": "A food safety lead checks a dashboard before each shift to decide whether to inspect a storage room. The agreed measure is the share of readings over the safe temperature, with a daily ceiling. Which top and middle panels help the lead see if action is needed and when the issue developed?",
+      "choices": [
+        "Top shows today's share against the ceiling. Middle shows rooms ranked by their current rate.",
+        "Top shows today's number of sensor readings. Middle shows the daily share against the ceiling over the past month.",
+        "Top shows today's number of sensor readings. Middle shows rooms ranked by their current rate.",
+        "Top shows today's share against the ceiling. Middle shows the daily share against that ceiling over the past month."
+      ]
+    },
+    {
+      "id": "vs-f17",
+      "question": "A depot manager uses a 360 px phone to decide which routes need investigation. The dashboard style guide assigns vermilion #D55E00 for breaches, but a crowded desktop grid gives prominent space to app visits and changes the meaning of vermilion between panels. Which redesign improves both decision support and accessibility?",
+      "choices": [
+        "Lead with late deliveries versus the service limit and stack panels with consistent colours and direct breach labels",
+        "Lead with late deliveries versus the service limit and keep the grid and its panel-specific colour meanings",
+        "Lead with app visits and stack panels with consistent colours and direct breach labels",
+        "Lead with app visits and keep the grid and its panel-specific colour meanings"
+      ]
+    },
+    {
+      "id": "vs-f18",
+      "question": "A 360 px dashboard must keep one panel per row. The top shows a division-wide exception versus target, and the bottom ranks teams by current gap. Weekly readings are available for every team. In Matplotlib 3.11.2, which middle band shows when teams deviated and makes their peaks comparable?",
+      "choices": [
+        "Stack weekly team trend panels with sharex=True and independently scaled y-axes",
+        "Stack charts of current team gaps with a shared y-axis",
+        "Stack weekly team trend panels with sharex=True and sharey=True",
+        "Stack charts of current team gaps with independently scaled y-axes"
+      ]
+    },
+    {
+      "id": "vs-f19",
+      "question": "A fault-rate chart already gives each plant its own panel on shared axes, but it repeats the same set of equally prominent lines in every panel. Each panel needs to show where its named plant peaks relative to the others. Which revision makes the panels work?",
+      "choices": [
+        "Keep shared axes and emphasise the same plant in every panel",
+        "Keep shared axes, label the named plant's foreground line, and mute the other plants in that panel",
+        "Keep shared axes and add a separate colour key below each set of equally prominent lines",
+        "Let each panel autoscale to its named plant and remove the comparison lines"
+      ]
+    },
+    {
+      "id": "vs-f20",
+      "question": "Two same-size panels show teams' weekly late rates in percent. One panel autoscaled to a much narrower range, so a small change looks as tall as a large change in the other. Breaches are identified only by colour. Readers must compare the changes visually and know which teams crossed the limit without colour. Which fix addresses both flaws?",
+      "choices": [
+        "Use matching y-axis limits and identify breaches only by colour",
+        "Keep the separate y-axis limits and add a labelled limit line and direct breach labels",
+        "Keep the separate y-axis limits and move the colour key above both panels",
+        "Use matching y-axis limits and add a labelled limit line and direct breach labels"
+      ]
+    },
+    {
+      "id": "vs-f21",
+      "question": "A director must decide whether to pilot a pickup-time change. The overall missed-pickup rate rose from 8% to 11%. The data establish a rise but no cause. Which opening and chart title give the director the decision first and state the size of the finding accurately?",
+      "choices": [
+        "Open with the pilot recommendation. Title the chart “Missed pickups rose 3 percent.”",
+        "Open with how the data were collected. Title the chart “Missed pickups rose 3 percentage points.”",
+        "Open with the pilot recommendation. Title the chart “Missed pickups rose 3 percentage points.”",
+        "Open with how the data were collected. Title the chart “Missed pickups rose 3 percent.”"
+      ]
+    },
+    {
+      "id": "vs-f22",
+      "question": "A staffing lead has evidence that demand rose as dispatch slowed, that the gap sits on weekends, that the queue builds at shift handover, and that a trial handover overlap reduced it. Which opening and chart order make the decision easiest to follow?",
+      "choices": [
+        "Recommend the overlap first. Show overall tension, weekend gap, handover queue, then trial results.",
+        "Recommend the overlap first. Show trial results, handover queue, weekend gap, then overall tension.",
+        "Start with the data collection timeline. Show overall tension, weekend gap, handover queue, then trial results.",
+        "Start with the data collection timeline. Show trial results, handover queue, weekend gap, then overall tension."
+      ]
+    },
+    {
+      "id": "vs-f23",
+      "question": "An operations brief shows damage rates after a packing change. Glass rose from 4% to 9%, while other materials were stable. A small one-site pilot of stronger wrapping suggests potential savings, and the estimate is already in the brief. The charts already have direct labels and descriptive alt text. Which finishing edit gives an accurate focal chart and a defensible recommendation?",
+      "choices": [
+        "Title the chart “Glass damage rose 5 percentage points,” highlight glass against muted context, and promise the savings at every site",
+        "Title the chart “Damage by material,” give all materials equal emphasis, and recommend a broader trial with the one-site caveat",
+        "Title the chart “Damage by material,” give all materials equal emphasis, and promise the savings at every site",
+        "Title the chart “Glass damage rose 5 percentage points,” highlight glass against muted context, and recommend a broader trial with the one-site caveat"
+      ]
+    },
+    {
+      "id": "vs-f24",
+      "question": "A housing repair brief starts with more completed jobs and a growing urgent backlog. Chart two locates the backlog among lift repairs and marks that group with vermilion #D55E00. Logs separate technician wait from parts wait. No remedy has been tested yet. Which third chart follows the evidence and keeps the highlight meaningful?",
+      "choices": [
+        "Compare technician and parts waits, using vermilion for whichever repair group has the tallest bar",
+        "Compare technician and parts waits, keeping vermilion for lift repairs",
+        "Show projected savings from a supplier switch, keeping vermilion for lift repairs",
+        "Show projected savings from a supplier switch, using vermilion for the cheapest proposal"
+      ]
+    },
+    {
+      "id": "vs-f25",
+      "question": "A facilities manager is deciding whether to extend a filter trial. Three accessible charts show a lower fault rate at the only trial site. The observation period was short and there was no comparison site. A cost estimate exists if the observed rate holds. Which conclusion completes the report defensibly?",
+      "choices": [
+        "Ask the facilities team to extend the trial with a site that keeps its current filters for comparison, give the conditional cost estimate, and state both limits",
+        "Ask the facilities team to roll out the filters everywhere and present the site savings as guaranteed",
+        "Ask the facilities team to extend the trial and report the chart findings without the available impact estimate",
+        "Give the conditional cost estimate and both limits, then end without identifying an action or owner"
+      ]
+    }
+  ]
+}

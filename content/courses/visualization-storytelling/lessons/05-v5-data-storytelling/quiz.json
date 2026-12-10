@@ -1,0 +1,59 @@
+{
+  "questions": [
+    {
+      "question": "A water utility director has one minute to decide whether to pilot overnight leak checks. The analysis includes useful evidence and several dead-end maps. Which order makes the decision easiest to assess?",
+      "choices": [
+        "Open with the data collection history, walk through the maps, and close with the pilot recommendation",
+        "Open with the pilot recommendation, then give the context, supporting evidence, and planned next step",
+        "Open with the largest chart, explain the map choices, and put the recommendation in a caption",
+        "Open with the pilot recommendation, show all maps in the order produced, and leave the next step implicit"
+      ],
+      "answer": 1,
+      "explanation": "Lead with the decision, then give concise context, relevant evidence, and the action. Exploratory paths that never affected the decision can be left out."
+    },
+    {
+      "question": "Late collections at Harbor rose from 6% in April to 10% in May. The chart shows only Harbor, and the data establish no cause. Which title states the finding accurately as a difference in percentage points?",
+      "choices": [
+        "Monthly collection performance at Harbor",
+        "Harbor's late collections rose 4 percent from April to May",
+        "Harbor's late collections fell 4 percentage points from April to May",
+        "Harbor's late collections rose 4 percentage points from April to May"
+      ],
+      "answer": 3,
+      "explanation": "The change is 10% minus 6%, or 4 percentage points. The title names the site and dates without claiming a cause."
+    },
+    {
+      "question": "A report shows rising orders alongside slower packing, then shows the delay is concentrated on the evening shift. Two proposed explanations are a long label-print wait and a long loading wait. Available data break each shift's wait into these steps. What should the next chart show?",
+      "choices": [
+        "A comparison of label-print and loading waits by shift, with evening marked",
+        "An updated company-wide orders chart over a longer period",
+        "A ranked list of warehouses by total orders",
+        "A projection of savings from buying label printers"
+      ],
+      "answer": 0,
+      "explanation": "After locating the gap, compare the steps that could explain it. The result guides the choice of what to test."
+    },
+    {
+      "question": "In a playground maintenance brief, vermilion #D55E00 marks the North crew in the first chart and the South crew in the next. Both legends identify crews by colour, and the brief follows North throughout. Which edit helps readers track North across the charts without relying on colour?",
+      "choices": [
+        "Use vermilion for the tallest bar in each chart and add the same legend position",
+        "Keep the colour swap and name both crews in one legend at the end",
+        "Keep vermilion for North in both charts and label the crews directly",
+        "Give all crews different shades of vermilion and remove the crew labels"
+      ],
+      "answer": 2,
+      "explanation": "A stable highlight meaning lets readers follow the same crew across figures. Direct labels add a cue that works without colour."
+    },
+    {
+      "question": "A parks director is deciding whether to trial a new watering schedule. Which deliverable is an executive report for that decision?",
+      "choices": [
+        "A table of missing sensor readings, deduplication rules, and schema checks",
+        "A short recommendation with linked accessible charts, estimated water savings, and a caveat about the trial evidence",
+        "A chart gallery of all exploratory results with an appendix of cleaning steps",
+        "An action memo that recommends a permanent switch without showing the evidence or uncertainty"
+      ],
+      "answer": 1,
+      "explanation": "A chart-led executive report gives the owner a concrete action, the evidence and expected impact, and the limits on how confidently to act."
+    }
+  ]
+}
