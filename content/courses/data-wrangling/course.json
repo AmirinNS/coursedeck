@@ -4,5 +4,6 @@
   "level": "Intermediate",
   "hours": 5.5,
   "order": 6,
+  "recommended_next": "visualization-storytelling",
   "published": true
 }
