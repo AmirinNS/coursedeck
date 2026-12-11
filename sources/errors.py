@@ -14,6 +14,8 @@ ERROR_COPY = {
     401: ("Sign in required", "Please log in to continue."),
     403: ("Forbidden", "You don't have access to this page."),
     404: ("Page not found", "This page doesn't exist."),
+    # Only a repeat final quiz submission raises 409 today.
+    409: ("Already submitted", "This attempt was already submitted, so it wasn't graded again."),
     429: ("Too many requests", "You're going a bit fast — please slow down and try again."),
     500: ("Something went wrong", "Something went wrong on our end. Please try again."),
     502: ("Bad gateway", "We got an invalid response upstream. Please try again."),

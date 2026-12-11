@@ -473,6 +473,10 @@ def test_final_flow_fails_retries_with_a_new_draw_and_passes(
     )
     assert duplicate.status_code == 409
     assert duplicate.is_json
+    duplicate_page = protected_client.post(start.location, data={"csrf_token": token})
+    assert duplicate_page.status_code == 409
+    assert b"This attempt was already submitted" in duplicate_page.data
+    assert b"unexpected error" not in duplicate_page.data
 
     retry = protected_client.post(start_url, data={"csrf_token": csrf_token(failure)})
     assert retry.status_code == 303
