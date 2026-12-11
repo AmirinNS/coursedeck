@@ -6,8 +6,9 @@ from datetime import datetime
 import pytest
 from bson import ObjectId
 
-from modules import certificate, completion, final, progress, users
+from modules import certificate, completion, final, pages, progress, site, users
 from scripts.import_content import import_content
+from sources.functions import local_date
 
 FIXTURES = "tests/fixtures"
 KEYS = "tests/fixtures_final_keys"
@@ -345,7 +346,10 @@ def test_public_certificate_renders_framed_markup_and_optional_final(
     assert "<span>2 lessons</span>" in html
     assert "<span>Final quiz passed, 3 of 3 correct</span>" in html
     assert html.count('class="cert-meta-sep"') == 2
-    assert f'<time datetime="{with_final["issued_at"].date().isoformat()}">' in html
+    issued_local = local_date(
+        with_final["issued_at"], site.load_site(pages.content_root())["timezone"]
+    )
+    assert f'<time datetime="{issued_local.date().isoformat()}">' in html
     assert "certificates/</span><wbr>" in html
     cert_section = html.split('<div class="certificate-page-inner">', 1)[1].split(
         "</main>", 1
