@@ -11,6 +11,7 @@ Self-hosted course platform that renders Jupyter notebook lessons and plays less
 - Mints signed reelhost embed links on the server and caches them in MongoDB.
 - Lets learners sign up, mark lessons done, resume their last lesson and take server-graded quizzes.
 - Serves notebook downloads only for known published lessons and links each notebook to Google Colab.
+- Opens each lesson notebook in JupyterLite on a separate hostname, so learners can run the code in their browser with no install.
 
 The source lives at [github.com/AmirinNS/coursedeck](https://github.com/AmirinNS/coursedeck).
 
@@ -306,6 +307,29 @@ When reapplying Phase A after this rollback, run `uv run python scripts/import_c
 to restore the migrated notebook paths. The v1 explicit import leaves the saved Phase A tree
 digest in MongoDB, so a digest-based import can skip this step.
 
+## Run lessons in the browser
+
+The "Open in browser" button opens a lesson in JupyterLite. The code runs in the learner's browser through Pyodide, with no server compute. JupyterLite lives on its own hostname (`lite.amirinns.site` in production). coursedeck's cookies are tied to the main hostname, so code a learner runs there cannot act on their account.
+
+The same coursedeck process serves both hostnames. When a request's host equals `LITE_HOST`, it serves only files from the active build in `LITE_DIR` (default `lite-dist` at the project root) and the JupyterLite heartbeat. Every app page returns 404 there. With `LITE_HOST` unset or no build, the button stays hidden.
+
+Each published lesson gets a browser copy with outputs stripped and a setup cell that installs `tzdata`, plus plotly 7.2.0 for lessons that use plotly. Lessons that import `pymongo` get no copy and no button, because they need a MongoDB server.
+
+Build in a separate environment that holds only the `lite` dependency group:
+
+```bash
+UV_PROJECT_ENVIRONMENT=.venv-lite uv run --frozen --no-default-groups --group lite \
+    python scripts/build_lite.py stage --content content --builds lite-builds
+UV_PROJECT_ENVIRONMENT=.venv-lite uv run --frozen --no-default-groups --group lite \
+    python scripts/build_lite.py activate --builds lite-builds --link lite-dist <build path>
+```
+
+`stage` prints the new build's path. `activate` points the `lite-dist` symlink at it and keeps the newest three builds. To roll back, activate an older build from `lite-builds/`. No restart is needed. For local testing, run the app with `LITE_HOST=lite.localhost:<port>` and open `http://lite.localhost:<port>/`.
+
+Learners' browsers load Pyodide from cdn.jsdelivr.net, plotly.js from cdn.plot.ly and plotly from PyPI.
+
+JupyterLite saves a learner's edited copy in their browser and keeps it after a rebuild. To get a newer version of a lesson, a learner downloads their edits if they want them, then deletes the file in JupyterLite's file browser and opens the lesson again.
+
 ## Security
 
 - Quiz answers are graded on the server. Correct answer indexes are not sent to the browser before submission.
@@ -315,6 +339,7 @@ digest in MongoDB, so a digest-based import can skip this step.
 - The branding route serves only the logo configured in `site.json`.
 - State-changing forms use CSRF protection. Passwords are hashed and session cookies are HTTP-only.
 - Lesson notebooks are trusted owner content rendered without escaping and imported only by the owner's CLI.
+- The JupyterLite hostname serves only static build files from inside the active build. coursedeck cookies set no `Domain`, so browsers never send them there.
 - Use a strong `SECRET_KEY`, HTTPS, restricted MongoDB access and a reelhost API key scoped to the intended videos in production.
 
 ## Screenshots
@@ -346,5 +371,6 @@ reelhost. The final quiz and certificate shots come from a local run using test 
 - `templates/` and `static/` hold the Jinja templates, CSS and JavaScript.
 - `scripts/import_content.py` is the owner-run content importer.
 - `scripts/validate_content.py` validates manifests, quizzes and notebooks without MongoDB.
+- `scripts/build_lite.py` stages and activates the JupyterLite build.
 - `scripts/new_course.py` and `scripts/new_lesson.py` scaffold unpublished content.
 - `tests/` contains unit and integration tests with a real local MongoDB test database.

@@ -24,6 +24,7 @@ from flask_login import current_user, login_required, login_user, logout_user
 from flask_wtf import CSRFProtect
 from pymongo.errors import DuplicateKeyError
 from waitress import serve
+from werkzeug.exceptions import RequestedRangeNotSatisfiable
 
 # Local
 from modules import (
@@ -48,6 +49,30 @@ from sources.functions import local_date
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
 init_errors(app)  # themed error pages for every HTTP status
+
+
+@app.before_request
+def serve_lite_host():
+    if not config.LITE_HOST or request.host != config.LITE_HOST:
+        return None
+    if request.path == "/":
+        response = redirect("/notebooks/index.html")
+    elif request.path == "/api/service-worker-heartbeat":
+        response = Response("ok", mimetype="text/plain")
+    else:
+        path = pages.lite_file(config.LITE_DIR, request.path[1:])
+        if path is None:
+            response = Response("Not found", status=404, mimetype="text/plain")
+        else:
+            try:
+                response = send_file(path)
+            except FileNotFoundError:
+                response = Response("Not found", status=404, mimetype="text/plain")
+            except RequestedRangeNotSatisfiable as error:
+                response = error.get_response()
+    response.headers["X-Robots-Tag"] = "noindex"
+    return response
+
 
 # CSRF protection for every POST form and rate limits on auth and final starts.
 csrf = CSRFProtect(app)
@@ -278,6 +303,7 @@ def _render_lesson(slug, quiz_result=None):
         following=following,
         video_url=video,
         colab_url=pages.colab_url(lesson_doc, site.load_site(pages.content_root())),
+        lite_url=pages.lite_url(lesson_doc, config.LITE_DIR, config.LITE_HOST),
         meta_description=lesson_doc["title"],
         quiz=quiz_doc,
         best=best,

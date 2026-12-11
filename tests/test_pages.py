@@ -1,18 +1,22 @@
+import json
 import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 
+import nbformat
 import pytest
 
 from coursedeck import app
 from modules import pages
 from modules.catalog import import_catalog
 from modules.content import discover
+from modules.lite import prepare_contents
 from modules.pages import done_slugs
 from modules.progress import course_progress, mark_done, record_visit, resume_lesson
 from modules.site import load_site
 
 FIXTURES = Path(__file__).parent / "fixtures"
+LITE_BASE_URL = "https://lite.localhost"
 
 
 @pytest.fixture
@@ -20,6 +24,124 @@ def content_db(db, monkeypatch):
     import_catalog(db, discover(FIXTURES), FIXTURES)
     monkeypatch.setattr("coursedeck.config.CONTENT_ROOT", str(FIXTURES))
     return db
+
+
+@pytest.fixture
+def lite_build(tmp_path, monkeypatch):
+    build = tmp_path / "build"
+    prepare_contents(FIXTURES, build / "files")
+    (build / "notebooks").mkdir()
+    (build / "notebooks/index.html").write_text("<title>JupyterLite</title>")
+    link = tmp_path / "lite-dist"
+    link.symlink_to(build, target_is_directory=True)
+    monkeypatch.setattr("coursedeck.config.LITE_DIR", str(link))
+    monkeypatch.setattr("coursedeck.config.LITE_HOST", "lite.localhost")
+    return build
+
+
+def test_lite_link_precedes_colab_in_both_notebook_action_groups(
+    client, content_db, lite_build, tmp_path, monkeypatch
+):
+    content = tmp_path / "content"
+    shutil.copytree(FIXTURES, content)
+    manifest = content / "site.json"
+    site = json.loads(manifest.read_text())
+    site["colab_repo"] = "owner/repo/main"
+    manifest.write_text(json.dumps(site))
+    monkeypatch.setattr("coursedeck.config.CONTENT_ROOT", str(content))
+    response = client.get("/lessons/first")
+    assert response.status_code == 200
+    page = response.get_data(as_text=True)
+    browser_link = (
+        f'href="{LITE_BASE_URL}/notebooks/index.html?path=first.ipynb" '
+        'target="_blank" rel="noopener">Open in browser'
+        '<span class="visually-hidden"> (opens in a new tab)</span>'
+    )
+    for group in ('class="overflow-menu"', 'class="notebook-files"'):
+        actions = page.split(group, 1)[1].split("</div>", 1)[0]
+        assert actions.index(browser_link) < actions.index("Open in Colab")
+
+
+@pytest.mark.parametrize("missing", ["file", "host"])
+def test_lite_link_is_hidden_without_a_file_or_host(
+    client, content_db, lite_build, monkeypatch, missing
+):
+    if missing == "file":
+        (lite_build / "files/first.ipynb").unlink()
+    else:
+        monkeypatch.setattr("coursedeck.config.LITE_HOST", None)
+    response = client.get("/lessons/first")
+    assert response.status_code == 200
+    assert "Open in browser" not in response.get_data(as_text=True)
+
+
+def test_lite_link_is_hidden_for_pymongo_lesson(
+    client, db, lite_build, tmp_path, monkeypatch
+):
+    content = tmp_path / "content"
+    shutil.copytree(FIXTURES, content)
+    source = content / "courses/term1/lessons/02-second/lesson.ipynb"
+    notebook = nbformat.read(source, as_version=4)
+    notebook.cells.append(nbformat.v4.new_code_cell("from pymongo import MongoClient"))
+    nbformat.write(notebook, source)
+    import_catalog(db, discover(content), content)
+    monkeypatch.setattr("coursedeck.config.CONTENT_ROOT", str(content))
+    build = tmp_path / "pymongo-build"
+    prepare_contents(content, build / "files")
+    monkeypatch.setattr("coursedeck.config.LITE_DIR", str(build))
+
+    response = client.get("/lessons/second")
+    assert response.status_code == 200
+    assert "Open in browser" not in response.get_data(as_text=True)
+    assert "Open in browser" in client.get("/lessons/first").get_data(as_text=True)
+
+
+def test_app_cookie_domains_are_unset(app):
+    assert app.config.get("SESSION_COOKIE_DOMAIN") is None
+    assert app.config.get("REMEMBER_COOKIE_DOMAIN") is None
+
+
+def test_lite_host_serves_build_files_and_heartbeat(client, lite_build):
+    root = client.get("/", base_url=LITE_BASE_URL)
+    assert root.status_code == 302
+    assert root.headers["Location"] == "/notebooks/index.html"
+
+    index = client.get("/notebooks/index.html", base_url=LITE_BASE_URL)
+    assert index.status_code == 200
+    assert index.data == b"<title>JupyterLite</title>"
+
+    heartbeat = client.get("/api/service-worker-heartbeat", base_url=LITE_BASE_URL)
+    assert heartbeat.status_code == 200
+    assert heartbeat.data == b"ok"
+
+    for response in (root, index, heartbeat):
+        assert response.headers["X-Robots-Tag"] == "noindex"
+        assert "Set-Cookie" not in response.headers
+
+
+def test_lite_host_rejects_app_routes_directories_and_path_escapes(
+    protected_client, content_db, lite_build, tmp_path
+):
+    outside = tmp_path / "coursedeck.py"
+    outside.write_text("outside the build")
+    (lite_build / "escape.py").symlink_to(outside)
+
+    for path in (
+        "/login", "/lessons/first", "/notebooks", "/%2e%2e/coursedeck.py", "/escape.py",
+    ):
+        response = protected_client.get(path, base_url=LITE_BASE_URL)
+        assert response.status_code == 404
+        assert response.mimetype == "text/plain"
+        assert response.headers["X-Robots-Tag"] == "noindex"
+        assert "Set-Cookie" not in response.headers
+    assert protected_client.post("/login", base_url=LITE_BASE_URL).status_code == 404
+
+
+def test_main_host_does_not_serve_lite_build(client, lite_build):
+    for path in (
+        "/notebooks/index.html", "/files/first.ipynb", "/api/service-worker-heartbeat",
+    ):
+        assert client.get(path).status_code == 404
 
 
 def test_landing_shows_open_course_and_links(client, content_db):

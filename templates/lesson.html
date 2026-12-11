@@ -41,11 +41,13 @@
                     <summary aria-label="Notebook actions">⋯</summary>
                     <div class="overflow-menu">
                         <a href="{{ url_for('download_notebook', slug=lesson.slug) }}">Download notebook</a>
+                        {% if lite_url %}<a href="{{ lite_url }}" target="_blank" rel="noopener">Open in browser<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}
                         {% if colab_url %}<a href="{{ colab_url }}" target="_blank" rel="noopener">Open in Colab<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}
                     </div>
                 </details>
                 <div class="notebook-files">
                     <a class="btn btn-line" href="{{ url_for('download_notebook', slug=lesson.slug) }}">Download notebook</a>
+                    {% if lite_url %}<a class="btn btn-line" href="{{ lite_url }}" target="_blank" rel="noopener">Open in browser<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}
                     {% if colab_url %}<a class="btn btn-line" href="{{ colab_url }}" target="_blank" rel="noopener">Open in Colab<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}
                 </div>
                 <button class="btn btn-line outline-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#course-outline" aria-controls="course-outline" aria-expanded="false">Course outline</button>

@@ -6,6 +6,7 @@ from urllib.parse import quote
 from modules import progress
 from modules.catalog import CatalogError
 from modules.content import resolve_inside
+from modules.lite import BROWSER_SLUG
 from sources import config
 
 
@@ -144,6 +145,26 @@ def colab_url(lesson, site):
         f"https://colab.research.google.com/github/{owner}/{repo}"
         f"/blob/{branch}/content/{path}"
     )
+
+
+def lite_file(lite_dir, relative):
+    """Return a build file that stays inside the active release directory."""
+    try:
+        path = resolve_inside(lite_dir, relative, "JupyterLite file")
+        return path if path.is_file() else None
+    except (CatalogError, OSError, RuntimeError, ValueError):
+        return None
+
+
+def lite_url(lesson, lite_dir, lite_host):
+    """Link to the browser copy when the active build contains one."""
+    slug = lesson["slug"]
+    if not lite_host or not BROWSER_SLUG.fullmatch(slug):
+        return None
+    filename = f"{slug}.ipynb"
+    if lite_file(lite_dir, f"files/{filename}") is None:
+        return None
+    return f"https://{lite_host}/notebooks/index.html?path={filename}"
 
 
 def course_file(content_root, course_slug, bucket, relative):

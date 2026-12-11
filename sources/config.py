@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 import pymongo
 from dotenv import load_dotenv
@@ -23,6 +24,10 @@ REGISTRATION_OPEN = os.environ.get("REGISTRATION_OPEN", "true").lower() == "true
 REELHOST_URL = os.environ.get("REELHOST_URL", "https://reelhost.amirinns.site")
 REELHOST_API_KEY = os.environ.get("REELHOST_API_KEY")
 CONTENT_ROOT = os.environ.get("CONTENT_ROOT", "content")
+LITE_DIR = os.environ.get(
+    "LITE_DIR", str(Path(__file__).resolve().parents[1] / "lite-dist")
+)
+LITE_HOST = os.environ.get("LITE_HOST")
 FINAL_KEYS_DIR = os.environ.get("FINAL_KEYS_DIR") or "private/finals"
 
 # Optional site-name override. Otherwise content/site.json supplies the brand.
