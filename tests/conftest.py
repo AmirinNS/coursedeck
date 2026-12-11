@@ -68,7 +68,8 @@ def client(db):
 @pytest.fixture
 def logged_in_client(client):
     """Test client with a registered, logged-in user."""
-    client.post("/register", data={"email": "user@example.com", "password": "password123"})
+    client.post("/register", data={"email": "user@example.com", "password": "password123",
+                                       "password_confirm": "password123"})
     return client
 
 

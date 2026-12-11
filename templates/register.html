@@ -16,6 +16,15 @@
                autocomplete="new-password" aria-describedby="passwordHelp">
         <div id="passwordHelp" class="form-text">At least 8 characters.</div>
       </div>
+      <div class="mb-3">
+        <label for="password_confirm" class="form-label">Confirm password</label>
+        <input id="password_confirm" type="password" name="password_confirm" class="form-control" required
+               autocomplete="new-password">
+      </div>
+      <div class="form-check mb-3">
+        <input id="show-password" class="form-check-input" type="checkbox" data-reveal-password>
+        <label for="show-password" class="form-check-label">Show password</label>
+      </div>
       <button class="btn btn-primary w-100" type="submit">Register</button>
     </form>
     <p class="small mt-3 mb-0">Already have an account? <a href="{{ url_for('login') }}">Log in</a>.</p>

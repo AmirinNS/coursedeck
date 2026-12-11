@@ -470,6 +470,9 @@ def register():
         if len(password) < users.MIN_PASSWORD_LEN:
             flash(f"Password must be at least {users.MIN_PASSWORD_LEN} characters.", "danger")
             return render_template("register.html")
+        if request.form.get("password_confirm", "") != password:
+            flash("Passwords do not match.", "danger")
+            return render_template("register.html")
         try:
             users.create_user(db, email, password)
         except DuplicateKeyError:

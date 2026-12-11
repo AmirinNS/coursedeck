@@ -291,7 +291,10 @@ def register(client, email="final@example.com"):
     token = csrf_token(client.get("/register"))
     response = client.post(
         "/register",
-        data={"email": email, "password": "password123", "csrf_token": token},
+        data={
+            "email": email, "password": "password123",
+            "password_confirm": "password123", "csrf_token": token,
+        },
     )
     assert response.status_code == 302
     return token

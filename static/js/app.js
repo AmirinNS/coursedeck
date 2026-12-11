@@ -230,3 +230,13 @@ document.addEventListener("focusin", (event) => {
 
 applyTheme();
 updateScrollboxes();
+
+// "Show password" switches every password field in its form between hidden and visible.
+document.querySelectorAll("[data-reveal-password]").forEach((toggle) => {
+    const fields = toggle.form?.querySelectorAll('input[name^="password"]') ?? [];
+    const sync = () => fields.forEach((field) => { field.type = toggle.checked ? "text" : "password"; });
+    toggle.addEventListener("change", sync);
+    // Hide the passwords again before submit so browsers store them as passwords.
+    toggle.form?.addEventListener("submit", () => { toggle.checked = false; sync(); });
+    sync();
+});

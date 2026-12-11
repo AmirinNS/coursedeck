@@ -165,6 +165,7 @@ def test_missing_name_asks_on_account_then_finishes_the_claim(
         data={
             "email": "new@example.com",
             "password": "password123",
+            "password_confirm": "password123",
             "csrf_token": token,
         },
     )
