@@ -3,6 +3,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from sources.functions import utcnow
 
+MIN_PASSWORD_LEN = 8
+
 
 def create_user(db, email, password):
     """Insert a user with a hashed password; returns inserted_id."""
@@ -16,6 +18,22 @@ def create_user(db, email, password):
 
 def get_by_email(db, email):
     return db.users.find_one({"email": email.strip().lower()})
+
+
+def list_accounts(db):
+    """Return every account's email and creation time, oldest first."""
+    return list(
+        db.users.find({}, {"_id": 0, "email": 1, "created_at": 1}).sort("created_at", 1)
+    )
+
+
+def set_password(db, email, password):
+    """Replace a user's password hash; returns False when no user has that email."""
+    result = db.users.update_one(
+        {"email": email.strip().lower()},
+        {"$set": {"password_hash": generate_password_hash(password)}},
+    )
+    return result.matched_count == 1
 
 
 def set_display_name(db, user_id, display_name):

@@ -91,8 +91,6 @@ db.final_attempts.create_index([("user_id", 1), ("final_slug", 1), ("started_at"
 db.certificates.create_index("id", unique=True)
 db.certificates.create_index([("user_id", 1), ("course_slug", 1)], unique=True)
 
-MIN_PASSWORD_LEN = 8
-
 
 def _safe_next(target):
     # Only same-host relative paths; browsers treat backslashes as slashes.
@@ -469,8 +467,8 @@ def register():
         if not email or not password:
             flash("Email and password are required.", "danger")
             return render_template("register.html")
-        if len(password) < MIN_PASSWORD_LEN:
-            flash(f"Password must be at least {MIN_PASSWORD_LEN} characters.", "danger")
+        if len(password) < users.MIN_PASSWORD_LEN:
+            flash(f"Password must be at least {users.MIN_PASSWORD_LEN} characters.", "danger")
             return render_template("register.html")
         try:
             users.create_user(db, email, password)

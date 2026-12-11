@@ -338,6 +338,7 @@ JupyterLite saves a learner's edited copy in their browser and keeps it after a 
 - Course assets and data resolve inside both the selected bucket and course directory. Traversal, symlink aliases and symlink loops return 404. Inline SVG responses use a CSP sandbox.
 - The branding route serves only the logo configured in `site.json`.
 - State-changing forms use CSRF protection. Passwords are hashed and session cookies are HTTP-only.
+- There is no web password reset. The owner runs `scripts/reset_password.py --list` to find an account and `--email <address>` to set a new password at a hidden prompt.
 - Lesson notebooks are trusted owner content rendered without escaping and imported only by the owner's CLI.
 - The JupyterLite hostname serves only static build files from inside the active build. coursedeck cookies set no `Domain`, so browsers never send them there.
 - Use a strong `SECRET_KEY`, HTTPS, restricted MongoDB access and a reelhost API key scoped to the intended videos in production.
@@ -372,5 +373,6 @@ reelhost. The final quiz and certificate shots come from a local run using test 
 - `scripts/import_content.py` is the owner-run content importer.
 - `scripts/validate_content.py` validates manifests, quizzes and notebooks without MongoDB.
 - `scripts/build_lite.py` stages and activates the JupyterLite build.
+- `scripts/reset_password.py` lists accounts and sets a new password for one (owner-run).
 - `scripts/new_course.py` and `scripts/new_lesson.py` scaffold unpublished content.
 - `tests/` contains unit and integration tests with a real local MongoDB test database.
