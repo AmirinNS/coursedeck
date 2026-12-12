@@ -71,6 +71,31 @@ def test_issue_snapshots_name_course_date_count_and_final_score(complete_catalog
     assert certificate.find(db, issued["id"]) == issued
 
 
+def test_higher_failing_score_does_not_block_a_certificate(complete_catalog):
+    db, user_id = complete_catalog
+    passing = {"score": 2, "total": 3, "passed": True}
+    failing = {"score": 3, "total": 4, "passed": False}
+    db.final_attempts.insert_many(
+        [
+            {
+                "user_id": user_id,
+                "final_slug": COURSE,
+                "submitted_at": datetime.fromisoformat("2026-12-11T00:00:00+00:00"),
+                "result": result,
+                "score_fraction": result["score"] / result["total"],
+            }
+            for result in (passing, failing)
+        ]
+    )
+
+    assert final.best_result(db, user_id, COURSE) == failing
+    assert completion.course_complete(db, user_id, COURSE)
+    issued = certificate.issue(db, user_id, COURSE)
+    assert issued["final_result"] == passing
+    assert certificate.issue(db, user_id, COURSE) == issued
+    assert db.certificates.count_documents({"user_id": user_id, "course_slug": COURSE}) == 1
+
+
 def test_issue_is_idempotent_survives_unmark_and_insert_race(complete_catalog):
     db, user_id = complete_catalog
     pass_final(db, user_id)

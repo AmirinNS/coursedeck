@@ -246,12 +246,15 @@ def submit_attempt(db, user_id, course_slug, attempt_id, answers):
     return updated["result"] if updated else None
 
 
-def best_result(db, user_id, course_slug):
-    """Read the best finished attempt without a second write on submission."""
+def best_result(db, user_id, course_slug, *, passed_only=False):
+    """Read the highest scoring finished attempt, optionally requiring a pass."""
     if user_id is None:
         return None
+    query = {"user_id": user_id, "final_slug": course_slug, "submitted_at": {"$ne": None}}
+    if passed_only:
+        query["result.passed"] = True
     attempt = db.final_attempts.find_one(
-        {"user_id": user_id, "final_slug": course_slug, "submitted_at": {"$ne": None}},
+        query,
         {"result.score": 1, "result.total": 1, "result.passed": 1},
         sort=[("score_fraction", -1), ("result.passed", -1), ("started_at", -1)],
     )

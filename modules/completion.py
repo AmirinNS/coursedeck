@@ -12,5 +12,4 @@ def course_complete(db, user_id, course_slug):
         return False
     if final.summary(db, course_slug) is None:
         return True
-    best = final.best_result(db, user_id, course_slug)
-    return best is not None and best["passed"]
+    return final.best_result(db, user_id, course_slug, passed_only=True) is not None

@@ -264,6 +264,13 @@ Each phase that changes content or import code deploys the same way:
 → Verify: existing learner progress is intact after each deploy, and a certificate can be issued
 live after Phase D.
 
+Local closeout (2026-12-11). Ruff, six Node tests, public content validation, and 57 Python
+tests that do not require MongoDB passed. A Flask route check verified the duplicate final
+submission's HTTP 409 copy. An isolated certificate check reproduced and verified the fix for
+a higher failing score that hid a passing attempt. The full pytest suite then passed against
+local MongoDB (206 passed), and the certificate regression failed on the pre-fix modules. The
+local learner walkthrough is still pending.
+
 ## Content
 
 Course material is a separate effort with its own plan: `plans/coursedeck-content.md`

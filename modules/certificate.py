@@ -23,7 +23,7 @@ def issue(db, user_id, course_slug):
     ):
         return None
     best = (
-        final.best_result(db, user_id, course_slug)
+        final.best_result(db, user_id, course_slug, passed_only=True)
         if final.summary(db, course_slug) is not None
         else None
     )
