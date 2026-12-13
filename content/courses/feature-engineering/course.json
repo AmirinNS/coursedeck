@@ -1,0 +1,8 @@
+{
+  "title": "Feature Engineering",
+  "summary": "Build, check, and select features from tabular and event data, then document a reusable feature pipeline for new rows.",
+  "level": "Intermediate",
+  "hours": 6.0,
+  "order": 8,
+  "published": false
+}
