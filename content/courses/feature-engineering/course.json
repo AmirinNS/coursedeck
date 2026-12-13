@@ -4,5 +4,6 @@
   "level": "Intermediate",
   "hours": 6.0,
   "order": 8,
-  "published": false
+  "published": true,
+  "recommended_next": "clustering-pattern-mining"
 }

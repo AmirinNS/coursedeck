@@ -4,5 +4,6 @@
   "level": "Intermediate",
   "hours": 5.5,
   "order": 7,
-  "published": true
+  "published": true,
+  "recommended_next": "feature-engineering"
 }
