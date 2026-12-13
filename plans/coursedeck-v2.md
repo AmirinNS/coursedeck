@@ -268,8 +268,16 @@ Local closeout (2026-12-11). Ruff, six Node tests, public content validation, an
 tests that do not require MongoDB passed. A Flask route check verified the duplicate final
 submission's HTTP 409 copy. An isolated certificate check reproduced and verified the fix for
 a higher failing score that hid a passing attempt. The full pytest suite then passed against
-local MongoDB (206 passed), and the certificate regression failed on the pre-fix modules. The
-local learner walkthrough is still pending.
+local MongoDB (206 passed), and the certificate regression failed on the pre-fix modules.
+
+Local learner walkthrough (2026-12-13), development server on the fixture catalog with a
+throwaway database. A new account resumed to the last visited lesson, opened both lessons
+(the video fell back to the written lesson with no reelhost key), failed the final at 1 of 3,
+got the 409 copy on a repeat submission, retried with a new draw and passed at 3 of 3, and
+earned exactly one certificate whose public link opened while logged out. Claiming without a
+display name sent the learner to the account page and back to press Claim again; saving the name
+from that prompt now issues the certificate in the same step.
+The live walkthrough on production is still pending.
 
 ## Content
 

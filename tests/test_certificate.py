@@ -214,29 +214,49 @@ def test_missing_name_asks_on_account_then_finishes_the_claim(
     assert asked.location.startswith("/account?next=")
     account = protected_client.get(asked.location)
     assert b"Display name" in account.data
-    assert b"next" in account.data
+    assert b'name="next" value="/courses/analytics"' in account.data
+    assert b'name="claim" value="analytics"' in account.data
+    assert b"Save name and claim certificate" in account.data
+
+    # A claim for a course the learner has not finished only saves the name.
+    not_done = protected_client.post(
+        "/account",
+        data={
+            "display_name": "New Learner",
+            "csrf_token": csrf_token(account),
+            "next": "/courses/term1",
+            "claim": "term1",
+        },
+    )
+    assert not_done.status_code == 302
+    assert not_done.location == "/courses/term1"
+    assert db.certificates.count_documents({}) == 0
+
+    # Saving the name from the claim prompt finishes the claim in one step.
     saved = protected_client.post(
         "/account",
         data={
             "display_name": "New Learner",
             "csrf_token": csrf_token(account),
             "next": "/courses/analytics",
+            "claim": "analytics",
         },
     )
     assert saved.status_code == 302
-    # A browser follows the redirect with GET, so it must land on a page
-    # that offers the claim button, not on the POST-only claim action.
-    landed = protected_client.get(saved.location)
-    assert landed.status_code == 200
-    assert b"Claim certificate" in landed.data
-    claimed = protected_client.post(
-        "/courses/analytics/certificate", data={"csrf_token": csrf_token(landed)}
-    )
-    assert claimed.status_code == 302
-    assert claimed.location.startswith("/certificates/")
+    assert saved.location.startswith("/certificates/")
     issued = db.certificates.find_one()
     assert issued["display_name"] == "New Learner"
-    assert b"New Learner" in protected_client.get(claimed.location).data
+    assert b"New Learner" in protected_client.get(saved.location).data
+    assert db.certificates.count_documents({}) == 1
+
+    # The course page now links to the certificate, and a repeat claim reuses it.
+    assert saved.location.encode() in protected_client.get("/courses/analytics").data
+    again = protected_client.post(
+        "/courses/analytics/certificate",
+        data={"csrf_token": csrf_token(account)},
+    )
+    assert again.location == saved.location
+    assert db.certificates.count_documents({}) == 1
 
 
 def test_claim_csrf_and_sign_in(protected_client, catalog):

@@ -14,10 +14,11 @@
         <form method="post" action="{{ url_for('account') }}" class="account-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            {% if claim %}<input type="hidden" name="claim" value="{{ claim }}">{% endif %}
             <label for="display_name">Display name</label>
             <input class="form-control" id="display_name" name="display_name" value="{{ display_name }}" minlength="1" maxlength="80" required autocomplete="name" aria-describedby="display-name-help">
             <p class="muted mt-2 mb-3" id="display-name-help">1 to 80 characters. Spaces at the start and end are removed.</p>
-            <button class="btn btn-cd" type="submit">Save name</button>
+            <button class="btn btn-cd" type="submit">{% if claim %}Save name and claim certificate{% else %}Save name{% endif %}</button>
             <a class="btn btn-line" href="{{ url_for('account_certificates') }}">My certificates</a>
         </form>
     </section>

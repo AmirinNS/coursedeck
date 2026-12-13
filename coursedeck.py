@@ -510,11 +510,25 @@ def account():
         if error:
             flash(error, "danger")
         else:
+            # Saving the name from the claim prompt finishes that claim in this POST.
+            claim_slug = request.form.get("claim")
+            if claim_slug and final.published_course(db, claim_slug) is not None:
+                issued = certificate.for_course(
+                    db, user_id, claim_slug
+                ) or certificate.issue(db, user_id, claim_slug)
+                if issued is not None:
+                    return redirect(
+                        url_for("public_certificate", certificate_id=issued["id"])
+                    )
             return redirect(_safe_next(request.form.get("next")) or url_for("account"))
+    claim_slug = request.args.get("claim")
     return render_template(
         "account.html",
         display_name=current_user.doc.get("display_name", ""),
         next=_safe_next(request.args.get("next")),
+        claim=claim_slug
+        if claim_slug and final.published_course(db, claim_slug) is not None
+        else None,
     )
 
 
@@ -540,8 +554,9 @@ def claim_certificate(course_slug):
         return redirect(
             url_for(
                 "account",
-                # Back to the course page, whose button POSTs the claim with CSRF.
+                # Saving the name issues the certificate; next is the fallback.
                 next=url_for("course", course_slug=course_slug),
+                claim=course_slug,
             )
         )
     issued = certificate.issue(db, user_id, course_slug)
