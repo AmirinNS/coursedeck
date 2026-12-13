@@ -1,0 +1,8 @@
+{
+  "title": "Clustering and Pattern Mining",
+  "summary": "Mine association rules with Apriori, cluster data with K-means, hierarchical, DBSCAN, and Gaussian mixtures, validate stability, and write actionable segment profiles in Python.",
+  "level": "Intermediate",
+  "hours": 5.5,
+  "order": 9,
+  "published": false
+}
