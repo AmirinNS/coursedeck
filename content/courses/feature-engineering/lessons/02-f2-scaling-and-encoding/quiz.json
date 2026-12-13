@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "Route lengths are nonnegative with a long right tail and include zero. The route branch must compress that tail before any fitted scaling and keep zero at zero at the compression step. Most masses cluster together, with a few extreme loads. Which preprocessing plan meets these goals?",
+      "choices": [
+        "Standard-scale the raw routes and robust-scale mass using the training median and interquartile range",
+        "Apply log1p to the routes and min-max scale mass using the training extrema",
+        "Apply log1p to the routes before standard scaling and robust-scale mass using the training median and interquartile range",
+        "Min-max scale the routes and standard-scale mass using the training mean and standard deviation"
+      ],
+      "answer": 2,
+      "explanation": "Log1p compresses large nonnegative route values and sends zero to zero before the scaler. The training median and interquartile range are less sensitive to extreme masses than the mean and standard deviation."
+    },
+    {
+      "question": "In scikit-learn 1.10.0, a training-fitted OneHotEncoder with handle_unknown=\"ignore\" has depot columns Bay then Hill, with no column dropped. An OrdinalEncoder uses the declared order routine, prompt, urgent and codes from zero. What are the three outputs, in the order Bay, Hill, handling code, for a later Pier booking marked urgent?",
+      "choices": [
+        "[0, 0, 2]",
+        "[0, 1, 2]",
+        "[0, 0, 3]",
+        "[0, 0, 1]"
+      ],
+      "answer": 0,
+      "explanation": "Pier is absent from the learned depot vocabulary and sets both depot indicators to zero. Urgent is the third band in the declared order, so its code is 2."
+    },
+    {
+      "question": "A training split and a later split have no senders in common. A Pipeline contains a ColumnTransformer with a numeric scaler and a depot encoder. Which workflow produces later rows in the feature space the model saw during training?",
+      "choices": [
+        "Fit separate pipelines on the two splits, then reorder the later columns to match training",
+        "Fit the scaler on training rows and the depot encoder on both splits, then transform both splits",
+        "Fit both steps on the later split, then transform training rows with those fitted steps",
+        "Fit the enclosing pipeline on training rows, then call transform on the later rows using that fitted pipeline"
+      ],
+      "answer": 3,
+      "explanation": "Fit learns the scaler statistics and encoder vocabulary from training. Transform applies those same parameters and column definitions to later rows."
+    },
+    {
+      "question": "Raw Euclidean distance over route in km and mass in kg puts Elm first. The transformed output order is mass__mass_kg, route__route_km. The absolute gaps from the reference are Elm (1.5, 0.2) and Pine (0.4, 0.9), in that order. Use Euclidean distance with equal weights on the outputs. What explains the new nearest match?",
+      "choices": [
+        "Elm stays first because its route gap is 0.2",
+        "Pine ranks first because its smaller mass gap outweighs its larger route gap",
+        "Pine ranks first because its smaller route gap outweighs its larger mass gap",
+        "Elm stays first because its mass gap is 0.2"
+      ],
+      "answer": 1,
+      "explanation": "Pine's squared distance is 0.4² + 0.9² = 0.97 versus 1.5² + 0.2² = 2.29 for Elm. The names identify the first gap as mass."
+    }
+  ]
+}

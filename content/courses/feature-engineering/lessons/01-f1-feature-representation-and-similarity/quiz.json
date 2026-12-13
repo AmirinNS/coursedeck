@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "A dispatcher wants to compare bookings when they are accepted and later study which pickups missed their promised window. The route estimate is known at acceptance. The driver's arrival time is recorded during pickup. Which table design supports both tasks?",
+      "choices": [
+        "Make one row per driver shift and use that shift's final pickup record for each comparison",
+        "Make one row per accepted booking, compare using the route estimate, and record the miss outcome separately after the promised window closes",
+        "Make one row per accepted booking and compare using the driver's arrival time once the pickup is complete",
+        "Make one row per promised window and assign its miss outcome as soon as the booking is accepted"
+      ],
+      "answer": 1,
+      "explanation": "The booking is the unit of comparison. The route estimate is known at acceptance. The miss outcome uses the driver's arrival relative to the window close and is recorded later."
+    },
+    {
+      "question": "Several teams report counts for the same service types. A planner wants to find teams with a similar relative mix of services, even if one team handles many more jobs. All count profiles have at least one positive count. What should the planner rank?",
+      "choices": [
+        "Euclidean distance between the raw count profiles, smallest first",
+        "Jaccard similarity between the sets of services with positive counts, largest first",
+        "Absolute difference between total job counts, smallest first",
+        "Cosine similarity between the count profiles, largest first"
+      ],
+      "answer": 3,
+      "explanation": "Cosine compares the direction of the count vectors. Multiplying every count by the same positive factor leaves the mix and the cosine score unchanged."
+    },
+    {
+      "question": "A reference booking is 9 km and 3 kg. Ash is 9 km and 10 kg. Elm is 13 km and 3 kg. Use Euclidean distance on the two raw numbers with no scaling. Which candidate ranks first with route in kilometres, and which ranks first if only route is converted to metres?",
+      "choices": [
+        "Elm in kilometres, Ash in metres",
+        "Ash in kilometres, Elm in metres",
+        "Elm in both units",
+        "Ash in both units"
+      ],
+      "answer": 0,
+      "explanation": "In kilometres, Elm's distance is 4 and Ash's is 7. Converting route to metres makes Elm's numeric gap 4000 while Ash's stays 7."
+    },
+    {
+      "question": "A reference booking has an empty tag set and service counts (0, 0). A candidate has the tag upright and service counts (2, 1) in the same order. Under the lesson's evidence rules, what should the audit report for Jaccard tag similarity and cosine service similarity, respectively?",
+      "choices": [
+        "Insufficient evidence for both comparisons",
+        "Zero for both comparisons",
+        "Zero for tags and insufficient evidence for the service mix",
+        "Insufficient evidence for tags and zero for the service mix"
+      ],
+      "answer": 2,
+      "explanation": "The tag union contains upright and the intersection is empty, so Jaccard is zero. The reference service vector has norm zero, so its cosine score is undefined."
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "A booking uses its sender's pickups completed in [cutoff - 30d, cutoff) whose final record was available strictly before cutoff. Times are in UTC, and d means a 24-hour day. Which pickup qualifies? All times are relative to the booking cutoff.",
+      "choices": [
+        "Completed 11 days before cutoff and recorded at cutoff",
+        "Completed 30 days before cutoff and recorded 29 days before cutoff",
+        "Completed 31 days before cutoff and recorded 25 days before cutoff",
+        "Completed 3 hours before cutoff and recorded 1 hour after cutoff"
+      ],
+      "answer": 1,
+      "explanation": "A completion exactly 30 days earlier qualifies because the lower bound includes it. Its record was also available before the cutoff."
+    },
+    {
+      "question": "For a Tuesday booking at noon UTC, the event filter has already kept the two eligible pickups. They finished 36 and 60 hours before booking and cost 11 and 17 dollars. With Monday coded 0 and days of 24 hours, what are the booking weekday code, recency in days and total eligible fees, in that order?",
+      "choices": [
+        "1, 2.5 days, 28 dollars",
+        "0, 1.5 days, 28 dollars",
+        "1, 1.5 days, 28 dollars",
+        "1, 1.5 days, 11 dollars"
+      ],
+      "answer": 2,
+      "explanation": "Tuesday has code 1. The most recent pickup is 36 hours earlier, which is 1.5 days. The fees add to 28 dollars."
+    },
+    {
+      "question": "A dashboard shows a late-pickup rate of 0 for a sender with no eligible completed pickups. The rate is the fraction of eligible completed pickups that were late. Which correction makes this row distinguishable from a sender with pickups that were all on time?",
+      "choices": [
+        "Keep the rate at 0 and set the no-history flag to 1",
+        "Set the rate to 1 and the no-history flag to 1",
+        "Use the overall fleet rate and set the no-history flag to 0",
+        "Leave the rate missing and set the no-history flag to 1"
+      ],
+      "answer": 3,
+      "explanation": "With no eligible pickups the denominator is zero. A measured rate of zero requires a positive count and no late pickups."
+    },
+    {
+      "question": "An event join must preserve one feature row for each input booking. Which audit fixture can expose both a booking disappearing and one appearing more than once?",
+      "choices": [
+        "Use one booking with no eligible pickups and another with several. Compare the input and output booking IDs and require each input ID to appear once",
+        "Use two bookings with one eligible pickup each and compare the total pickup count with the input event count",
+        "Use one booking with several eligible pickups and check that the aggregate fees match",
+        "Use several bookings with identical histories and compare the average recency before and after the join"
+      ],
+      "answer": 0,
+      "explanation": "The empty history tests whether the join keeps the booking. Several matching events test whether it emits more than one row. Checking each ID catches both even if the total row count stays the same."
+    }
+  ]
+}

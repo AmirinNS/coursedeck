@@ -1,0 +1,257 @@
+{
+  "title": "Feature Engineering final quiz",
+  "pass_percent": 70,
+  "questions_per_attempt": 12,
+  "questions": [
+    {
+      "id": "fe-f01",
+      "question": "At booking acceptance a dispatcher needs to find pickups with the largest share of shared equipment requirements relative to all requirements in the pair. The booking row has requested handling tags and estimated mass at acceptance, plus tags the driver adds during pickup and a miss label recorded after the promised window. Which search should run at acceptance?",
+      "choices": [
+        "Rank by Jaccard similarity of requested and driver-added handling tags",
+        "Rank by Euclidean distance on estimated mass and use the miss label to break ties",
+        "Rank by Jaccard similarity of the requested handling tags known at acceptance",
+        "Rank by Euclidean distance on estimated mass alone"
+      ]
+    },
+    {
+      "id": "fe-f02",
+      "question": "At acceptance, a reference booking is (18 km, 6 kg) with tags upright and covered. Lark is (20 km, 7 kg) with tag seal. Wren is (23 km, 6 kg) with tag upright. Lark gains upright and covered during pickup. With no scaling, rank by Euclidean route-and-mass distance, then separately by Jaccard tag similarity. Use only inputs known at acceptance. How does the nearest match change?",
+      "choices": [
+        "Lark to Wren. Lark has the shorter route-and-mass distance, while Wren shares a reference tag available at acceptance",
+        "Lark to Lark. The tags added during pickup give Lark the higher overlap",
+        "Wren to Wren. Matching the reference mass exactly makes Wren the closest numeric match",
+        "Lark to neither. A candidate must share every tag to score on tag similarity"
+      ]
+    },
+    {
+      "id": "fe-f03",
+      "question": "Three service-count profiles, in the same service order, are Juniper (2, 6, 0), Alder (0, 0, 0) and Moss (3, 0, 9). The reference is (3, 9, 0). Which report finds the closest relative mix regardless of volume and follows the lesson's rule for profiles with no evidence?",
+      "choices": [
+        "Use cosine similarity, put Juniper first, and give Alder a score of zero",
+        "Use Euclidean distance on the raw counts, put Juniper first, and keep all candidates in the ranking",
+        "Use Jaccard similarity on the service types with positive counts, put Juniper first, and give Alder a score of zero",
+        "Use cosine similarity, put Juniper first, and leave Alder unscored"
+      ]
+    },
+    {
+      "id": "fe-f04",
+      "question": "The reference booking is 15 km and 2 kg. Birch is 18 km and 2 kg. Cedar is 15 km and 6 kg. Use Euclidean distance on the displayed numbers without scaling. With 1000 metres per kilometre and 1000 grams per kilogram, which conversion changes the first-ranked candidate from the original using km and kg?",
+      "choices": [
+        "Convert kilograms to grams only",
+        "Convert kilometres to metres only",
+        "Convert both fields to the smaller units",
+        "Keep both original units and reverse the feature order"
+      ]
+    },
+    {
+      "id": "fe-f05",
+      "question": "An equipment matcher ranks bookings by Jaccard similarity of requested handling tags. For one pair, both tag sets are confirmed empty. How should their score appear in an audit?",
+      "choices": [
+        "As 1 because the two sets contain exactly the same tags",
+        "As 0 because the pair has no shared tag",
+        "As undefined because there are no tags in the union to compare",
+        "As 0.5 to place the pair between matches and mismatches"
+      ]
+    },
+    {
+      "id": "fe-f06",
+      "question": "A route branch uses scikit-learn 1.10.0 MinMaxScaler with feature_range=(0, 1) and clip=False. Training routes run from 12 to 48 km. A later batch includes 57 and 72 km. The pipeline must stay fitted on training rows only. What is the scaled output for 57 km?",
+      "choices": [
+        "1.00, the upper end of the training range",
+        "0.75, using the maximum in the later batch",
+        "0.79, dividing the route by the later maximum",
+        "1.25, which lies above the fitted training range"
+      ]
+    },
+    {
+      "id": "fe-f07",
+      "question": "Nonnegative routes have a long right tail, and masses include a few extreme loads. The team wants to compress the route tail before scaling and limit how much extreme loads affect fitted mass scaling. Raw Euclidean distance puts Flint first. A trial uses log1p then standard scaling for routes and median and interquartile-range scaling for mass, fitting on training rows only. Squared gaps in output order route__route_km, mass__mass_kg are Birch (0.04, 0.81) and Flint (1.44, 0.16). Which recommendation meets both scaling goals and explains the trial ranking under equal weights?",
+      "choices": [
+        "Keep the trial transforms. Birch wins because its scaled mass gap is smaller",
+        "Keep the trial transforms. Birch's route advantage outweighs Flint's mass advantage",
+        "Switch mass to min-max scaling to reduce the effect of extremes. In the trial, Birch wins on the route column",
+        "Use standard scaling alone for the same route tail compression. In the trial, Birch wins on the route column"
+      ]
+    },
+    {
+      "id": "fe-f08",
+      "question": "A model's depot branch uses scikit-learn 1.10.0 OneHotEncoder with handle_unknown=\"ignore\" and no dropped column. Training rows contain only Grove and Ridge. Later rows also contain Cove. The model needs the same depot inputs at training and prediction. How should Cove be processed?",
+      "choices": [
+        "Fit on training rows only and use [0, 0] in the existing Grove and Ridge columns",
+        "Fit on training and later rows together, then add a Cove column for later predictions",
+        "Fit on training rows only and mark the closest depot's column for Cove",
+        "Fit the encoder again on later rows and use its new vocabulary for later predictions"
+      ]
+    },
+    {
+      "id": "fe-f09",
+      "question": "A dispatcher specifies the handling order deferred, same-day, immediate. She wants one numeric column where moving one step up in priority always adds exactly 1, starting at 0 for the lowest band. Which encoding meets that contract?",
+      "choices": [
+        "Use three one-hot columns in priority order",
+        "Assign deferred 0, same-day 1 and immediate 3",
+        "Assign deferred 0, same-day 1 and immediate 2",
+        "Assign codes from 0 in alphabetical label order"
+      ]
+    },
+    {
+      "id": "fe-f10",
+      "question": "A reference booking is routine. Elm is urgent and Reed is prompt. Their absolute gaps on the scaled route column are 0.3 and 0.8, respectively. With three full one-hot band columns, Elm is nearest by Euclidean distance. The replacement pipeline outputs band__handling_band first (routine 0, prompt 1, urgent 2), then route__route_km, which is unchanged. What explains the ranking with equal weights on these outputs?",
+      "choices": [
+        "Elm stays first because the band gap is 1 for both candidates",
+        "Reed becomes first because its band gap is 1 while Elm's is 2",
+        "Reed becomes first because its route gap is 1 while Elm's is 2",
+        "Elm stays first because one-hot and ordinal codes give the same distances between these bands"
+      ]
+    },
+    {
+      "id": "fe-f11",
+      "question": "A scale records net packing mass in kg. A reading of 0 is a measured result. A blank means the scan failed. In scikit-learn 1.10.0, a median SimpleImputer fits on training rows only, with readings 0, 4, 14 and one blank stored as NaN. Later rows contain 24, a blank and a measured 0. What are the outputs for the later blank and later zero, in that order?",
+      "choices": [
+        "4 kg and 0 kg",
+        "9 kg and 4 kg",
+        "0 kg and 0 kg",
+        "9 kg and 0 kg"
+      ]
+    },
+    {
+      "id": "fe-f12",
+      "question": "A training-fitted MissingIndicator in scikit-learn 1.10.0 uses features=\"all\" on original mass in kg and volume in litres, in that order. Blanks are NaN, and zero is a valid reading. Mass was complete in training. Later, row K has mass 0 and blank volume, while row N has blank mass and volume 8. What are their flag rows?",
+      "choices": [
+        "K [1, 1] and N [1, 0]",
+        "K [0, 1] and N [0, 0]",
+        "K [1, 0] and N [0, 1]",
+        "K [0, 1] and N [1, 0]"
+      ]
+    },
+    {
+      "id": "fe-f13",
+      "question": "Training masses are 4, 11 and 16 kg. Validation masses are 5, 8 and 19 kg. The team will compare a median SimpleImputer with a fixed fill of 10 kg. For both rules, it hides the known validation readings of 5 and 8 kg. Which fit and scoring plan gives the median rule's valid mean absolute recovery error?",
+      "choices": [
+        "Fit on training plus the visible 19 kg reading. Score the two hidden readings for an error of 7 kg",
+        "Fit on training only. Score all validation readings for an error of 3 kg",
+        "Fit on training only. Score the two hidden readings for an error of 4.5 kg",
+        "Fit on the original validation rows. Score the two hidden readings for an error of 1.5 kg"
+      ]
+    },
+    {
+      "id": "fe-f14",
+      "question": "In scikit-learn 1.10.0, a default MissingIndicator fits on original mass and volume readings, with NaN marking missing values. Training has some missing mass and no missing volume. A later row is the first with missing volume, and no settings are overridden. What happens when the fitted indicator transforms it?",
+      "choices": [
+        "It adds a volume flag and returns two columns",
+        "It raises an error because volume is newly missing",
+        "It returns only a mass flag without an error",
+        "It treats the missing volume as an observed zero"
+      ]
+    },
+    {
+      "id": "fe-f15",
+      "question": "A team fits two imputation rules on training data only and tests them on the same known validation readings within each mask, scoring only hidden rows. A training median works better when the mask samples all parcel sizes. A fixed fill works better when the mask targets bulky parcels. New scanner failures mostly affect bulky parcels. What conclusion fits the evidence?",
+      "choices": [
+        "The targeted mask is more relevant to the outage because it tests a mix of hidden readings closer to the actual failures",
+        "The mask sampled across all sizes should decide the fill because selecting on parcel size makes the targeted test invalid",
+        "Average the two rankings equally because each mask tests the same pair of fitted rules",
+        "Use the median because it was estimated from training data and the competing fill is fixed"
+      ]
+    },
+    {
+      "id": "fe-f16",
+      "question": "For one sender, include pickups completed in [cutoff - 30d, cutoff) whose record was available strictly before cutoff. Use UTC and 24-hour days. A completed 720 hours before cutoff and was recorded 700 hours before. B completed 78 hours before and was recorded 2 hours after. C completed 132 hours before and was recorded 24 hours before. D completed 735 hours before and was recorded 710 hours before. Which pickups qualify and what is recency in days?",
+      "choices": [
+        "A, B and C qualify. Recency is 3.25 days",
+        "Only C qualifies. Recency is 5.5 days",
+        "A and C qualify. Recency is 5.5 days",
+        "A and C qualify. Recency is 30 days"
+      ]
+    },
+    {
+      "id": "fe-f17",
+      "question": "For a sender's booking, require pickups completed in [cutoff - 30d, cutoff) with records available strictly before cutoff. Times are UTC days relative to cutoff, with days of 24 hours. The audit must catch two bugs independently. One rejects completions at the lower bound. The other accepts in-window records first available at cutoff. Which two-pickup fixture and expected eligible IDs test both? Each pair gives completion then availability.",
+      "choices": [
+        "A (-29, -28), B (-2, 0). Expect A only",
+        "A (-30, -29), B (-2, 1). Expect A only",
+        "A (-30, -29), B (0, 0). Expect A only",
+        "A (-30, -29), B (-2, 0). Expect A only"
+      ]
+    },
+    {
+      "id": "fe-f18",
+      "question": "Use a sender's completed pickups in [cutoff - 30d, cutoff) with records available strictly before cutoff, in UTC with 24-hour days. Three pickups finished 6, 9 and 12 days before cutoff and all records arrived before cutoff. Only the 6-day pickup was late. Another late pickup finished 3 days before but its record arrived after cutoff. A scheduled pickup was cancelled without completion. What frequency and late rate should this booking get?",
+      "choices": [
+        "4 pickups and 2/4 late, counting the completed pickup recorded after cutoff",
+        "3 pickups and 1/3 late, using the same eligible completed pickups for frequency and the rate denominator",
+        "4 pickups and 1/4 late, including the cancelled pickup in the denominator",
+        "3 pickups and 2/3 late, counting the unavailable late flag only in the numerator"
+      ]
+    },
+    {
+      "id": "fe-f19",
+      "question": "A review table fills undefined late rates with zero. Every eligible pickup has a recorded late flag. Both Hazel and Rowan display a rate of 0. Hazel has four eligible completed pickups and a no-history flag of 0. Rowan has no eligible completed pickups and a flag of 1. Which reading is supported?",
+      "choices": [
+        "Hazel has a measured zero rate. Rowan's zero is a fill for an undefined rate",
+        "Both rates are measured zeros because neither sender has an eligible late pickup",
+        "Both rates are fills because a zero numerator leaves the rate undefined",
+        "Rowan has a measured zero rate. Hazel's zero is a fill for an undefined rate"
+      ]
+    },
+    {
+      "id": "fe-f20",
+      "question": "The booking table contains IDs K17, K23 and K58 once each. After event filtering, the aggregate table has one row per booking with eligible history and contains K17 and K58 only. The final feature table is also missing K23, although it must contain all three IDs. Which attachment repairs the lost booking?",
+      "choices": [
+        "Keep only IDs that appear in both tables and fill missing aggregate values afterwards",
+        "Append the two aggregate rows below the three booking rows",
+        "Keep all aggregate rows and attach the matching booking rows by ID",
+        "Keep all booking rows and attach matching aggregates by ID, then apply the no-history rules to K23"
+      ]
+    },
+    {
+      "id": "fe-f21",
+      "question": "Two training columns store a pickup fee in cents and in dollars. The schema confirms that cents is an exact conversion of dollars from the same record. Both score near the top of the univariate mutual information ranking. The output contract requires fees in dollars. What should the feature review decide?",
+      "choices": [
+        "Keep both because two high scores establish two independent signals",
+        "Keep cents and drop dollars because converting to cents gives the estimator a wider range",
+        "Keep dollars and drop cents because the verified conversion duplicates the signal and the ranking cannot detect that redundancy",
+        "Drop both because a valid ranking would give the copy a low score"
+      ]
+    },
+    {
+      "id": "fe-f22",
+      "question": "The booking input contract requires a sensor mode field. Mode took one value on every training row and a variance filter inside the chosen pipeline removed it. Which report entry documents the decision and tells a colleague how to rerun the fitted pipeline on the same input schema?",
+      "choices": [
+        "Supply mode in new input rows. The fitted variance filter excludes it from the output because its training variance was zero",
+        "Supply mode in new input rows. Exclude it from the output because its name also appears in the event file",
+        "Omit mode from new input rows because its training variance was zero",
+        "Supply mode in new input rows. Refit the variance filter on each batch to see whether it now belongs in the output"
+      ]
+    },
+    {
+      "id": "fe-f23",
+      "question": "A continuous route feature has near-zero Pearson correlation with a binary outcome. Misses are more common at both short and long routes than in the middle. The team wants to compare a pipeline that ranks continuous features with a pipeline that keeps all of them. Which procedure makes a fair comparison while allowing the curved association to affect the ranking?",
+      "choices": [
+        "Rank continuous features by mutual information on all development rows, then fit the model in each fold on the fixed shortlist",
+        "Put mutual information selection inside the shortlist pipeline. Fit both complete pipelines on the training rows of each shared fold, using the same model settings and scoring rule",
+        "Rank within each fold by absolute Pearson correlation and remove any candidate with near-zero correlation before comparing the pipelines",
+        "Fit both complete pipelines inside the folds, ranking by mutual information, and tune the model separately for each set before comparing scores"
+      ]
+    },
+    {
+      "id": "fe-f24",
+      "question": "Prefer the smaller feature set if its mean balanced accuracy is no more than 0.02 below the larger set and it meets the required output schema. Scores are exact. Both comparisons used shared folds, fixed model settings and fold-local fits. The larger set meets the schema in both runs. In run A, the larger and smaller means are 0.81 and 0.79, and the smaller set meets the schema. In run B, the means are 0.75 and 0.74, but the smaller set fails the schema. Which sets should ship?",
+      "choices": [
+        "Smaller in both runs",
+        "Larger in both runs",
+        "Larger in A and smaller in B",
+        "Smaller in A and larger in B"
+      ]
+    },
+    {
+      "id": "fe-f25",
+      "question": "A fitted pipeline is handed off with a report listing its ordered output names. A reserved batch includes an unseen depot and a field missing for the first time. The training contract specifies a zero depot block for an unknown depot and a fixed missing flag for each declared field. Which fresh-batch result best establishes that the handoff is reproducible?",
+      "choices": [
+        "The saved pipeline gives one row per booking in the documented column order. Saved medians stay fixed, the new depot block is all zero, and the new gap raises its flag",
+        "A pipeline refitted on the fresh batch gives the expected column count, and no rows contain NaN",
+        "The saved pipeline yields the expected matrix size and mean, and the output names match as an unordered set",
+        "The saved pipeline produces the expected names and order, and the unseen depot and first missing case are removed before checking the values"
+      ]
+    }
+  ]
+}

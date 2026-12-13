@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "Two training columns measure parcel width in centimetres and parcel height in centimetres. They are strongly correlated, but the measurements are taken along different axes. A third column gives the same sensor setting on every training row. Which removal is supported by this audit alone?",
+      "choices": [
+        "Drop height because its high correlation with width establishes duplication",
+        "Drop both dimensions because their correlation makes each column redundant",
+        "Drop the sensor setting because it has zero training variance",
+        "Drop width because the two dimensions use the same units"
+      ],
+      "answer": 2,
+      "explanation": "The setting has no variation among training rows. Width and height are different measurements, and their high correlation alone provides insufficient evidence of duplication."
+    },
+    {
+      "question": "A continuous feature ranks near the bottom when mutual information is scored one feature at a time on training rows. Its effect might depend on a second feature. What is a defensible interpretation of the low score?",
+      "choices": [
+        "The feature must be a unit-converted copy of the second feature",
+        "The feature might help in combination even though its score on its own is low",
+        "The feature must improve the model if the second feature scores highly",
+        "The feature cannot help because mutual information already tests every feature combination"
+      ],
+      "answer": 1,
+      "explanation": "A univariate mutual information score measures dependence between one feature and the target. It can miss signal that only appears when two inputs are considered together."
+    },
+    {
+      "question": "Two feature sets satisfy the input and output contract. Both use the same three folds, the same model settings and full pipelines fitted inside each training fold. Balanced accuracies are 0.79, 0.75 and 0.77 for the larger set and 0.76, 0.71 and 0.75 for the smaller. Treat scores as exact. Prefer the smaller set if its mean is no more than 0.02 below the larger. Which result follows?",
+      "choices": [
+        "Choose the larger set because the smaller set trails by 0.03 in mean balanced accuracy",
+        "Choose the smaller set because the two median fold scores meet the tolerance",
+        "Choose the smaller set because the third-fold gap meets the tolerance",
+        "Choose the larger set because only a smaller set that scores higher can qualify"
+      ],
+      "answer": 0,
+      "explanation": "The means are 0.77 and 0.74. The 0.03 gap exceeds the tolerance. The rule compares the means across the same folds."
+    },
+    {
+      "question": "A colleague receives a feature report and needs to turn a new batch of booking and event rows into the same feature matrix the model expects. Which handoff lets them rerun the feature transform and check the result?",
+      "choices": [
+        "A chart of feature rankings and a list of the scores from each validation fold",
+        "A snapshot of the training feature matrix and the total number of retained columns",
+        "A data generator and a recipe for fitting the selected pipeline on each incoming batch",
+        "A runnable transform entry point with the fitted pipeline, input schema and cutoff, ordered output names, kept and dropped fields, and fresh-batch checks"
+      ],
+      "answer": 3,
+      "explanation": "The entry point applies saved transformations to the required inputs. The report records how the matrix is built and gives the colleague concrete checks on later data."
+    }
+  ]
+}

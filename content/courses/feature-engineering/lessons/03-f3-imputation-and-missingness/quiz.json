@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "A station records net packing material in grams. A reading of 0 is valid when no material was used. A failed sensor check records a blank. How should the station prepare this field for imputation?",
+      "choices": [
+        "Treat zeros and blanks as missing because neither records a positive amount",
+        "Use zero for failures because the sensor reported no amount",
+        "Impute both cases from the sender's declared parcel mass",
+        "Keep measured zeros and treat only blank readings as missing"
+      ],
+      "answer": 3,
+      "explanation": "The measured zero records a real quantity. The blank means that the quantity is unknown and is the case that may need a fill."
+    },
+    {
+      "question": "A median SimpleImputer must fit on training rows only. Observed training masses are 3, 5, 8 and 16 kg. Observed later masses are 20 and 23 kg, and another later mass is missing. What fill should it use, and what fill would incorrectly pooling the observed values produce?",
+      "choices": [
+        "6.5 kg from training and 12 kg from pooled rows",
+        "8 kg from training and 16 kg from pooled rows",
+        "5 kg from training and 8 kg from pooled rows",
+        "8 kg from training and 12 kg from pooled rows"
+      ],
+      "answer": 0,
+      "explanation": "The middle training readings are 5 and 8, whose mean is 6.5 kg. With later readings included, the middle pair is 8 and 16, giving 12 kg."
+    },
+    {
+      "question": "In scikit-learn 1.10.0, both scan fields were complete in training. The team wants two flags for the declared fields in every batch, with 1 for each absent reading. The next batch has its first missing volume. Which indicator setup meets that requirement without refitting?",
+      "choices": [
+        "Use MissingIndicator(features=\"missing-only\") with error_on_new=False on the original fields",
+        "Use MissingIndicator(features=\"all\") on the original fields in a separate branch",
+        "Use MissingIndicator(features=\"all\") on values after median imputation",
+        "Fit MissingIndicator(features=\"missing-only\") separately on each new batch"
+      ],
+      "answer": 1,
+      "explanation": "The all-fields setting reserves a flag for each declared field at training time. Running it on the original readings keeps the missing volume visible."
+    },
+    {
+      "question": "Two fill rules, fitted on training rows only, always predict 7 kg and 15 kg. A validation check hides the same two known readings for both rules and scores mean absolute error on those readings only. One test hides 5 and 9 kg. A second hides 14 and 18 kg. Which fill wins each test?",
+      "choices": [
+        "15 kg wins both tests",
+        "15 kg wins the first test and 7 kg wins the second",
+        "7 kg wins the first test and 15 kg wins the second",
+        "7 kg wins both tests"
+      ],
+      "answer": 2,
+      "explanation": "On 5 and 9 kg, the errors average 2 kg for the 7 kg fill and 8 kg for the 15 kg fill. On 14 and 18 kg they average 9 kg and 2 kg, respectively. The winner depends on which readings are hidden."
+    }
+  ]
+}
