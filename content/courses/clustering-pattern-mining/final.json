@@ -1,0 +1,257 @@
+{
+  "title": "Clustering and Pattern Mining final quiz",
+  "pass_percent": 70,
+  "questions_per_attempt": 12,
+  "questions": [
+    {
+      "id": "cp-f01",
+      "question": "A shop wants one shelf pairing. Receipt A has crackers, jam twice, and tea. B has crackers, tea, and a jam refund. C has crackers and jam. D has crackers and tea. E has tea and jam. F, G, and H each have tea only. Drop refunds and count each product once per receipt. Which rule meets min_support=0.25, min_confidence=0.50, lift above 1, and positive leverage?",
+      "choices": [
+        "Crackers → tea",
+        "Crackers → jam",
+        "Tea → jam",
+        "Tea → crackers"
+      ]
+    },
+    {
+      "id": "cp-f02",
+      "question": "A matrix of 20 clean baskets contains just four products A, B, C, and D, all frequent. Pair counts are AB 6, AC 4, AD 4, BC 5, BD 3, and CD 7. With min_support=0.20 inclusive, what fraction of the possible triples does Apriori need to scan?",
+      "choices": [
+        "One quarter",
+        "Three quarters",
+        "All of them",
+        "One half"
+      ]
+    },
+    {
+      "id": "cp-f03",
+      "question": "In 24 baskets, mugs appear 10 times. An FP-tree orders items by descending basket count. The paths before mug nodes are tea and honey with count 5, tea alone with count 3, and cocoa alone with count 2. Across all baskets, tea appears 20 times, honey 11, cocoa 12, and spoons 11. Which add-on for mugs meets min_support=0.20, min_confidence=0.50, lift above 1, and positive leverage?",
+      "choices": [
+        "Honey",
+        "Tea",
+        "Cocoa",
+        "Spoons"
+      ]
+    },
+    {
+      "id": "cp-f04",
+      "question": "At min_support=0.12, all 12 items are frequent. Apriori finds exactly one infrequent pair. How many triple support scans does that one failed pair save compared with checking all triples?",
+      "choices": [
+        "1",
+        "9",
+        "10",
+        "22"
+      ]
+    },
+    {
+      "id": "cp-f05",
+      "question": "Two receipts list the same popular items in opposite scan orders. The products meet the minimum support. How does FP-Growth make those receipts share a prefix during construction?",
+      "choices": [
+        "It grows the tree in scanner order and joins branches when it mines the tree",
+        "It reorders baskets by overall item frequency with a fixed tie order before inserting them",
+        "It ranks items by where they appear on each receipt and inserts the top-ranked product first",
+        "It counts the tree paths first and generates frequent pairs before combining prefixes"
+      ]
+    },
+    {
+      "id": "cp-f06",
+      "question": "For one Euclidean Lloyd step, take raw points (0, 0), (40, 8), (60, 1), and (100, 10), with initial centers (0, 0) and (100, 10). Divide the first coordinate of every point and center by 10 before the step. What is the updated first center in the rescaled units?",
+      "choices": [
+        "(3, 0.5)",
+        "(2, 4)",
+        "(6, 1)",
+        "(30, 0.5)"
+      ]
+    },
+    {
+      "id": "cp-f07",
+      "question": "Euclidean K-means on one fixed-scale feature uses observations 0, 2, 8, 10, 16, and 18. The fitted centers for k=2 are [1, 13], for k=3 [1, 9, 17], for k=4 [0, 2, 9, 17], and for k=5 [0, 2, 8, 10, 17]. Mean silhouettes for k=2, 3, and 4 are 0.562, 0.735, and 0.479. Which candidate has silhouette above 0.50 and reduces inertia by less than 5 when moving to the next k?",
+      "choices": [
+        "k=2",
+        "k=4",
+        "k=3",
+        "No candidate"
+      ]
+    },
+    {
+      "id": "cp-f08",
+      "question": "Two teams record the same two-axis sensor coordinates. One records the horizontal axis in centimeters and the other in meters. Each team separately standardizes both axes before fitting Euclidean K-means at k=2 with matching starts in scaled units. The points trace two concentric rings, and the fits converge. What result should the teams expect, ignoring rounding and ties?",
+      "choices": [
+        "The team using centimeters should still split mostly on the horizontal axis",
+        "Each fit should separate the inner ring from the outer ring",
+        "Each fit should assign the rings differently because it rescales the axes separately",
+        "Both fits should agree, with a straight boundary across the rings"
+      ]
+    },
+    {
+      "id": "cp-f09",
+      "question": "On shared standardized features, several Euclidean K-means fits show a smooth inertia decline, with no clear elbow. Mean silhouette peaks narrowly when k increases by one. Which check best tests whether the apparent gain comes from isolating unusual observations?",
+      "choices": [
+        "Re-rank the same fits by inertia alone",
+        "Compare cluster sizes and inspect any small group added at the higher k",
+        "Choose the smallest k with an inertia below the mean across fits",
+        "Check whether the new centers have similar distances from the origin"
+      ]
+    },
+    {
+      "id": "cp-f10",
+      "question": "A lab uses Euclidean K-means with k=2 on already scaled features. One cloud is wide and one is tight, and some points from the wide cloud lie near the tight cloud's center. Which outcome follows from the way K-means assigns points?",
+      "choices": [
+        "Some points from the wide cloud can be assigned to the tight cloud's center",
+        "The wider cloud receives a larger assignment radius based on its spread",
+        "The tight cloud keeps only observations inside its narrow estimated variance",
+        "Points between the centers enter a separate group until the fit converges"
+      ]
+    },
+    {
+      "id": "cp-f11",
+      "question": "Five observations on a fixed one-dimensional scale are A=0, B=1, C=3, D=8, and E=11.2. Build an agglomerative tree with Euclidean distance and complete linkage. Which flat groups result from a horizontal cut at 3.5, including merges at the cut?",
+      "choices": [
+        "AB, C, D, E",
+        "ABC, D, E",
+        "AB, CDE",
+        "ABC, DE"
+      ]
+    },
+    {
+      "id": "cp-f12",
+      "question": "Scikit-learn 1.10.0 DBSCAN uses Euclidean distance, eps=0.25, and min_samples=3, counting each point itself. Apply it to fixed-scale positions 0, 0.2, 0.4, 1.1, 1.3, 1.5, and 3. Set aside any noise points. Which Euclidean linkage, cut at 0.25, gives the same groups on the remaining points?",
+      "choices": [
+        "Complete",
+        "Single",
+        "Average",
+        "Ward"
+      ]
+    },
+    {
+      "id": "cp-f13",
+      "question": "A calibration sample's sorted Euclidean fourth-neighbor distances, counting each point itself, are 0.10, 0.12, 0.15, 0.18, 0.21, 0.24, 0.67, and 0.91. For min_samples=4, take the last point before the biggest rise as the starting eps. On a new sample using the same fixed scale, a Euclidean complete-linkage tree has seven merges at 0.08, 0.11, 0.18, 0.29, 0.52, 0.85, and 1.02. How many groups does a cut at that reference eps leave in the tree?",
+      "choices": [
+        "3 groups",
+        "4 groups",
+        "5 groups",
+        "6 groups"
+      ]
+    },
+    {
+      "id": "cp-f14",
+      "question": "Fit scikit-learn 1.10.0 DBSCAN with Euclidean distance and eps=1 on fixed-scale positions 0, 1, 2, 3, and 8. The radius is inclusive and counts the point itself. Point 3 is a border point at min_samples=3. What happens to it when min_samples rises to 4?",
+      "choices": [
+        "It becomes noise with label -1",
+        "It stays border next to a core point",
+        "It becomes core as the neighborhood count increases",
+        "It becomes core in a separate cluster"
+      ]
+    },
+    {
+      "id": "cp-f15",
+      "question": "On standardized Euclidean coordinates, two tight groups sit close together and a third group traces a sparse arc. With min_samples=5, a sorted fifth-neighbor distance plot shows two bends at different scales. What should you check when trying a larger DBSCAN eps to recover the arc?",
+      "choices": [
+        "Whether the arc's shape has become convex in the original coordinates",
+        "Whether the two tight groups shrink as eps grows",
+        "Whether the larger radius makes the requested number of clusters harder to reach",
+        "Whether the radius connects the arc but also merges the two tight groups"
+      ]
+    },
+    {
+      "id": "cp-f16",
+      "question": "Two Gaussian mixture components on standardized features have different tilts. For each case, the maximum posterior is listed for the tied fit first and the full fit second. A has 0.84 and 0.68, B has 0.54 and 0.76, C has 0.74 and 0.72, and D has 0.61 and 0.63. Which case clears a 0.75 confidence floor in the fit that can represent the distinct tilts?",
+      "choices": [
+        "Case A",
+        "Case D",
+        "Case B",
+        "Case C"
+      ]
+    },
+    {
+      "id": "cp-f17",
+      "question": "Four Gaussian mixtures fitted on the same standardized rows report BIC and maximum posterior for a test account. A is tied with 2 components (640, 0.81), B is full with 3 (614, 0.68), C is diagonal with 2 (655, 0.91), and D is full with 2 (627, 0.75). A pilot requires a maximum posterior of at least 0.75 on this account. Among eligible fits, which should the team select by BIC?",
+      "choices": [
+        "Fit D",
+        "Fit A",
+        "Fit B",
+        "Fit C"
+      ]
+    },
+    {
+      "id": "cp-f18",
+      "question": "A service desk has enough standardized records to fit overlapping Gaussian-shaped groups. The groups differ in their centers but have the same tilted ellipse shape and spread. Staff need assignment probabilities and want the fewest covariance parameters consistent with that shape. Which model fits?",
+      "choices": [
+        "Gaussian mixture with diagonal covariance",
+        "Gaussian mixture with tied covariance",
+        "Gaussian mixture with full covariance",
+        "Euclidean agglomerative clustering with average linkage"
+      ]
+    },
+    {
+      "id": "cp-f19",
+      "question": "Two diagonal-covariance Gaussian mixtures are fitted to the same 100 standardized two-feature rows. The two-component fit has 9 free parameters and total log-likelihood of -150. The three-component fit has 14 free parameters and log-likelihood of -141. Which fit has the lower BIC, and by about how many points?",
+      "choices": [
+        "The three-component fit by 8 BIC points",
+        "The three-component fit by 5 BIC points",
+        "The two-component fit by 23 BIC points",
+        "The two-component fit by 5 BIC points"
+      ]
+    },
+    {
+      "id": "cp-f20",
+      "question": "A plant has 42 stations with compact groups on standardized sensor features and no unusual noise. Managers need a fine partition for shift planning and a coarser partition for maintenance, with every fine group contained in exactly one coarse group. Which approach directly serves that need?",
+      "choices": [
+        "Fit Euclidean K-means twice with different values of k",
+        "Fit two full-covariance Gaussian mixtures and match the most similar centers",
+        "Build one Euclidean Ward hierarchy and cut it at two heights",
+        "Fit Euclidean DBSCAN twice and match the largest groups at the two radii"
+      ]
+    },
+    {
+      "id": "cp-f21",
+      "question": "On the same standardized data, four K-means partitions were audited with Euclidean silhouette and median pairwise adjusted Rand index across seed refits on the same rows. For k from 3 through 6, the worst cluster's negative-width share and the median ARI are (6%, 0.71), (9%, 0.92), (22%, 0.96), and (26%, 0.63). Which k meets a limit of 10% negative widths per cluster and a median ARI of at least 0.85?",
+      "choices": [
+        "k=5",
+        "k=4",
+        "k=3",
+        "k=6"
+      ]
+    },
+    {
+      "id": "cp-f22",
+      "question": "Three clusters were fitted on standardized inputs. Euclidean silhouette widths are A (0.21, 0.32, 0.33), B (-0.28, -0.07, 0.12), and C (-0.15, 0.66, 0.70). The corresponding raw wait times in minutes are A (2, 4, 6), B (3, 9, 70), and C (8, 12, 17). What typical wait should go in a review note for the cluster where most widths are negative?",
+      "choices": [
+        "4 minutes",
+        "12 minutes",
+        "27.33 minutes",
+        "9 minutes"
+      ]
+    },
+    {
+      "id": "cp-f23",
+      "question": "Two subsample refits predict groups for the same six accounts, A through F. Their labels are [0, 0, 1, 1, 2, 2] and [4, 3, 4, 3, 5, 5]. If scikit-learn 1.10.0 adjusted Rand index is below 0.80, the brief should restrict a pilot to a group with identical membership in both runs. Which action should it propose?",
+      "choices": [
+        "Pilot with E and F and flag the other assignments as unstable",
+        "Pilot with A and B because the first fit assigned them the same label",
+        "Pilot with A and C because the second fit assigned them the same label",
+        "Roll out to all six because both runs found three groups"
+      ]
+    },
+    {
+      "id": "cp-f24",
+      "question": "A 2D PCA audit of standardized subscription features shows two groups overlapping in the plot. PC1 explains 41% and PC2 explains 26% of feature variance. What should the segment profile say?",
+      "choices": [
+        "The overlap occurs in a view that retains all but 26% of the feature variance",
+        "The plot shows that only 15% of feature variance separates the two groups",
+        "The overlap is visible in a view that omits 33% of feature variance. Check separation on the full inputs",
+        "The groups overlap across 67% of the features used to build the model"
+      ]
+    },
+    {
+      "id": "cp-f25",
+      "question": "A support lead can pilot one intervention. Repeat Callers are 16% of accounts, generate 9% of revenue, and typically contact support three times in a week after a failed setup. Some accounts sit close to the low-contact group's boundary. Which brief entry best supports the decision?",
+      "choices": [
+        "Repeat Callers generate 9% of revenue. Move them to a paid support tier and track any change in revenue after a month",
+        "Repeat Callers are 16% of accounts and 9% of revenue. They typically make three contacts after setup fails. Pilot a callback and review borderline cases",
+        "Repeat Callers are 16% of accounts. Sort all customers by the cluster number and expand callbacks to the groups with the highest numbers",
+        "Repeat Callers typically contact support three times after a failed setup. Send a setup guide to every account and measure the total support workload"
+      ]
+    }
+  ]
+}

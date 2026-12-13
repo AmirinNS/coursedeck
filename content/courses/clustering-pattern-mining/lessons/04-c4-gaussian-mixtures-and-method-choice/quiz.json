@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "On standardized features, a full-covariance Gaussian mixture gives one sample predict_proba values of 0.46, 0.44, and 0.10 for components A, B, and C. The team flags any sample whose highest responsibility is below 0.70. How should it record this sample?",
+      "choices": [
+        "Confident assignment to A",
+        "Confident assignment to B",
+        "Leave it unflagged because A and B sum above 0.70",
+        "Flag it for review because A and B are close"
+      ],
+      "answer": 3,
+      "explanation": "The highest responsibility is 0.46, below the review cutoff. The two largest responsibilities are close, so a hard assignment to A would hide the ambiguity."
+    },
+    {
+      "question": "On standardized features, each Gaussian component follows a tilted ellipse and the components have different tilts. Which covariance type lets the mixture represent those shapes?",
+      "choices": [
+        "Spherical",
+        "Full",
+        "Diagonal",
+        "Tied"
+      ],
+      "answer": 1,
+      "explanation": "Full covariance learns a separate matrix with cross-feature covariance for each component. Tied uses one common matrix, and diagonal and spherical cannot tilt."
+    },
+    {
+      "question": "The same 120 standardized rows are used for two diagonal-covariance Gaussian mixtures. The fit with more components gains a little log-likelihood. Why might BIC favor the smaller fit even when AIC favors the larger one?",
+      "choices": [
+        "BIC compares a held-out fold while AIC scores the training rows",
+        "BIC rewards larger log-likelihoods less because it divides by sample size",
+        "BIC charges more per extra parameter because ln(120) is greater than 2",
+        "BIC ignores the covariance parameters and counts only component means"
+      ],
+      "answer": 2,
+      "explanation": "Both criteria start from the same negative twice log-likelihood. BIC adds ln(n) per parameter, which exceeds AIC's penalty of 2 per parameter at n=120."
+    },
+    {
+      "question": "A marine survey has several similarly dense, curved bands of observations on standardized coordinates and isolated readings that should remain unassigned. It needs flat groups without setting their number in advance. Which method best fits?",
+      "choices": [
+        "DBSCAN with Euclidean distance and a radius checked against neighborhood distances",
+        "K-means on standardized Euclidean coordinates",
+        "Agglomerative clustering with Euclidean Ward linkage",
+        "A full-covariance Gaussian mixture with the component count chosen by BIC"
+      ],
+      "answer": 0,
+      "explanation": "Density connectivity can follow the curved bands and mark isolated points as noise. The other listed approaches assign the observations to groups."
+    }
+  ]
+}

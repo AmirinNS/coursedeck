@@ -1,0 +1,59 @@
+{
+  "questions": [
+    {
+      "question": "A Euclidean silhouette plot on standardized inputs has an overall mean of 0.47. A small cluster drawn from a larger group has most widths below zero. What does that band tell you about the split?",
+      "choices": [
+        "The cluster is compact because its widths are similar to each other",
+        "Many members are closer on average to a neighboring cluster than to their own",
+        "The cluster has more members than any band above zero",
+        "The overall mean rules out a problem with this cluster"
+      ],
+      "answer": 1,
+      "explanation": "Negative widths mean average distance to a neighboring cluster is smaller than average distance within the assigned cluster. The overall mean can hide this poor split."
+    },
+    {
+      "question": "Two partitions of the same standardized rows are compared with scikit-learn 1.10.0 using Euclidean silhouette. Which change in all three metrics would favor the second partition?",
+      "choices": [
+        "Silhouette falls, Davies-Bouldin rises, Calinski-Harabasz rises",
+        "Silhouette rises, Davies-Bouldin rises, Calinski-Harabasz falls",
+        "Silhouette falls, Davies-Bouldin falls, Calinski-Harabasz falls",
+        "Silhouette rises, Davies-Bouldin falls, Calinski-Harabasz rises"
+      ],
+      "answer": 3,
+      "explanation": "Higher silhouette and Calinski-Harabasz are better. Lower Davies-Bouldin describes less similarity between clusters."
+    },
+    {
+      "question": "Refits on random 80% subsamples predict labels for the same full customer table. Their median pairwise adjusted Rand index is near zero. What does that suggest?",
+      "choices": [
+        "The refits agree on customer groupings about as much as expected by chance",
+        "The refits agree after you reorder the cluster numbers",
+        "The refits found small groups with reliably separated members",
+        "The refits agree on every group but disagree about their sizes"
+      ],
+      "answer": 0,
+      "explanation": "Adjusted Rand index accounts for chance and ignores label numbering. Near-zero agreement on the same rows is evidence of instability."
+    },
+    {
+      "question": "A few very large orders push up mean annual spend in a cluster trained on scaled, log-transformed data. Which summary communicates a typical account and the spread of the middle half to a sales lead?",
+      "choices": [
+        "The mean and standard deviation of transformed spend",
+        "The maximum and range of raw spend",
+        "The median and interquartile range of raw spend in dollars",
+        "The raw mean and the mean of the transformed feature"
+      ],
+      "answer": 2,
+      "explanation": "The median resists unusually large orders. The interquartile range spans the middle half, and raw dollars make both measures interpretable."
+    },
+    {
+      "question": "A validated group of subscribers rarely finishes setup and is the priority for an onboarding pilot. Which line belongs in a brief to the onboarding lead?",
+      "choices": [
+        "Cluster 2 has the lowest first component score, so rank accounts by that score",
+        "Setup Stragglers make up 19% of accounts and 11% of revenue. Send one checklist after seven days without setup and review the accounts near the group boundary",
+        "The largest median gap is in setup completion. Send the same reminder to every account and report overall engagement",
+        "Cluster 2 accounts generate 11% of revenue, so increase outreach across all segments"
+      ],
+      "answer": 1,
+      "explanation": "The brief uses a plain segment name, gives its scale, ties a concrete action to observed behavior, and identifies where assignment needs review."
+    }
+  ]
+}

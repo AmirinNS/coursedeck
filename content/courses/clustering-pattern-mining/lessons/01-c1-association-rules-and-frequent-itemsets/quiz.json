@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "Five receipts contain these product lines. A has soap twice and a sponge, B has soap, C has a sponge, D has soap and a sponge, and E has a brush. Count a product at most once per receipt. What are support, confidence, and lift for soap → sponge, rounded to two decimals?",
+      "choices": [
+        "0.40, 0.60, 1.00",
+        "0.40, 0.67, 1.11",
+        "0.60, 0.67, 1.11",
+        "0.40, 0.67, 0.90"
+      ],
+      "answer": 1,
+      "explanation": "The pair occurs on two of five receipts. Two of three soap receipts include a sponge. Dividing that confidence by the sponge baseline of three in five gives lift of about 1.11."
+    },
+    {
+      "question": "A gift shop requires at least 10% support, 60% confidence, lift above 1, and positive leverage before testing a display. Gift wrap → gift bag has 24% support and 80% confidence. Gift bags appear in 90% of all baskets. Why should the shop skip this rule?",
+      "choices": [
+        "The pair falls below minimum support",
+        "Gift wrap appears in more baskets than gift bags",
+        "The rule falls below minimum confidence",
+        "Gift bags are less common with gift wrap than across all baskets"
+      ],
+      "answer": 3,
+      "explanation": "The confidence of 80% is below the gift bag baseline of 90%. This gives lift below 1 and negative leverage despite the high confidence."
+    },
+    {
+      "question": "An Apriori pass at min_support=0.25 finds exactly four frequent pairs among A, B, C, and D. They are AB, AC, BC, and CD. Which triple still needs a support scan?",
+      "choices": [
+        "ABC",
+        "ACD",
+        "BCD",
+        "ABD"
+      ],
+      "answer": 0,
+      "explanation": "All three pairs in ABC are frequent. Every other triple contains at least one infrequent pair and can be pruned before the support scan."
+    },
+    {
+      "question": "A shop has a wide, sparse catalog and many receipts share the same popular items. What does FP-Growth use to look for larger itemsets?",
+      "choices": [
+        "An exhaustive list of product subsets, scanned in descending frequency order",
+        "A table of pair supports used to generate and test every surviving triple",
+        "A tree of ordered basket prefixes with counts, mined through conditional paths",
+        "A tree of the original receipt order with one branch per receipt"
+      ],
+      "answer": 2,
+      "explanation": "FP-Growth counts products on its first pass and inserts ordered frequent products on its second pass. Shared prefixes reuse nodes, and conditional paths support mining without generating candidate levels."
+    }
+  ]
+}

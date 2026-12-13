@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "Two compact groups on standardized Euclidean coordinates are joined by a thin string of intermediate observations. Which linkage specifically changes the merge rule to use the farthest cross-group pair and thereby resists the chain?",
+      "choices": [
+        "Complete linkage",
+        "Average linkage",
+        "Single linkage",
+        "Ward linkage"
+      ],
+      "answer": 0,
+      "explanation": "Complete linkage uses the farthest cross-group distance. Short links along a bridge are enough for single linkage, while complete linkage still accounts for the distant endpoints."
+    },
+    {
+      "question": "A Euclidean complete-linkage dendrogram on standardized coordinates represents six observations. Its five merge heights are 0.3, 0.9, 1.4, 4.7, and 5.2. A cut includes all merges at or below it. What height lies midway in the widest gap, and how many groups remain there?",
+      "choices": [
+        "1.15, 5 groups",
+        "3.05, 2 groups",
+        "3.05, 3 groups",
+        "4.95, 2 groups"
+      ],
+      "answer": 2,
+      "explanation": "The largest gap is from 1.4 to 4.7, whose midpoint is 3.05. Three merges happen before that cut, leaving three clusters."
+    },
+    {
+      "question": "Run scikit-learn 1.10.0 DBSCAN on already scaled one-dimensional points 0, 1, 2, 3, and 7. Use Euclidean distance, eps=1.1, and min_samples=3, counting the point itself. What is point 3?",
+      "choices": [
+        "Core",
+        "Border",
+        "Noise with label -1",
+        "A core point in a separate cluster"
+      ],
+      "answer": 1,
+      "explanation": "Point 3 has only itself and point 2 in its radius. Point 2 is core because it also reaches point 1, so point 3 is border."
+    },
+    {
+      "question": "You are tuning Euclidean DBSCAN on standardized coordinates with min_samples=4. The sorted distances to the fourth nearest point, including the query point itself, rise slowly through 0.12, 0.16, 0.18, and 0.20, then jump to 0.53 and keep rising. Which radius should you test first?",
+      "choices": [
+        "eps=0.04",
+        "eps=0.16",
+        "eps=0.40",
+        "eps=0.20"
+      ],
+      "answer": 3,
+      "explanation": "The bend marks the transition from short neighborhoods to longer ones. Its distance of 0.20 is a starting radius to test."
+    }
+  ]
+}

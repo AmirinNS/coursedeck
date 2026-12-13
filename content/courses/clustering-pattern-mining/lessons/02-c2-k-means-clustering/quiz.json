@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "question": "Run one Lloyd assignment and update on these already scaled points using Euclidean distance. Points are (0, 0), (0, 4), (6, 2), and (8, 2). Initial centers are (0, 0) and (8, 2). A tie goes to the first center. What is the new first center?",
+      "choices": [
+        "(0, 0)",
+        "(2, 2)",
+        "(0, 2)",
+        "(1, 2)"
+      ],
+      "answer": 2,
+      "explanation": "The two points with first coordinate zero are closest to the first center. Their coordinate mean is (0, 2)."
+    },
+    {
+      "question": "A K-means model uses Euclidean distance on raw household incomes in dollars and annual purchase counts. Income varies by tens of thousands and counts by single digits. The team wants comparable influence from both features. Why are the resulting groups mostly income bands?",
+      "choices": [
+        "The squared dollar differences dominate the distance calculation",
+        "A centroid weights a feature by how many distinct values it has",
+        "K-means initializes and updates centers from the first column alone",
+        "The order counts have too few values to enter the centroid means"
+      ],
+      "answer": 0,
+      "explanation": "K-means adds squared differences across all features. The much larger dollar differences dominate the raw distance, so standardizing the inputs helps put the features on comparable scales."
+    },
+    {
+      "question": "On the same standardized rows, Euclidean K-means gives these results. At k=2, inertia is 410 and mean silhouette is 0.45. At k=3, they are 190 and 0.61. At k=4, they are 171 and 0.52. At k=5, they are 158 and 0.49. Which k is best supported by the elbow and silhouette together?",
+      "choices": [
+        "k=2",
+        "k=4",
+        "k=5",
+        "k=3"
+      ],
+      "answer": 3,
+      "explanation": "The large inertia drop ends at k=3, which also has the highest mean silhouette. Inertia can keep falling as more centers are added and reaches zero at one center per row, so the smallest inertia is insufficient."
+    },
+    {
+      "question": "Two dense, curved bands wrap around each other in standardized two-dimensional data. Why can Euclidean K-means with k=2 struggle even when the centers have converged?",
+      "choices": [
+        "Its centers must coincide with observed points near the ends of the bands",
+        "Its nearest-center boundary is straight and can cut both bands",
+        "Its radius rule excludes points that lack enough nearby neighbors",
+        "Its flat partition joins the bands at the first link between them"
+      ],
+      "answer": 1,
+      "explanation": "With two centers, the boundary is the straight perpendicular bisector between them. A converged solution still cannot follow curved bands that wrap around each other."
+    }
+  ]
+}
