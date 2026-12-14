@@ -52,6 +52,14 @@ def browser_notebook(nb):
     install = "%pip install tzdata"
     if "plotly" in imports:
         install += ' "plotly[express]==7.2.0"'
+    source = ["# Browser setup. Runs once per session.\n", install]
+    if "matplotlib" in imports:
+        # Pyodide's matplotlib canvas passes floats where 3.10 wants ints.
+        source[-1] += "\n"
+        source += [
+            "import warnings\n",
+            'warnings.filterwarnings("ignore", message=r"The \\w+ parameter as float")',
+        ]
     cells.insert(
         0,
         {
@@ -60,7 +68,7 @@ def browser_notebook(nb):
             "metadata": {},
             "execution_count": None,
             "outputs": [],
-            "source": ["# Browser setup. Runs once per session.\n", install],
+            "source": source,
         },
     )
     return notebook

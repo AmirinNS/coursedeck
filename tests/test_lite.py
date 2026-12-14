@@ -77,3 +77,17 @@ def test_prepare_contents_filters_lessons_and_preserves_sources(tmp_path):
     notebook = json.loads((out_dir / "first.ipynb").read_text(encoding="utf-8"))
     nbformat.validate(notebook)
     assert source.read_bytes() == original
+
+
+def test_matplotlib_notebook_hides_the_float_deprecation_warning():
+    notebook = nbformat.v4.new_notebook(
+        cells=[nbformat.v4.new_code_cell("import matplotlib.pyplot as plt")],
+    )
+
+    setup = browser_notebook(notebook)["cells"][0]["source"]
+
+    assert setup[1] == "%pip install tzdata\n"
+    assert setup[2:] == [
+        "import warnings\n",
+        'warnings.filterwarnings("ignore", message=r"The \\w+ parameter as float")',
+    ]
